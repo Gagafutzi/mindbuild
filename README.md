@@ -385,7 +385,9 @@ adapter is what moves it up into `TRAINERS` in `shell/js/shell.js`.
   sound travels, with the start point jittered from Level 5 so the endpoints
   stop giving the direction away. Its styles are in `assets/audioflow.css`,
   because the compiled Tailwind sheet holds only the classes the original
-  source used. Headphones are needed.
+  source used. Headphones are needed. The phone layout is `assets/phone.css`,
+  through `df-*` hook classes added to the bundle; every rule in it is inside a
+  phone-width or touch-only query, so a desktop window lays out as before.
 
 - `hallucination/` — Controlled Hallucination, a single page. It grew out of
   the Prophantasia Trainer (a coloured flash, then a blank field, on a loop),

@@ -186,7 +186,7 @@
       id: "ufov", name: "Useful field of view", tag: "Speed of processing · divided attention",
       what: "A new shape in the centre and, outside, one shape unlike the many around it, shown for a moment and masked. Pick each out of four.",
       intro: ["Keep your eyes on the cross. For a moment a shape appears in the centre, and outside, at one of eight places, one shape unlike all the others around it; then a mask covers everything. Every shape is new, made for that trial, so there is no set to learn.",
-        "Pick the centre shape out of four (press its number, 1 to 4, or click it), then the odd one from outside the same way. Both have to be right for the display to get shorter; a mistake in either makes it longer. Each is also scored on its own.",
+        "Pick the centre shape out of four (tap or click it, or press its number, 1 to 4), then the odd one from outside the same way. Both have to be right for the display to get shorter; a mistake in either makes it longer. Each is also scored on its own.",
         "Display times are whole screen frames, and the shortest is one frame."],
       options: function () {
         return '<label class="opt"><input type="checkbox" id="optDistr"' + (opts.distractors ? " checked" : "") + '> Distractor shapes in the periphery (the hardest form; off is easier)</label>';
@@ -209,9 +209,9 @@
           shape(W / 2 + places[where].x, H / 2 + places[where].y, sh.target, size);
         });
         await play(300, function (t, n) { if (n % 3 === 0) mask(); });
-        var c = await choose("Which shape was in the centre? Press its number.", sh.centreChoice.options);
+        var c = await choose("Which shape was in the centre? Tap it or press its number.", sh.centreChoice.options);
         if (c === null) return null;
-        var p = await choose("Which was the odd one outside? Press its number.", sh.targetChoice.options);
+        var p = await choose("Which was the odd one outside? Tap it or press its number.", sh.targetChoice.options);
         if (p === null) return null;
         var items = [c === sh.centreChoice.answer, p === sh.targetChoice.answer];
         return { stair: [items[0] && items[1]], items: items, labels: ["centre", "periphery"] };
@@ -270,7 +270,7 @@
       id: "mot", name: "Multiple object tracking", tag: "Tracking · divided attention",
       what: "Four of eight identical discs flash green, then all move. Keep track of the four and pick them out at the end.",
       intro: ["Eight discs; four of them are shown green, then all turn the same and move for six seconds, bouncing off the walls and each other.",
-        "When they stop, click the four you were tracking. Each pick is scored on its own; right picks make the next trial faster, wrong ones slower."],
+        "When they stop, tap or click the four you were tracking. Each pick is scored on its own; right picks make the next trial faster, wrong ones slower."],
       stair: { start: 5, min: 1, max: 30, harder: 1, target: 0.75, step: 0.1 }, trials: 15,
       show: function (v) { return v.toFixed(1) + "°/s"; },
       run: async function (v) {
@@ -288,7 +288,7 @@
         var speed = v * PPD * frameMs / 1000;
         await play(6000, function () { E.stepDiscs(discs, { speed: speed, size: size, w: S, h: S }, rand); draw(); });
         draw();
-        var picked = await clicks("Click the four you tracked.", n, function (x, y, got) {
+        var picked = await clicks("Tap or click the four you tracked.", n, function (x, y, got) {
           var best = null, d0 = 1.6 * size;
           discs.forEach(function (d, i) { var dd = Math.hypot(x - ox - d.x, y - oy - d.y); if (dd < d0 && got.indexOf(i) < 0) { d0 = dd; best = i; } });
           if (best !== null) { dot(ox + discs[best].x, oy + discs[best].y, size * 0.45, "#fff"); }

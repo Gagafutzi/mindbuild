@@ -1,0 +1,117 @@
+/* ============================================================
+   DORSALFLOW ON A PHONE
+   ============================================================
+
+   The bundle was laid out for a desktop window, and on a phone it lost most of
+   its width to padding inside padding, ran rows of buttons off the edge, put a
+   launch bar over a quarter of the screen, and crowded a trial's readouts
+   until they overlapped. These rules fix that and nothing else: every one is
+   inside a phone-width query (below Tailwind's `sm`, 40rem) or a touch-only
+   one, so a desktop window is laid out exactly as before.
+
+   Hooks: the bundle carries `df-*` class names added for this sheet (the
+   page, its header and sections, the trial's readouts, key hints). The rules
+   here are unlayered, so they beat the compiled utilities, which Tailwind 4
+   puts in cascade layers. Linked before hub-skin.css, which must stay last;
+   the skin sets colours and corners, this sets layout, and they do not meet. */
+
+@media (max-width: 39.99rem) {
+
+  /* ---------- the dashboard ---------- */
+
+  /* Padding inside padding: the page's, then a card's, then a card inside it,
+     left a 390px screen about 300px of content. */
+  .df-page { padding: 12px 10px 28px; }
+  .df-page .p-6, .df-page .p-8 { padding: 14px; }
+  .df-page .p-5 { padding: 12px; }
+  .df-page .px-6 { padding-left: 12px; padding-right: 12px; }
+  .df-page .space-y-8 > :not(:last-child) { margin-block-end: 1.25rem; }
+  .df-header { gap: 12px; padding-bottom: 14px; }
+
+  /* The four sections: a two-by-two grid of full-size buttons rather than
+     four rows down the first screen. */
+  .df-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; }
+  .df-nav > button {
+    min-height: 44px; padding: 8px 10px; gap: 8px;
+    font-size: 11px; line-height: 1.25; text-align: left;
+  }
+  .df-nav > button svg { flex: none; }
+
+  /* A section's introduction: smaller, so the first screen reaches what can
+     be started. */
+  .df-hero h2 { font-size: 1.25rem; }
+
+  /* Rows of modes wrap rather than run off the right edge out of sight. */
+  .df-tabs { flex-wrap: wrap; row-gap: 4px; }
+  .df-tabs > button { min-height: 40px; }
+
+  /* Custom Lab's launch bar: the setup on one line and the button under it,
+     a third of the height it was, so the settings stay in view. */
+  .df-launchbar { bottom: 8px; padding: 8px; gap: 6px; align-items: stretch; }
+  .df-launchbar__info { gap: 8px; min-width: 0; }
+  .df-launchbar__info > div:first-child { width: 28px; height: 28px; font-size: 11px; flex: none; }
+  .df-launchbar__info > div:last-child { min-width: 0; }
+  .df-launchbar__info > div:last-child > span:first-child {
+    font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .df-launchbar__info > div:last-child > span:last-child { display: none; }
+  .df-launchbar > button { padding: 10px 14px; min-height: 44px; }
+
+  /* Charts fit their card instead of scrolling sideways, with labels large
+     enough to read once the drawing is scaled down to a phone. */
+  .df-chart svg { min-width: 0; }
+  .df-chart svg text { font-size: 15px; }
+
+  /* ---------- a trial ---------- */
+
+  /* The readouts on one row that fits: the level card gives way (its detail
+     line is cut short, not wrapped), the streak dots go under the contrast,
+     and the exit is a full-size target. */
+  .df-hud { padding: 8px; gap: 6px; align-items: flex-start; }
+  .df-hud > div:first-child { flex: 1 1 auto; min-width: 0; gap: 6px; }
+  .df-hud__level { min-width: 0; padding: 6px 8px; gap: 8px; }
+  .df-hud__level > div { min-width: 0; }
+  .df-hud__level > div > div:first-child { white-space: nowrap; }
+  .df-hud__sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .df-hud__sub > span:nth-child(2) { margin: 0 4px; }
+  .df-wide { display: none; }
+  .df-hud__contrast { flex: none; flex-wrap: wrap; justify-content: center; row-gap: 3px; padding: 6px 8px; gap: 6px; }
+  .df-hud__contrast > svg { display: none; }
+  .df-hud__contrast > .border-l { flex-basis: 100%; border-left: 0; padding-left: 0; }
+  .df-hud__contrast > .border-l > span { display: none; }
+  .df-hud__contrast > .border-l > div { justify-content: center; margin-top: 0; }
+  .df-exit { width: 44px; height: 44px; }
+
+  /* The aperture switch sits under the readouts instead of across them. */
+  .df-shape { top: 76px; right: 8px; }
+  .df-shape > button { min-height: 32px; padding: 6px 8px; }
+
+  /* AudioFlow and the mixed programs. */
+  .af-hud { padding: 10px; gap: 8px; }
+  .af-hud__title { font-size: .8rem; }
+  .af-hud__sub { font-size: .66rem; }
+  .af-hud__right .af-btn { min-height: 40px; }
+  /* The mixed programs draw on the grey field, where the HUD's grey writing
+     all but vanished: a dark band under it, as the Gabor readouts have. */
+  .av-hud { background: rgba(5, 10, 8, .8); border-bottom: 1px solid rgba(143, 189, 164, .2); }
+  .av-hud .af-hud__sub { color: var(--color-slate-400); }
+
+  /* The rotation's banner sat over the answer buttons for the whole turn.
+     It still says which turn this is, then gets out of the way (taps always
+     went through it). */
+  .rot-banner {
+    font-size: .62rem; max-width: calc(100vw - 1.5rem);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    animation: df-banner-out 4s ease forwards;
+  }
+}
+
+@keyframes df-banner-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* No keyboard, no key hints: "← or A" under a button means nothing on glass,
+   and the 2-Step line says to tap instead of naming keys. */
+.df-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .df-keys { display: none; }
+  .df-touch { display: inline; }
+}

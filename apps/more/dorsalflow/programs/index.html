@@ -38,7 +38,9 @@
 
   /* The stage: the whole window, mid-grey, with the HUD and answers over it. */
   #stage { position: fixed; inset: 0; background: #808080; display: none; }
-  #stage canvas { position: absolute; inset: 0; width: 100vw; height: 100vh; display: block; }
+  /* The stage's own box, not 100vw/100vh: on a phone 100vh is taller than the window while the
+     browser's bar is showing, and the canvas (drawn at the window's size) came out stretched. */
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px;
          background: rgba(8, 13, 11, .78); border-bottom: 1px solid var(--line); font-size: 12px; }
   .hud b { color: var(--ink-strong); }
@@ -47,7 +49,23 @@
   .feedback { position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-size: 14px; min-height: 22px; }
   .feedback .ok { color: var(--ok); background: rgba(8, 13, 11, .85); padding: 4px 10px; }
   .feedback .bad { color: var(--bad); background: rgba(8, 13, 11, .85); padding: 4px 10px; }
-  .prompt { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-size: 13px; color: #0b0f0d; }
+  /* Under the HUD however tall it gets: on a phone it wraps to two lines and covered the question.
+     --hud-h is the HUD's height, kept by the script at the end of the page. */
+  .prompt { position: absolute; left: 0; right: 0; top: max(52px, calc(var(--hud-h, 0px) + 9px)); text-align: center; font-size: 13px;
+            color: #0b0f0d; padding: 0 12px; }
+
+  /* A phone: a HUD that fits, answers as wide as the thumb can reach. */
+  @media (max-width: 39.99rem) {
+    .wrap { padding: 16px 12px 40px; }
+    .hud { padding: 8px 10px; gap: 8px; font-size: 11px; align-items: center; }
+    .hud #hudLeft { flex: 1; min-width: 0; }
+    .hud #hudRight { text-align: right; }
+    .hud #quitBtn { min-height: 36px; }
+    .answers { bottom: 14px; gap: 8px; flex-wrap: nowrap; }
+    .answers .btn { flex: 1 1 0; min-width: 0; max-width: 220px; min-height: 48px; padding: 12px 8px; }
+    .feedback { bottom: 76px; }
+    .row .btn { min-height: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -62,7 +80,7 @@
   <h2>Programs</h2>
   <div class="grid" id="cards"></div>
   <h2>Recent sessions</h2>
-  <div class="panel"><table><thead><tr><th>When</th><th>Program</th><th>Threshold</th><th>Correct</th><th>Trials</th></tr></thead><tbody id="history"></tbody></table></div>
+  <div class="panel" style="overflow-x: auto"><table><thead><tr><th>When</th><th>Program</th><th>Threshold</th><th>Correct</th><th>Trials</th></tr></thead><tbody id="history"></tbody></table></div>
   <p class="muted small">Sizes use DorsalFlow's screen calibration (pixels per degree); calibrate there for exact degrees.</p>
 </div>
 
@@ -111,5 +129,13 @@ if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
 </script>
 <script src="engine.js"></script>
 <script src="programs.js"></script>
+<script>
+/* The HUD's height, for the prompt to sit under (see .prompt). */
+(function () {
+  var stage = document.getElementById("stage"), hud = stage && stage.querySelector(".hud");
+  if (!hud || !window.ResizeObserver) return;
+  new ResizeObserver(function () { stage.style.setProperty("--hud-h", hud.offsetHeight + "px"); }).observe(hud);
+})();
+</script>
 </body>
 </html>

@@ -10708,7 +10708,7 @@ const Ei = ee(d0),
       children: [
         r.jsx("div", {
           className:
-            "relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border border-cyan-800/40 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
+            "df-hero relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border border-cyan-800/40 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
           children: r.jsxs("div", {
             className:
               "relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6",
@@ -12092,10 +12092,10 @@ const Ei = ee(d0),
         }),
         r.jsxs("div", {
           className:
-            "sticky bottom-6 z-30 rounded-3xl bg-slate-900/95 border border-cyan-600/40 p-4 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4",
+            "df-launchbar sticky bottom-6 z-30 rounded-3xl bg-slate-900/95 border border-cyan-600/40 p-4 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4",
           children: [
             r.jsxs("div", {
-              className: "flex items-center gap-3 text-xs",
+              className: "df-launchbar__info flex items-center gap-3 text-xs",
               children: [
                 r.jsxs("div", {
                   className:
@@ -12380,7 +12380,7 @@ const Ei = ee(d0),
       children: [
         r.jsx("div", {
           className:
-            "relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/40 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
+            "df-hero relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/40 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
           children: r.jsxs("div", {
             className: "relative z-10 space-y-3",
             children: [
@@ -13745,7 +13745,7 @@ const Ei = ee(d0),
                 )
               : "";
         return r.jsxs("div", {
-          className: "relative w-full overflow-x-auto",
+          className: "df-chart relative w-full overflow-x-auto",
           children: [
             r.jsxs("svg", {
               viewBox: `0 0 ${w} ${S}`,
@@ -14010,7 +14010,7 @@ const Ei = ee(d0),
             "",
           );
         return r.jsxs("div", {
-          className: "relative w-full overflow-x-auto",
+          className: "df-chart relative w-full overflow-x-auto",
           children: [
             r.jsxs("svg", {
               viewBox: `0 0 ${x} ${w}`,
@@ -14165,7 +14165,7 @@ const Ei = ee(d0),
       children: [
         r.jsx("div", {
           className:
-            "relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/40 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
+            "df-hero relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/40 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
           children: r.jsxs("div", {
             className:
               "relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6",
@@ -14237,7 +14237,7 @@ const Ei = ee(d0),
             "flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4",
           children: [
             r.jsxs("div", {
-              className: "flex items-center gap-1.5",
+              className: "df-tabs df-filter flex items-center gap-1.5",
               children: [
                 r.jsx(wf, { className: "h-4 w-4 text-slate-400 mr-1" }),
                 r.jsx("span", {
@@ -15174,13 +15174,13 @@ const Ei = ee(d0),
       };
     return r.jsx("div", {
       className:
-        "min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-8 font-sans",
+        "df-page min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-8 font-sans",
       children: r.jsxs("div", {
         className: "max-w-6xl mx-auto space-y-8",
         children: [
           r.jsxs("div", {
             className:
-              "flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6",
+              "df-header flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6",
             children: [
               r.jsxs("div", {
                 className: "flex items-center gap-3.5",
@@ -15218,7 +15218,7 @@ const Ei = ee(d0),
               }),
               r.jsxs("div", {
                 className:
-                  "flex flex-wrap items-center gap-1.5 rounded-2xl bg-slate-900/90 p-1.5 border border-slate-800 shadow-lg",
+                  "df-nav flex flex-wrap items-center gap-1.5 rounded-2xl bg-slate-900/90 p-1.5 border border-slate-800 shadow-lg",
                 children: [
                   r.jsxs("button", {
                     onClick: () => k("standard"),
@@ -15262,7 +15262,7 @@ const Ei = ee(d0),
               children: [
                 r.jsx("div", {
                   className:
-                    "relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800/80 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
+                    "df-hero relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800/80 p-6 sm:p-8 shadow-2xl backdrop-blur-md",
                   children: r.jsxs("div", {
                     className: "relative z-10 max-w-2xl space-y-4",
                     children: [
@@ -15499,7 +15499,7 @@ const Ei = ee(d0),
                           children: [
                             r.jsxs("div", {
                               className:
-                                "flex items-center p-1 rounded-2xl bg-slate-950/80 border border-slate-800",
+                                "df-tabs flex items-center p-1 rounded-2xl bg-slate-950/80 border border-slate-800",
                               children: [
                                 r.jsxs("button", {
                                   onClick: () => d("motion"),
@@ -15979,14 +15979,14 @@ const Bn = new Ff(),
     const h = (a * 100).toFixed(2);
     return r.jsxs("div", {
       className:
-        "absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-4 pointer-events-none select-none",
+        "df-hud absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-4 pointer-events-none select-none",
       children: [
         r.jsxs("div", {
           className: "flex items-center gap-3 pointer-events-auto",
           children: [
             r.jsxs("div", {
               className:
-                "flex items-center gap-2 rounded-xl bg-slate-900/80 px-3.5 py-2 text-white shadow-lg backdrop-blur-md border border-slate-700/60",
+                "df-hud__level flex items-center gap-2 rounded-xl bg-slate-900/80 px-3.5 py-2 text-white shadow-lg backdrop-blur-md border border-slate-700/60",
               children: [
                 r.jsxs("span", {
                   className:
@@ -15997,11 +15997,11 @@ const Bn = new Ff(),
                   children: [
                     r.jsxs("div", {
                       className: "text-xs font-semibold leading-tight",
-                      children: ["Trial Block ", t, " of ", n],
+                      children: [r.jsx("span", { className: "df-wide", children: "Trial " }), "Block ", t, " of ", n],
                     }),
                     r.jsxs("div", {
                       className:
-                        "text-[10px] text-slate-400 flex items-center gap-1.5",
+                        "df-hud__sub text-[10px] text-slate-400 flex items-center gap-1.5",
                       children: [
                         r.jsx("span", { children: e.speedName }),
                         r.jsx("span", { children: "•" }),
@@ -16053,7 +16053,7 @@ const Bn = new Ff(),
         }),
         r.jsxs("div", {
           className:
-            "flex items-center gap-3 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur-md border border-slate-700/60",
+            "df-hud__contrast flex items-center gap-3 rounded-xl bg-slate-900/80 px-4 py-2 text-white shadow-lg backdrop-blur-md border border-slate-700/60",
           children: [
             r.jsx(Ei, { className: "h-4 w-4 text-yellow-400" }),
             r.jsxs("div", {
@@ -16101,7 +16101,7 @@ const Bn = new Ff(),
           children: r.jsx("button", {
             onClick: c,
             className:
-              "flex h-9 w-9 items-center justify-center rounded-xl bg-red-600/80 text-white shadow-lg hover:bg-red-500 active:scale-95 transition-all backdrop-blur-md border border-red-500/40",
+              "df-exit flex h-9 w-9 items-center justify-center rounded-xl bg-red-600/80 text-white shadow-lg hover:bg-red-500 active:scale-95 transition-all backdrop-blur-md border border-red-500/40",
             title: "Exit Session",
             children: r.jsx(Tf, { className: "h-5 w-5" }),
           }),
@@ -17782,7 +17782,7 @@ const AvSession = ({
         }),
         !N &&
           r.jsxs("div", {
-            className: "af-hud",
+            className: "af-hud av-hud",
             children: [
               r.jsxs("div", {
                 children: [
@@ -18260,7 +18260,7 @@ function RotationSession({ progress: P0, sessions: S0, calibration: cal, onFinis
             ? r.jsx(AfSession, common)
             : r.jsx(AvSession, { ...common, calibration: cal, memory: cur.id === "av-two-step" });
   return r.jsxs("div", {
-    children: [body, page, r.jsxs("div", { className: "rot-banner", children: ["Rotation · turn ", k + 1, " · ", cur.name] })],
+    children: [body, page, r.jsxs("div", { className: "rot-banner", children: ["Rotation · turn ", k + 1, " · ", cur.name] }, "turn-" + k)],
   });
 }
 /* A dashboard card for the rotation. */
@@ -18596,7 +18596,7 @@ const Rf = ({
           }),
         r.jsxs("div", {
           className:
-            "absolute top-20 right-4 z-20 flex items-center gap-1 rounded-xl bg-slate-900/80 p-1 backdrop-blur-md border border-slate-700/60 text-xs",
+            "df-shape absolute top-20 right-4 z-20 flex items-center gap-1 rounded-xl bg-slate-900/80 p-1 backdrop-blur-md border border-slate-700/60 text-xs",
           children: [
             r.jsx("button", {
               onClick: () => x("elliptical-gabor"),
@@ -18706,7 +18706,7 @@ const Rf = ({
                         }),
                         r.jsx("span", {
                           className:
-                            "text-[10px] font-normal opacity-70 font-mono",
+                            "df-keys text-[10px] font-normal opacity-70 font-mono",
                           children: "← or A",
                         }),
                       ],
@@ -18727,7 +18727,7 @@ const Rf = ({
                         }),
                         r.jsx("span", {
                           className:
-                            "text-[10px] font-normal opacity-70 font-mono",
+                            "df-keys text-[10px] font-normal opacity-70 font-mono",
                           children: "→ or D",
                         }),
                       ],
@@ -19136,7 +19136,7 @@ const Rf = ({
           }),
         r.jsxs("div", {
           className:
-            "absolute top-20 right-4 z-20 flex items-center gap-1 rounded-xl bg-slate-900/80 p-1 backdrop-blur-md border border-slate-700/60 text-xs",
+            "df-shape absolute top-20 right-4 z-20 flex items-center gap-1 rounded-xl bg-slate-900/80 p-1 backdrop-blur-md border border-slate-700/60 text-xs",
           children: [
             r.jsx("button", {
               onClick: () => x("elliptical-gabor"),
@@ -19343,11 +19343,14 @@ const Rf = ({
                         className:
                           "text-[11px] text-slate-400 font-medium bg-slate-900/80 px-3 py-0.5 rounded-full border border-slate-800",
                         children: [
-                          "Press ",
-                          r.jsx("strong", { children: "←" }),
-                          " / ",
-                          r.jsx("strong", { children: "→" }),
-                          " twice in order, or click a pair:",
+                          r.jsxs("span", { className: "df-keys", children: [
+                            "Press ",
+                            r.jsx("strong", { children: "←" }),
+                            " / ",
+                            r.jsx("strong", { children: "→" }),
+                            " twice in order, or click a pair:",
+                          ] }),
+                          r.jsx("span", { className: "df-touch", children: "Tap the pair you saw:" }),
                         ],
                       })),
               ],
@@ -20067,7 +20070,7 @@ const Rf = ({
                             }),
                             r.jsx("span", {
                               className:
-                                "text-[9px] font-normal opacity-70 font-mono",
+                                "df-keys text-[9px] font-normal opacity-70 font-mono",
                               children: "↑ or W",
                             }),
                           ],
@@ -20092,7 +20095,7 @@ const Rf = ({
                                 }),
                                 r.jsx("span", {
                                   className:
-                                    "text-[9px] font-normal opacity-70 font-mono",
+                                    "df-keys text-[9px] font-normal opacity-70 font-mono",
                                   children: "← or A",
                                 }),
                               ],
@@ -20113,7 +20116,7 @@ const Rf = ({
                                 }),
                                 r.jsx("span", {
                                   className:
-                                    "text-[9px] font-normal opacity-70 font-mono",
+                                    "df-keys text-[9px] font-normal opacity-70 font-mono",
                                   children: "→ or D",
                                 }),
                               ],
@@ -20137,7 +20140,7 @@ const Rf = ({
                             }),
                             r.jsx("span", {
                               className:
-                                "text-[9px] font-normal opacity-70 font-mono",
+                                "df-keys text-[9px] font-normal opacity-70 font-mono",
                               children: "↓ or S",
                             }),
                           ],
@@ -20165,7 +20168,7 @@ const Rf = ({
                             }),
                             r.jsx("span", {
                               className:
-                                "text-[10px] font-normal opacity-70 font-mono",
+                                "df-keys text-[10px] font-normal opacity-70 font-mono",
                               children: "← or A",
                             }),
                           ],
@@ -20186,7 +20189,7 @@ const Rf = ({
                             }),
                             r.jsx("span", {
                               className:
-                                "text-[10px] font-normal opacity-70 font-mono",
+                                "df-keys text-[10px] font-normal opacity-70 font-mono",
                               children: "→ or D",
                             }),
                           ],
