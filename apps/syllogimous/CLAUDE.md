@@ -96,6 +96,12 @@ mode and assert on the output.
   is a count taken from the wrong place: premises printed vs. built, rungs
   charged but never delivered, negations counted in discarded text. Generate
   real items and look at them.
+- **Listen (the audio mode) can only say what was recorded.** Its voice is
+  clips in `src/assets/listen/`, one per phrase. Change a generator's wording
+  and Listen quietly skips the items that use it, until `listen:` tests go red
+  on the missing phrase. Re-record with `npx tsc -p tsconfig.node.json && node
+  tools/listen-phrases.mjs`, then `tools/listen-voice.py` (Piper; setup in its
+  docstring). The voice is LJSpeech, public domain; nothing of Piper ships.
 
 ## Style
 

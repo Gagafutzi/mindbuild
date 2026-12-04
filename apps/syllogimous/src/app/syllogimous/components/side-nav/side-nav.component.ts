@@ -93,6 +93,8 @@ export class SideNavComponent {
                 // actions look like one.
                 { label: "New question",     link: ["/", EnumScreens.Start] },
                 { label: "Current question", link: ["/", EnumScreens.Game] },
+                // Read aloud, nothing to press: a session for a walk.
+                { label: "Listen",           link: ["/", EnumScreens.Listen] },
             ]
         },
         {

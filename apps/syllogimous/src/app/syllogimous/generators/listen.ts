@@ -1,0 +1,134 @@
+/**
+ * Items for Listen, built through the same generators as the game.
+ *
+ * Not the player's context: Listen has its own few settings and nothing else.
+ * The ladder's rungs are off, because they bring transformations, numbers and
+ * symbols that have no recording; inversions are off, because the struck-through
+ * word is a convention of the card with no faithful spoken form (see
+ * utils/listen.utils.ts); and the names are the recorded ones.
+ */
+
+import { GeneratorContext } from "./context";
+import { Question } from "../models/question.models";
+import { Settings } from "../models/settings.models";
+import { EnumQuestionType } from "../constants/question.constants";
+import { QUESTION_TYPE_SETTING_PARAMS } from "../constants/settings.constants";
+import { Logger } from "../utils/logger";
+import { LISTEN_NAMES, clipsOf, spokenItem, SpokenItem } from "../utils/listen.utils";
+import type { SettingsOverrideService } from "../services/settings-override.service";
+import type { ProgressionService } from "../services/progression.service";
+
+import { createDistinction } from "./distinction";
+import { createComparison, createLinear } from "./linear";
+import { createSyllogism } from "./syllogism";
+import { createArrangement } from "./arrangement";
+import { createNdSpace } from "./ndspace";
+import { createDirection3D } from "./direction";
+import { createHierarchy } from "./hierarchy";
+import { createBinary } from "./binary";
+
+type Build = (ctx: GeneratorContext, n: number) => Question;
+
+const T = EnumQuestionType;
+export const LISTEN_BUILD: Partial<Record<EnumQuestionType, Build>> = {
+    [T.Distinction]: createDistinction,
+    [T.ComparisonNumerical]: (c, n) => createComparison(c, n, T.ComparisonNumerical),
+    [T.ComparisonChronological]: (c, n) => createComparison(c, n, T.ComparisonChronological),
+    [T.LinearVertical]: (c, n) => createLinear(c, n, T.LinearVertical),
+    [T.LinearHorizontal]: (c, n) => createLinear(c, n, T.LinearHorizontal),
+    [T.LinearContains]: (c, n) => createLinear(c, n, T.LinearContains),
+    [T.Syllogism]: createSyllogism,
+    [T.LinearArrangement]: (c, n) => createArrangement(c, n, T.LinearArrangement),
+    [T.CircularArrangement]: (c, n) => createArrangement(c, n, T.CircularArrangement),
+    [T.Direction]: (c, n) => createNdSpace(c, n, T.Direction),
+    [T.Direction3DSpatial]: (c, n) => createDirection3D(c, n, T.Direction3DSpatial),
+    [T.Direction3DTemporal]: (c, n) => createDirection3D(c, n, T.Direction3DTemporal),
+    [T.Space3D]: (c, n) => createNdSpace(c, n, T.Space3D),
+    [T.Space4D]: (c, n) => createNdSpace(c, n, T.Space4D),
+    [T.Hierarchy]: createHierarchy,
+    [T.Binary]: createBinary,
+};
+
+export interface ListenBuildOptions {
+    /** Relations between relations: "A relates to B in the same way that …". */
+    meta: boolean;
+}
+
+/** The context the generators read, holding Listen's settings and nothing of the player's. */
+export function listenContext(opts: ListenBuildOptions): GeneratorContext {
+    const settings = new Settings();
+    /* Binary needs two basic modes on to draw its halves from (see
+       canGenerateQuestion), and draws them through `random` below. */
+    const halves = (Object.keys(LISTEN_BUILD) as EnumQuestionType[])
+        .filter(t => QUESTION_TYPE_SETTING_PARAMS[t].basic);
+    for (const t of Object.values(T)) settings.question[t].enabled = halves.includes(t);
+    settings.setEnable("meta", opts.meta);
+    settings.setEnable("negation", false);
+    settings.spokenNames = LISTEN_NAMES;
+    const noRung = () => false;
+    const ctx: GeneratorContext = {
+        settings,
+        logger: new Logger("error", false),
+        /* The two services are read for overrides and earned rungs; Listen has
+           neither, so they answer "none" to everything a generator asks. */
+        settingsOverrideService: {
+            linearOverride: () => null, axesFor: () => null, circularAxes: () => 0, spread: () => null,
+            depthFor: () => 0, scramble: 100, rungOverride: () => null,
+        } as unknown as SettingsOverrideService,
+        progressionService: {
+            hasRung: noRung, depthBonusFor: () => 0, dialFor: () => 0, mergeTarget: () => null,
+        } as unknown as ProgressionService,
+        forceConstruction: "off",
+        hasRung: noRung,
+        dialFor: () => 0,
+        mergeTarget: () => null,
+        /* Binary joins two basic items; they come from a mode Listen can say. */
+        random: (n?: number) => {
+            const t = halves[Math.floor(Math.random() * halves.length)];
+            return LISTEN_BUILD[t]!(ctx, Math.max(n ?? 2, QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises));
+        },
+    };
+    return ctx;
+}
+
+/**
+ * One item of the given mode, ready to be heard, or null after a few tries.
+ *
+ * Retried because a generator may draw a shape the ear cannot take (a claim
+ * answered by picking, say); it is never read approximately instead.
+ */
+export function buildListenItem(type: EnumQuestionType, premises: number, opts: ListenBuildOptions, tries = 8): SpokenItem | null {
+    const build = LISTEN_BUILD[type];
+    if (!build) return null;
+    for (let i = 0; i < tries; i++) {
+        let q: Question;
+        try { q = build(listenContext(opts), premises); } catch { continue; }
+        const item = spokenItem(q);
+        if (item) return item;
+    }
+    return null;
+}
+
+/**
+ * An item of one of `types` whose every phrase and name has a recording, or
+ * null after `tries` draws.
+ *
+ * The recordings are a list collected by sampling (tools/listen-phrases.mjs),
+ * so a generator can still word something the list lacks, and an older
+ * install's voice can lag a newer generator. Such an item is drawn again, as a
+ * different mode if need be, rather than played with a hole where a word was.
+ */
+export function drawListenItem(
+    types: EnumQuestionType[],
+    premisesFor: (t: EnumQuestionType) => number,
+    opts: ListenBuildOptions,
+    recorded: (key: string) => boolean,
+    tries = 20,
+): SpokenItem | null {
+    for (let i = 0; i < tries; i++) {
+        const t = types[Math.floor(Math.random() * types.length)];
+        const item = buildListenItem(t, premisesFor(t), opts);
+        if (item && clipsOf(item).every(recorded)) return item;
+    }
+    return null;
+}

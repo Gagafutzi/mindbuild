@@ -1,0 +1,8 @@
+/* The top padding clears the menu and focus buttons pinned in both top
+   corners: the settings run taller than a phone's screen, so the page starts
+   at the top instead of being centred below them. */
+.listen { max-width: 760px; margin: 0 auto; padding: 60px var(--th-gap, 14px) var(--th-gap, 14px); }
+/* Two columns of modes from a phone's width up: sixteen in one column is a scroll. */
+.listen__modes { columns: 2; column-gap: 1.5rem; }
+.listen__modes .form-check { break-inside: avoid; }
+.listen__text p { margin-bottom: .3rem; }

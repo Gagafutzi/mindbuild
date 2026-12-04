@@ -79,6 +79,8 @@ function sampleN<T>(source: T[], n: number): T[] {
  * a session rather than within it.
  */
 export function getSymbols(settings: Settings) {
+    /* Listen: only names that have a recording. */
+    if (settings.spokenNames?.length) return [...settings.spokenNames];
     const text = () => settings.enabled.meaningfulWords ? NOUNS : getStrings();
 
     /*

@@ -42,6 +42,7 @@ import { SideNavComponent } from './components/side-nav/side-nav.component';
 import { AdvancedOptionsComponent } from './pages/advanced-options/advanced-options.component';
 import { DiagnosticsComponent } from './pages/diagnostics/diagnostics.component';
 import { CalibrationComponent } from './pages/calibration/calibration.component';
+import { ListenComponent } from './pages/listen/listen.component';
 import { TutorialGenericComponent } from './pages/tutorial/tutorial-generic/tutorial-generic.component';
 import { ModeModifiersComponent } from './components/mode-modifiers/mode-modifiers.component';
 import { CollapsibleComponent } from './components/collapsible/collapsible.component';
@@ -73,6 +74,7 @@ const routes: Routes = [
             { path: EnumScreens.Summary, component: SummaryComponent },
             { path: EnumScreens.Experimental, component: ExperimentalComponent },
             { path: EnumScreens.Calibration, component: CalibrationComponent },
+            { path: EnumScreens.Listen, component: ListenComponent },
             { path: EnumScreens.Tutorials, component: TutorialsComponent },
             {
                 path: EnumScreens.Tutorial,
@@ -139,6 +141,7 @@ const routes: Routes = [
         AdvancedOptionsComponent,
         DiagnosticsComponent,
         CalibrationComponent,
+        ListenComponent,
         TutorialGenericComponent,
         ModeModifiersComponent,
         CollapsibleComponent,

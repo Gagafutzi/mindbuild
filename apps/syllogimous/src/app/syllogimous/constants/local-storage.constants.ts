@@ -199,3 +199,5 @@ export const LS_DELAY_ROUNDS = "SYL_DELAY_ROUNDS";
  * variability then making every item arbitrary is only a new constant.
  */
 export const LS_RANDOM_LABELS = "SYL_RANDOM_LABELS";
+/** Listen's own settings: which modes, how many premises, how long to think. */
+export const LS_LISTEN = "SYL_LISTEN";

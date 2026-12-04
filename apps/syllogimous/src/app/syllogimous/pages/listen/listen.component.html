@@ -1,0 +1,100 @@
+<div class="listen">
+
+    <h2 class="mb-1">Listen</h2>
+    <p class="text-muted mb-3">
+        Puzzles read aloud, slowly: the premises, then each question, a silence to
+        work it out in, and the answer. Nothing to press — for a walk, with
+        headphones and the screen locked.
+    </p>
+
+    <div class="card p-3 mb-3" *ngIf="error">
+        <span class="text-danger">{{ error }}</span>
+    </div>
+
+    <!-- before a session, and after one -->
+    <div class="card p-3 mb-3" *ngIf="state === 'idle' || state === 'done'">
+        <p class="mb-3" *ngIf="state === 'done'">That was {{ served }} {{ served === 1 ? 'puzzle' : 'puzzles' }}.</p>
+
+        <h6 class="mb-2">Modes</h6>
+        <div class="listen__modes mb-2">
+            <label class="form-check" *ngFor="let t of types">
+                <input class="form-check-input" type="checkbox" [checked]="isOn(t)" (change)="toggle(t)">
+                <span class="form-check-label">{{ t }}</span>
+            </label>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="ln-premises">Premises</label>
+                <input id="ln-premises" class="form-control" type="number" min="2" max="8"
+                       [(ngModel)]="settings.premises" (change)="save()">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="ln-think">Time to think (s)</label>
+                <input id="ln-think" class="form-control" type="number" min="3" max="120"
+                       [(ngModel)]="settings.thinkSeconds" (change)="save()">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="ln-count">Puzzles</label>
+                <select id="ln-count" class="form-select" [(ngModel)]="settings.puzzles" (change)="save()">
+                    <option *ngFor="let n of sessionSizes" [ngValue]="n">{{ n || 'No end' }}</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="ln-speed">Voice speed</label>
+                <select id="ln-speed" class="form-select" [(ngModel)]="settings.speed" (change)="save()">
+                    <option [ngValue]="0.85">Slower</option>
+                    <option [ngValue]="1">Slow</option>
+                    <option [ngValue]="1.15">Less slow</option>
+                    <option [ngValue]="1.3">Normal</option>
+                </select>
+            </div>
+        </div>
+
+        <label class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="settings.meta" (change)="save()">
+            <span class="form-check-label">Meta-relations ("relates to … in the same way that …")</span>
+        </label>
+        <label class="form-check">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="settings.repeatPremises" (change)="save()">
+            <span class="form-check-label">Say the premises again before each later question</span>
+        </label>
+
+        <button class="btn btn-primary mt-3" (click)="start()">▶ Start listening</button>
+        <p class="small text-muted mt-2 mb-0">
+            Plays on with the screen locked. The lock screen's buttons pause, and
+            skip back and forward a puzzle. Leaving for the hub's menu stops it.
+            Inverted (red) premises are a thing of the card and are left out here.
+        </p>
+    </div>
+
+    <div class="card p-3" *ngIf="state === 'loading'">
+        <span class="text-muted">Preparing the voice…</span>
+    </div>
+
+    <!-- during a session -->
+    <div class="card p-3" *ngIf="state === 'playing' || state === 'paused'">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <strong>Puzzle {{ playing?.n }}<span *ngIf="settings.puzzles"> of {{ settings.puzzles }}</span></strong>
+            <span class="text-muted small">{{ playing?.item?.type }}</span>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-outline-secondary" (click)="skip(-1)" aria-label="Previous puzzle">⏮</button>
+            <button class="btn btn-primary" *ngIf="state === 'playing'" (click)="pause()">Pause</button>
+            <button class="btn btn-primary" *ngIf="state === 'paused'" (click)="resume()">Resume</button>
+            <button class="btn btn-outline-secondary" (click)="skip(1)" aria-label="Next puzzle">⏭</button>
+            <button class="btn btn-outline-danger ms-auto" (click)="stop()">Stop</button>
+        </div>
+        <label class="form-check mt-3 mb-0">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="showText">
+            <span class="form-check-label">Show the puzzle and its answers</span>
+        </label>
+        <div class="listen__text mt-2" *ngIf="showText && playing">
+            <p class="text-muted" *ngFor="let l of playing.item.setup">{{ line(l) }}</p>
+            <p *ngFor="let l of playing.item.premises">{{ line(l) }}</p>
+            <p *ngFor="let c of playing.item.claims">
+                <em>{{ question(c.tokens) }}</em> {{ c.valid ? 'True.' : 'False.' }}
+            </p>
+        </div>
+    </div>
+</div>

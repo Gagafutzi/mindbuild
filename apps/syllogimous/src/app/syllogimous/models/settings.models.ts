@@ -182,6 +182,14 @@ export class QuestionSettings {
 export class Settings {
     question!: Record<EnumQuestionType, QuestionSettings>;
     enabled: typeof DEFAULT_ENABLED_FLAGS;
+    /**
+     * The only names an item may use, when set.
+     *
+     * Listen builds its items from names that have recordings (LISTEN_NAMES);
+     * any other stimulus would be a word nobody can say. Never set on the
+     * player's own settings, so it is never stored.
+     */
+    spokenNames?: string[];
 
     private configSettings?: Settings;
 
