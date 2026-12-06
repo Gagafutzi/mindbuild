@@ -144,6 +144,7 @@ const cfg = {
   everyAxis: true,    // in open space, every move changes all three coordinates
   metaPairs: false,   // second order in fours: 1 with 2, 3 with 4, then the pair sums
   nestFrames: false,  // each level's opener mirrors an axis for the moves inside it
+  nestMove: 'seen',   // nested second order: 'seen' jumps, or 'level' steps from the level's last item
   varPriority: true,  // cue one stream to prioritise per block
   fixedGlyphMap: false,   // live rule; Progression forces it off, see applyProgression
   glyphRel: 'map',        // relational glyphs: 'map' (set map + rank) or 'rank' (rank only)
@@ -172,6 +173,9 @@ const progCfg = {
   nestFrames: false,
   /* And the order: 1 the move's direction, 2 its relation to the level's last move. */
   nestOrder: 1,
+  /* At second order, what a move is: the jump seen, or the step from the level's
+     last item (constants.js, nestByLevel). */
+  nestMove: 'seen',
 };
 
 /* Free Play keeps its own settings so switching modes doesn't clobber either one. */
@@ -182,7 +186,7 @@ const freeCfg = {
      the ladder, where it is earned rather than chosen. */
   toneCount: TONE_DEFAULT,
   spin: 60, frame: 'cube', interval: 2500, blockLength: 20, feedback: 'reveal',
-  lureRate: 0.20, meta: false, gate: 0, retro: 0, varN: 0, nest: 0, nestWidth: 1, nestFrames: false, openSpace: false, everyAxis: true, metaPairs: false,
+  lureRate: 0.20, meta: false, gate: 0, retro: 0, varN: 0, nest: 0, nestWidth: 1, nestFrames: false, nestMove: 'seen', openSpace: false, everyAxis: true, metaPairs: false,
   /* varPriority was missing here while cfg defaulted it on, so Free Play silently
      ran without the cue that progression uses. */
   varPriority: true, fixedGlyphMap: false, glyphRel: 'map', singleAxis: false,

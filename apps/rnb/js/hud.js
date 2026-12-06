@@ -28,6 +28,7 @@ function updateHUD() {
     : rc === 3 ? 'direction of the move' : 'same or different') +
     /* Which earlier item, when it is not the one a lag back. */
     (cfg.nest ? ' \u00b7 against the last of its level' : '') +
+    (nestByLevel() ? ', moves measured from it' : '') +
     (nestFrames() ? ', in the frame its levels set' : '') +
     (metaPairsOn() ? ' · pairs: 1 with 2, 3 with 4, then the sums' : '') +
     (everyAxisOn() ? ' · every move on every axis' : '');

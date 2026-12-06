@@ -106,6 +106,42 @@ function moveIntoTrial(trial) {
   return pair ? cardinalId(cardinalOf(pair[0], pair[1])) : null;
 }
 
+/*
+ * What an item's second-order questions relate, beside its pair: the move it is
+ * compared with, and under nesting which move counts as its own. Here rather than
+ * in tick() so the tools can run the app's own pairing (tools/nest-check.js).
+ *
+ * `chain` is the chain before this item joins it.
+ */
+function judgmentExtra(pair, t, chain) {
+  if (!pair) return null;
+  /* Measured from the level's last item, a nested move is the pair itself and is
+     compared with the partner's own step (constants.js, nestByLevel). */
+  const byLevel = !!t.nest && nestByLevel();
+  /* Meta compares this move against the move the PARTNER made — not the move made
+     on the previous trial. At n≥2 those differ, and using the latter would score a
+     completely different question than the one being asked. */
+  /* Nested: the jump just seen, against the jump that brought the cube to the
+     partner (see nestCommit). Plain: this pair's move against the partner's. */
+  let extra = cfg.meta
+    ? (t.nest ? (byLevel ? { metaPrev: pair[0].levelMove } : { metaPrev: pair[0].visMove, metaCur: t.visMove })
+              : { metaPrev: pair[0].pair })
+    : null;
+  /* Pairs mode: where this move sits in its four, counted from the block's first
+     trial, and the four's moves so far (buildJudgments reads each one's own vector). */
+  if (metaPairsOn() && !t.nest) {
+    const k = chain.length, role = k % 4;
+    extra = { role, cycle: chain.slice(k - role, k).concat([t]) };
+  }
+  /* The view's second order pairs the same way, whether or not position's is on. */
+  if (cfg.streams.view === 'meta') {
+    extra = extra || {};
+    extra.viewPrev = t.nest ? (byLevel ? pair[0].levelMove : pair[0].visMove) : pair[0].pair;
+    extra.viewCur = t.nest && !byLevel ? t.visMove : null;
+  }
+  return extra;
+}
+
 function buildJudgments(a, b, extra) {
   const js = [];
   const mode = k => cfg.streams[k] || 'off';
@@ -467,7 +503,9 @@ function chanceKey(stream) {
        Depth is part of it: the deeper the stream, the more of the judged items
        are returns, and the lures a return can carry are not the ones a stay can. */
     (nestDepth(c) ? '/nest' + nestDepth(c) + (nestWidth(c) > 1 ? 'w' + nestWidth(c) : '') +
-      (nestFrames(c) ? (nestFrameKind(c) === 'turn' ? 'ft' : 'f') : '') : '') +
+      (nestFrames(c) ? (nestFrameKind(c) === 'turn' ? 'ft' : 'f') : '') +
+      /* Moves from the level: returns relate other moves, so other base rates. */
+      (nestByLevel(c) ? 'lv' : '') : '') +
     /* More places, so other base rates for an identity position; and moves on
        every axis there leave no axis unmoved. */
     (c.openSpace ? '/open' + (everyAxisOn(c) ? '/every' : '') : '') +

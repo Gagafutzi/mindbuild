@@ -85,6 +85,16 @@
           the cube to the last item of its own level, so every waiting level holds the jump
           that reached it as well as the item.
           Frames are first order only.</div>
+        <label>Moves</label>
+        <select id="progNestMove">
+          <option value="seen">Seen — the jump from the item shown before</option>
+          <option value="level">From the level — the step from its last item</option>
+        </select>
+        <div class="hint">Nested track, second order. <b>From the level</b> measures every
+          move from the last item of its own level, and relates it to the step that
+          brought that item there. On a return the move starts at an item from before
+          the inner episode, so it was never on screen: you hold each waiting level's
+          place as well as its move, and build the move from it on the way back.</div>
         <label>Frames</label>
         <select id="progNestFrames">
           <option value="0">Off — every level reads the same</option>
@@ -381,6 +391,17 @@
           unlike mirrors their order matters: N→E then E→A is not E→A then N→E. The
           block's first item names a turn too. Order starts to count at depth 2, where
           three turns can be open at once.</div>
+        <label>Second-order moves</label>
+        <select id="nestMoveF">
+          <option value="seen">Seen — the jump from the item shown before</option>
+          <option value="level">From the level — the step from its last item</option>
+        </select>
+        <div class="hint">With meta-relations on. <b>Seen</b> relates the jump you just saw
+          to the jump that brought the cube to the last item of its level. <b>From the
+          level</b> measures each move from that last item instead, and relates it to the
+          step that brought the item there: the same on a stay, but on a return the move
+          starts before the inner episode and was never on screen, so you hold each
+          waiting level's place and build the move from it.</div>
       </div>
       </div>
     </details>

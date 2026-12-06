@@ -76,26 +76,8 @@ function tick() {
     if (partner) pair = [partner, t];
   }
 
-  /* Meta compares this move against the move the PARTNER made — not the move made
-     on the previous trial. At n≥2 those differ, and using the latter would score a
-     completely different question than the one being asked. */
-  /* Nested: the jump just seen, against the jump that brought the cube to the
-     partner (see nestCommit). Plain: this pair's move against the partner's. */
-  let extra = pair && cfg.meta
-    ? (t.nest ? { metaPrev: pair[0].visMove, metaCur: t.visMove } : { metaPrev: pair[0].pair })
-    : null;
-  /* Pairs mode: where this move sits in its four, counted from the block's first
-     trial, and the four's moves so far (judgments.js reads each one's own vector). */
-  if (pair && metaPairsOn() && !t.nest) {
-    const k = C.length, role = k % 4;
-    extra = { role, cycle: C.slice(k - role, k).concat([t]) };
-  }
-  /* The view's second order pairs the same way, whether or not position's is on. */
-  if (pair && cfg.streams.view === 'meta') {
-    extra = extra || {};
-    extra.viewPrev = t.nest ? pair[0].visMove : pair[0].pair;
-    extra.viewCur = t.nest ? t.visMove : null;
-  }
+  /* Which moves a second-order question relates: see judgmentExtra. */
+  const extra = judgmentExtra(pair, t, C);
   state.judgments = pair ? buildJudgments(pair[0], pair[1], extra) : [];
   t.pair = pair;
 
@@ -271,6 +253,9 @@ function blockRecord(completed, scored) {
       nestWidth: nestWidth(cfg),
       nestFrames: nestFrames(cfg),
       nestFrameKind: nestFrameKind(cfg),
+      /* Nested second order: which move was related, the jump seen or the step
+         from the level's last item. The same depth asks two different things. */
+      nestMove: nestDepth(cfg) && cfg.meta ? (nestByLevel(cfg) ? 'level' : 'seen') : undefined,
       metaPairs: metaPairsOn(),
       /* One-axis moves only: no oblique relation can come up, so it is a
          different quaternary block from one with diagonals. */
@@ -511,6 +496,10 @@ function computeLoad() {
      composition of all of them, applied to every answer. */
   /* Turns cost more than mirrors: each one moves two axes, and their order counts. */
   if (nestFrames(cfg)) load += (nestFrameKind(cfg) === 'turn' ? 14 : 10) * nestDepth(cfg);
+  /* Second order from the level's last item: a waiting level holds its place as
+     well as its move, and on the way back the move is built from that place
+     rather than seen. */
+  if (nestByLevel(cfg)) load += 6 * nestDepth(cfg);
   /* A varying lag costs more than its mean depth: the pairing cannot be maintained
      as a rehearsal loop, so the whole recent window has to stay addressable and the
      cue has to be read and applied inside the interval. Scaled with N because the
@@ -717,6 +706,7 @@ function applyProgression() {
     everyAxis: true,
     metaPairs: false,
     nestFrames: nestedTier() && progCfg.nestFrames ? (progCfg.nestFrames === 'turn' ? 'turn' : true) : false,
+    nestMove: progCfg.nestMove === 'level' ? 'level' : 'seen',
     interval: prog.interval,
     lureRate: prog.lureRate,
     feedback: progCfg.feedback,
@@ -799,6 +789,7 @@ function applyFree() {
     metaPairs: pairs,
     nestWidth: nest && freeCfg.nestWidth >= 2 ? 2 : 1,
     nestFrames: !!nest && freeCfg.nestFrames ? (freeCfg.nestFrames === 'turn' ? 'turn' : true) : false,
+    nestMove: freeCfg.nestMove === 'level' ? 'level' : 'seen',
     interval: freeCfg.interval,
     lureRate: freeCfg.lureRate,
     feedback: freeCfg.feedback,

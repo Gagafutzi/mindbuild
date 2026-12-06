@@ -502,6 +502,8 @@ function createSampler(env) {
    * enough (tools/frame-check.js). The frame is a 3×3 signed permutation.
    */
   const nestFrameKind = () => nestFrames() ? (cfg.nestFrames === 'turn' ? 'turn' : 'mirror') : null;
+  /* Second order measuring a move from its level's last item (constants.js). */
+  const nestByLevel = () => nestOn() && !!cfg.meta && cfg.nestMove === 'level';
   const UNIT = { E: [1, 0, 0], W: [-1, 0, 0], S: [0, 1, 0], N: [0, -1, 0], A: [0, 0, 1], B: [0, 0, -1] };
   /* In the order constants.js names them (TURN_NAME). */
   const TURN_PAIRS = [['N', 'E'], ['N', 'W'], ['E', 'A'], ['E', 'B'], ['N', 'A'], ['N', 'B']];
@@ -584,6 +586,12 @@ function createSampler(env) {
        move is. The first version used the step from the partner instead, which on
        a return is a move nobody saw, and it read as the moves not matching up. */
     t.visMove = s.anchor ? [s.anchor, t] : null;
+    /* And that first version, kept as a choice (`nestMove: 'level'`): the step from
+       the partner, which on a return starts at an item from before the inner
+       episode. An item with no partner, a level's opener, made the jump into it;
+       without that, an item whose partner opened its level would have no move to
+       be related to, and at depth three three items in four asked nothing. */
+    t.levelMove = plan.partner ? [plan.partner, t] : (s.anchor ? [s.anchor, t] : null);
     if (plan.tag === 'in') {
       s.stack.push(s.anchor); s.sides.push(s.side); s.side = null;
       s.flips.push(s.flip);
@@ -640,9 +648,11 @@ function createSampler(env) {
     if (m === 'identity')
       return sampleIndex('view', VIEWS, nb ? nb.view : null, [lureA && lureA.view, lureB && lureB.view]);
     if (m !== 'meta') return randInt(VIEWS);
-    const from = nest ? nestState().anchor : nb;
+    /* From the level's last item when moves are measured that way. */
+    const byLevel = nest && nestByLevel();
+    const from = nest && !byLevel ? nestState().anchor : nb;
     if (!from || from.view == null) return randInt(VIEWS);
-    const refPair = nb && (nest ? nb.visMove : nb.pair);
+    const refPair = nb && (nest ? (byLevel ? nb.levelMove : nb.visMove) : nb.pair);
     const ref = refPair && refPair[0].view != null && refPair[1].view != null
       ? vVec(refPair[0].view, refPair[1].view) : null;
     const cands = [];
@@ -828,11 +838,16 @@ function createSampler(env) {
          uniformly yields same 5% / opposite 28% / different 66%, because four of six
          directions leave the axis and walls block continuing straight; "always answer
          different" would then score 66%. */
-      /* Nested, the move to plant is the visible jump, from the item shown last. */
-      const from = nest ? (nestState().anchor || nb) : nb;
-      metaMove = pickMetaMove(from.cellIdx, from,
-                              (nest ? nb.visMove : nb.pair)
-                                ? moveVectorOf(...(nest ? nb.visMove : nb.pair)) : null,
+      /* Nested, the move to plant is the visible jump, from the item shown last —
+         or, measured by level, the step from the partner, against the partner's
+         own step. Planting one and scoring the other skews the four relations:
+         from the jump and scored by level, to about 2/9/20/69%; the other way
+         round, about 7/7/20/67% (tools/nest-check.js). The cube still has to move on
+         screen, which `noRepeat` keeps it doing. */
+      const byLevel = nest && nestByLevel();
+      const from = nest && !byLevel ? (nestState().anchor || nb) : nb;
+      const ref = nest ? (byLevel ? nb.levelMove : nb.visMove) : nb.pair;
+      metaMove = pickMetaMove(from.cellIdx, from, ref ? moveVectorOf(...ref) : null,
                               noRepeat, undefined, apart && [prev && prev.cellIdx]);
       t.cellIdx = metaMove.cellIdx;
     } else if (rel('position') && nb && lureTarget === 'position') {

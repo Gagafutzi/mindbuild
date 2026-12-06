@@ -141,11 +141,20 @@ none against the jump that brought the cube to the last item of its own level.
 Moves are always the jumps on screen; nesting only picks which earlier jump a
 move is compared with. On a stay that is the jump before; on a return it is the
 jump that reached the level before it was suspended, so every waiting level
-holds that jump as well as its item. (The first version measured moves from the
-partner, which on a return is a step nobody saw.) Simulated, relating each jump
-to the one before, as plain second order would, scores about 17–24%
+holds that jump as well as its item. Simulated, relating each jump to the one
+before, as plain second order would, scores about 17–24%
 (`apps/rnb/tools/nest-check.js`).
-Frames are first order only.
+The first version measured moves from the partner instead, and it is back as a
+choice ("Moves: from the level", `nestMove: 'level'`). A move is then the step
+from the last item of its own level, related to the step that brought that item
+there. On a return that step starts at an item from before the inner episode,
+so it was never on screen: about three moves asked in four are built rather
+than seen, and every waiting level holds its place as well as its move.
+Simulated, relating the jumps seen instead scores 10–16%, and holding each
+level's move but not its place 20–28%.
+Frames are first order only. An item and its partner are always on one level,
+so in one frame, and a turn or mirror applied to both moves alike changes no
+angle between them: under second order it would change no answer.
 
 **View** is a stream after 3D Hyper N-back's camera: each trial the space is
 seen from one of nine viewpoints, three across by three high. Identity asks

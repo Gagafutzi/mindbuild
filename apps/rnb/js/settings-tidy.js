@@ -84,7 +84,7 @@ function initShortHints() {
    mechanic first, so a preset is the setup it names and not that setup on top of
    whatever was left on before. */
 const PRESET_BASE = {
-  meta: false, gate: 0, retro: 0, varN: 0, nest: 0, nestWidth: 1, nestFrames: false,
+  meta: false, gate: 0, retro: 0, varN: 0, nest: 0, nestWidth: 1, nestFrames: false, nestMove: 'seen',
   openSpace: false, everyAxis: true, metaPairs: false, coordAxes: [], singleAxis: false,
 };
 const FREE_PRESETS = [
@@ -98,6 +98,8 @@ const FREE_PRESETS = [
     set: { nest: 2, streams: { position: 'relational' } } },
   { id: 'nested2',  label: 'Nested second order — depth 2',
     set: { nest: 2, meta: true, streams: { position: 'relational' } } },
+  { id: 'nested2lv', label: 'Nested second order, moves from the level — depth 2',
+    set: { nest: 2, meta: true, nestMove: 'level', streams: { position: 'relational' } } },
   { id: 'turns',    label: 'Nested with turn frames — depth 2',
     set: { nest: 2, nestFrames: 'turn', streams: { position: 'relational' } } },
   { id: 'open',     label: 'Open space — relational, N 2, the cube can leave the lattice',

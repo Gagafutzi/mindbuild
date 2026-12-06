@@ -453,9 +453,14 @@ function syncSettingsUI() {
   $('progNestFrames').value = frameVal(progCfg.nestFrames);
   $('progNestOrder').value = String(progCfg.nestOrder === 2 ? 2 : 1);
   $('progNestFrames').disabled = progCfg.nestOrder === 2;
+  /* What a move is matters only where a move is related to another one. */
+  $('nestMoveF').value = freeCfg.nestMove === 'level' ? 'level' : 'seen';
+  $('nestMoveF').disabled = !nestF || !freeCfg.meta;
+  $('progNestMove').value = progCfg.nestMove === 'level' ? 'level' : 'seen';
+  $('progNestMove').disabled = progCfg.nestOrder !== 2;
   $('progNestWidthRow').style.display = nestedTier() ? '' : 'none';
   $('nestHintF').textContent = nestF
-    ? `On at depth ${nestF}${freeCfg.meta ? ', second order' : ''}. N, the gate, variable N ` +
+    ? `On at depth ${nestF}${freeCfg.meta ? ', second order' + (freeCfg.nestMove === 'level' ? ', moves from the level' : '') : ''}. N, the gate, variable N ` +
       `and the retro-cue are set aside until it is off.`
     : '';
   /* Pairs mode replaces N too: each move is against the one before it. */

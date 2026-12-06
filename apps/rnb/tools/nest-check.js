@@ -348,8 +348,8 @@ console.log('\nsecond order\n');
 {
   /* A stream as the app plays it under meta-relations: block.js gives each judged
      item its pair, and relates it to the partner's own pair. */
-  function metaStream(depth, width = 1, length = 60000) {
-    const cfg = { n: 1, nest: depth, nestWidth: width, meta: true, frame: 'cube', lureRate: 0.2,
+  function metaStream(depth, width = 1, length = 60000, nestMove = 'seen') {
+    const cfg = { n: 1, nest: depth, nestWidth: width, meta: true, nestMove, frame: 'cube', lureRate: 0.2,
                   varN: 0, retro: 0, gate: 0, magnitudeCap: 2, coordAxes: [], streams: { position: 'relational' } };
     const state = { cells: cells(3), chain: [], metaDrawn: null, nest: null };
     const POOL = [0, 0, 0];
@@ -435,6 +435,142 @@ console.log('\nsecond order\n');
        score(players.lastTrial) < 0.5, pct(score(players.lastTrial)));
     ok(`${tag}: a waiting level's move has to be held too`, score(players.noWaitingMoves) < 0.8,
        pct(score(players.noWaitingMoves)));
+  }
+}
+
+
+/* ------------------------------------------------------------------ *
+ * Second order with moves measured from the level (nestMove: 'level')  *
+ * ------------------------------------------------------------------ *
+ * A move is the step from the last item of its own level, related to the step
+ * that brought that item there. On a return the step starts at an item from
+ * before the inner episode, so it was never on screen. Checked as the rest of
+ * this file is: the steps are rebuilt from the marks alone, and here the app's
+ * own reader is run on them too (judgmentExtra and buildJudgments, judgments.js),
+ * since the pairing is the part that decides what is asked.
+ */
+console.log('\nsecond order, moves from the level\n');
+{
+  const fs = require('fs'), vm = require('vm');
+  const ROOT = path.join(__dirname, '..');
+  const geo = vm.createContext({ console, Math, Array, Object, JSON });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/constants.js'), 'utf8').replace(/^"use strict";/, ''), geo);
+  vm.runInContext(`
+    var cfg = { coordAxes: [], magnitudeCap: 2, frame: 'cube', nest: 2, meta: true, nestMove: 'level',
+                streams: { position: 'relational' } };
+    var state = { cells: [] };
+  `, geo);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/judgments.js'), 'utf8').replace(/^"use strict";/, ''), geo);
+  const ID = { same: 'meta-same', opp: 'meta-opp', diff: 'meta-diff' };
+
+  function levelStream(depth, width, length = 60000, nestMove = 'level') {
+    const cfg = { n: 1, nest: depth, nestWidth: width, meta: true, nestMove, frame: 'cube', lureRate: 0.2,
+                  varN: 0, retro: 0, gate: 0, magnitudeCap: 2, coordAxes: [], streams: { position: 'relational' } };
+    const state = { cells: cells(3), chain: [], metaDrawn: null, nest: null };
+    const POOL = [0, 0, 0];
+    const M = createSampler({
+      cfg, state,
+      STREAM_KEYS: ['position', 'pitch', 'timbre', 'pan', 'color', 'size', 'quantity', 'letter'],
+      TARGET_RATE: 0.28, META_SHARE: { same: .25, opp: .25, diff: .25, obl: .25 }, META_FLOOR: 0.05,
+      PANS: POOL, LETTER_KEYS: [0, 0, 0, 0], GLYPH_SET_KEYS: [],
+      dimCount: () => 3, magnitudeCap: () => 2, coordAxes: () => [],
+      poolFor: () => POOL, voiceSet: () => ({ voices: POOL }),
+    });
+    const out = [];
+    for (let i = 0; i < length; i++) {
+      if (i % 40 === 0) { state.chain = []; state.nest = null; }
+      const t = M.sampleTrial();
+      state.chain.push(t);
+      out.push(t);
+    }
+    return { out, M, state };
+  }
+
+  /* From the marks alone: each item's step (from its partner, or for an opener
+     the jump into it), the partner's step, and the jumps on screen. */
+  function replaySteps(trials, visit) {
+    let stack = [], cur = null, side = null, shown = null;
+    const stepTo = new Map(), jumpTo = new Map();
+    trials.forEach(t => {
+      if (t.nest === 'first') { stack = []; cur = null; side = null; shown = null; }
+      let partner = null;
+      if (t.nest === 'in') { stack.push({ cur, side }); side = null; }
+      else if (t.nest === 'stay') partner = cur;
+      else if (t.nest === 'out') { const l = stack.pop(); partner = l.cur; side = l.side; }
+      else if (t.nest === 'switch') { partner = side; side = cur; }
+      const jump = shown ? [shown, t] : null;
+      const step = partner ? [partner, t] : jump;
+      stepTo.set(t, step); jumpTo.set(t, jump);
+      visit(t, partner, partner ? stepTo.get(partner) : null, step, jump, partner ? jumpTo.get(partner) : null);
+      cur = t; shown = t;
+    });
+  }
+
+  for (const [depth, width] of [[1, 1], [2, 1], [3, 1], [2, 2]]) {
+    const { out: s, M, state } = levelStream(depth, width);
+    geo.moveVectorOf = M.moveVectorOf; geo.metaRelationOf = M.metaRelationOf; geo.state.cells = state.cells;
+    const rel = (A, B) => A && B ? M.metaRelationOf(M.moveVectorOf(A[0], A[1]), M.moveVectorOf(B[0], B[1])) : null;
+    const shares = { same: 0, opp: 0, diff: 0, obl: 0 };
+    let asked = 0, misread = 0, still = 0, unseen = 0;
+    const players = { seenJumps: [0, 0], noPlaces: [0, 0] };
+    replaySteps(s, (t, partner, ref, step, jump, refJump) => {
+      if (jump && jump[0].cellIdx === t.cellIdx) still++;
+      if (!partner) return;
+      const truth = rel(ref, step);
+      /* The app's own reading of the item, as tick() builds it. */
+      const js = geo.buildJudgments(partner, t, geo.judgmentExtra([partner, t], t, []))
+        .filter(j => j.stream === 'position');
+      const want = truth == null ? null : JSON.stringify(ID[truth] ? [ID[truth]] : []);
+      const got = js.length ? JSON.stringify(js[0].correct) : null;
+      if (want !== got) misread++;
+      if (truth == null) return;
+      asked++; shares[truth]++;
+      if (step[0] !== jump[0]) unseen++;
+      const tally = (k, guess) => { players[k][1]++; if (guess === truth) players[k][0]++; };
+      /* Relating the jumps seen, as the other setting asks. */
+      tally('seenJumps', rel(refJump, jump) || 'obl');
+      /* Holds every waiting level's step but not its place: on a return it cannot
+         build the step, and relates the jump it saw instead. */
+      tally('noPlaces', rel(ref, jump) || 'obl');
+    });
+    const tag = `depth ${depth}${width > 1 ? ', width 2' : ''}`;
+    const score = ([r, n]) => {
+      const chance = Math.max(...Object.values(shares)) / asked;
+      return Math.max(0, (r / n - chance) / (1 - chance));
+    };
+    ok(`${tag}: the app relates the step from the partner to the partner's own step`, misread === 0,
+       `${misread} items scored against another relation`);
+    ok(`${tag}: a nested item always moves on screen`, still === 0, `${still} stood still`);
+    ok(`${tag}: most items are asked`, asked / s.length > 0.45, `${pct(asked / s.length)} of items`);
+    ok(`${tag}: the four relations come up about evenly`, Object.values(shares).every(v => v / asked > 0.15),
+       Object.entries(shares).map(([k, v]) => `${k} ${pct(v / asked)}`).join(', '));
+    console.log(`   ${tag}: ${pct(unseen / asked)} of moves asked were never on screen | relating the jumps seen ` +
+      `${pct(score(players.seenJumps))} | holding the moves but not the places ${pct(score(players.noPlaces))}`);
+    ok(`${tag}: relating the jumps seen instead scores well below target`, score(players.seenJumps) < 0.65,
+       pct(score(players.seenJumps)));
+    ok(`${tag}: a waiting level's place has to be held, not only its move`, score(players.noPlaces) < 0.8,
+       pct(score(players.noPlaces)));
+  }
+
+  /* Its own base rates: returns relate other moves than the seen setting's. */
+  const keyLevel = vm.runInContext(`chanceKey('position')`, geo);
+  const keySeen = vm.runInContext(`cfg.nestMove = 'seen'; chanceKey('position')`, geo);
+  ok('moves from the level keep their own chance history', keyLevel !== keySeen, `${keyLevel} / ${keySeen}`);
+  /* And the default is untouched: under 'seen' the reader still relates the jumps. */
+  {
+    const { out: s, M, state } = levelStream(2, 1, 8000, 'seen');
+    geo.moveVectorOf = M.moveVectorOf; geo.metaRelationOf = M.metaRelationOf; geo.state.cells = state.cells;
+    let misread = 0;
+    s.forEach(t => {
+      if (!t.partner) return;
+      const truth = t.partner.visMove && t.visMove ? M.metaRelationOf(
+        M.moveVectorOf(...t.partner.visMove), M.moveVectorOf(...t.visMove)) : null;
+      const js = geo.buildJudgments(t.partner, t, geo.judgmentExtra([t.partner, t], t, []))
+        .filter(j => j.stream === 'position');
+      const want = truth == null ? null : JSON.stringify(ID[truth] ? [ID[truth]] : []);
+      if (want !== (js.length ? JSON.stringify(js[0].correct) : null)) misread++;
+    });
+    ok('seen, the default, still relates the jumps on screen', misread === 0, `${misread} misread`);
   }
 }
 

@@ -265,6 +265,8 @@ const frameSetting = v => v === 'turn' ? 'turn' : v === '1';
 $('nestFramesF').onchange = e => { freeCfg.nestFrames = frameSetting(e.target.value); applyFree(); syncSettingsUI(); updateHUD(); saveProgress(); };
 $('progNestOrder').onchange = e => { progCfg.nestOrder = +e.target.value; applyProgression(); syncSettingsUI(); updateHUD(); saveProgress(); };
 $('progNestFrames').onchange = e => { progCfg.nestFrames = frameSetting(e.target.value); applyProgression(); syncSettingsUI(); updateHUD(); saveProgress(); };
+$('nestMoveF').onchange = e => { freeCfg.nestMove = e.target.value === 'level' ? 'level' : 'seen'; applyFree(); syncSettingsUI(); updateHUD(); saveProgress(); };
+$('progNestMove').onchange = e => { progCfg.nestMove = e.target.value === 'level' ? 'level' : 'seen'; applyProgression(); syncSettingsUI(); updateHUD(); saveProgress(); };
 $('progNestWidth').onchange = e => { progCfg.nestWidth = +e.target.value; applyProgression(); syncSettingsUI(); updateHUD(); saveProgress(); };
 $('retroOn').onchange = e => { freeCfg.retro = +e.target.value; applyFree(); syncSettingsUI(); updateHUD(); saveProgress(); };
 $('varNBack').onchange = e => { freeCfg.varN = +e.target.value; applyFree(); syncSettingsUI(); updateHUD(); saveProgress(); };

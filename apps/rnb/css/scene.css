@@ -286,8 +286,12 @@ body.depth-strong .cube-stage { --persp-k: 1.7; }
 
    The flash replays on every trial, including one that drew the same lag again
    — otherwise a repeat is indistinguishable from last trial's cue simply still
-   being there. Opacity runs to 1 rather than past it, because the alpha that
-   makes this recessive is in the colour, not in the element. */
+   being there.
+
+   And the whole element at 60% on top of that, halo and all, so the lattice
+   shows through every mark — the lag number, the nesting's brackets and the
+   axis an opener names alike. The colours below keep the marks' order of
+   strength; this sets how strong all of them are. */
 .lag-ghost {
   display: none;
   position: absolute; left: 50%; top: 50%;
@@ -301,12 +305,13 @@ body.depth-strong .cube-stage { --persp-k: 1.7; }
   color: rgba(214, 220, 232, .38);
   color: color-mix(in srgb, var(--text, #e6ebff) 40%, transparent);
   text-shadow: 0 0 14px rgba(0, 0, 0, .85), 0 0 4px rgba(0, 0, 0, .7);
+  opacity: .6;
   pointer-events: none; user-select: none; -webkit-user-select: none;
 }
 .lag-ghost.show { display: block; animation: lag-ghost .34s ease-out; }
 @keyframes lag-ghost {
-  from { transform: translate(-50%, -50%) scale(.94); opacity: .3; }
-  to   { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+  from { transform: translate(-50%, -50%) scale(.94); opacity: .18; }
+  to   { transform: translate(-50%, -50%) scale(1);   opacity: .6; }
 }
 
 /* ---------- MOVE ARROW ----------
