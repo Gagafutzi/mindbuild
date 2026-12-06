@@ -500,6 +500,9 @@ function computeLoad() {
      well as its move, and on the way back the move is built from that place
      rather than seen. */
   if (nestByLevel(cfg)) load += 6 * nestDepth(cfg);
+  /* Second order under frames: a return relates two moves read in two frames,
+     the one just closed and the one come back to, so both have to be at hand. */
+  if (nestCross(cfg)) load += 6 * nestDepth(cfg);
   /* A varying lag costs more than its mean depth: the pairing cannot be maintained
      as a rehearsal loop, so the whole recent window has to stay addressable and the
      cue has to be read and applied inside the interval. Scaled with N because the

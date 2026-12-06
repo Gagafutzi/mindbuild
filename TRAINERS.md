@@ -152,9 +152,20 @@ so it was never on screen: about three moves asked in four are built rather
 than seen, and every waiting level holds its place as well as its move.
 Simulated, relating the jumps seen instead scores 10–16%, and holding each
 level's move but not its place 20–28%.
-Frames are first order only. An item and its partner are always on one level,
-so in one frame, and a turn or mirror applied to both moves alike changes no
-angle between them: under second order it would change no answer.
+With frames on, second order is asked across levels. Every move is read in
+the frame of the item it lands on, and a return is related to the last move of
+the level just closed, read in that level's frame, while the return is read in
+the frame of the level it comes back to. (Within one level both moves share a
+frame, and a turn or mirror applied to both alike changes no angle between
+them, so only returns are asked across.) With turns the frames change about 65%
+of the answers on returns; ignoring them scores 12–14%, relating the return
+within its own level as before 0–2%, and knowing only the turn the closed level
+opened with 26–35%, the same as holding the right turns in the wrong order.
+With mirrors they change about 38%, and the mirror the closed level opened with
+is all a return needs, since mirrors commute and the frame around both moves
+cancels. Combined with "Moves: from the level", a return's move starts at the
+place its level was left at, so the levels hold places and frames
+(`apps/rnb/tools/frame-check.js`).
 
 **View** is a stream after 3D Hyper N-back's camera: each trial the space is
 seen from one of nine viewpoints, three across by three high. Identity asks

@@ -31,8 +31,8 @@ const pct = x => (100 * x).toFixed(0) + '%';
 const CELLS = [];
 for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) CELLS.push({ x, y, z });
 
-function stream({ depth, width = 1, frames = true, meta = false, length = 60000, lureRate = 0.2 }) {
-  const cfg = { n: 1, nest: depth, nestWidth: width, nestFrames: frames, meta, frame: 'cube',
+function stream({ depth, width = 1, frames = true, meta = false, nestMove = 'seen', length = 60000, lureRate = 0.2 }) {
+  const cfg = { n: 1, nest: depth, nestWidth: width, nestFrames: frames, meta, nestMove, frame: 'cube',
                 lureRate, varN: 0, retro: 0, gate: 0, magnitudeCap: 2, coordAxes: [],
                 streams: { position: 'relational' } };
   const state = { cells: CELLS, chain: [], metaDrawn: null, nest: null };
@@ -52,6 +52,7 @@ function stream({ depth, width = 1, frames = true, meta = false, length = 60000,
     state.chain.push(t);
     out.push(t);
   }
+  out.M = M;                 // the sampler's own vector arithmetic, for second order
   return out;
 }
 
@@ -172,7 +173,7 @@ for (const depth of [1, 2, 3]) for (const width of [1, 2]) {
   const off = stream({ depth: 2, frames: false, length: 4000 });
   ok('frames off: no item carries a frame or a mirror', off.every(t => t.flip == null && t.mirror == null));
   const meta = stream({ depth: 2, meta: true, length: 4000 });
-  ok('under meta-relations frames are not asked', meta.every(t => t.flip == null));
+  ok('under meta-relations every item still carries its frame', meta.every(t => t.flip != null));
 }
 
 /* ---- the reader: the app's own judgments, on the sampler's own items ---- *
@@ -412,8 +413,121 @@ console.log('\nturn frames\n');
   const keyT = vm.runInContext(`chanceKey('position')`, geo);
   const keyM = vm.runInContext(`cfg.nestFrames = true; chanceKey('position')`, geo);
   ok('turns keep a chance history of their own', keyT.endsWith('ft') && keyM.endsWith('f') && keyT !== keyM, `${keyT} / ${keyM}`);
-  const meta = stream({ depth: 2, frames: 'turn', meta: true, length: 4000 });
-  ok('under meta-relations turns are not asked', meta.every(t => t.frameMap == null && t.turn == null));
+
+  /* ---------------------------------------------------------------- *
+   * Second order across levels (nestCross, constants.js)              *
+   * ---------------------------------------------------------------- *
+   * Under frames a move is read in the frame of the item it lands on, and a
+   * return is related to the last move of the level just closed. Rebuilt here
+   * from the marks with a frame stack of this file's own, and the app's reader
+   * (judgmentExtra, buildJudgments) has to give the same answer to every item. */
+  console.log('\nsecond order across levels\n');
+  const D = [0, 1, 2].map(k => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => i !== j ? 0 : i === k ? -1 : 1)));
+  const apply = (M, v) => [0, 1, 2].map(i => M[3 * i] * v[0] + M[3 * i + 1] * v[1] + M[3 * i + 2] * v[2]);
+  const openFrame = (F, t) => t.turn != null ? mul(R[t.turn], F) : t.mirror != null ? mul(D[t.mirror], F) : F;
+  /* Each level holds its item, its side branch, its frame, the opener that
+     opened it and the turns open around it, oldest first. */
+  function replayX(trials, visit) {
+    let stack = [], anchor = null, side = null, F = I, opener = null, turns = [];
+    const frameAt = new Map(), turnsAt = new Map(), own = { seen: new Map(), level: new Map() };
+    trials.forEach(t => {
+      let closedBy = null;
+      if (t.nest === 'first') { stack = []; anchor = null; side = null; F = openFrame(I, t); opener = t; turns = [t.turn]; }
+      let partner = null;
+      if (t.nest === 'in') {
+        stack.push({ anchor, side, F, opener, turns }); side = null;
+        F = openFrame(F, t); opener = t; turns = turns.concat([t.turn]);
+      }
+      else if (t.nest === 'stay') partner = anchor;
+      else if (t.nest === 'out') {
+        closedBy = opener;
+        const l = stack.pop(); partner = l.anchor; side = l.side; F = l.F; opener = l.opener; turns = l.turns;
+      }
+      else if (t.nest === 'switch') { partner = side; side = anchor; }
+      frameAt.set(t, F); turnsAt.set(t, turns);
+      const jump = anchor ? [anchor, t] : null;
+      own.seen.set(t, jump); own.level.set(t, partner ? [partner, t] : jump);
+      visit(t, partner, t.nest === 'out' ? anchor : null, closedBy, frameAt, turnsAt, own);
+      anchor = t;
+    });
+  }
+  /* The open turns composed newest first: the right turns in the wrong order. */
+  const backwards = turns => turns.filter(x => x != null).reduce((M, k) => mul(M, R[k]), I);
+  const MID = { same: 'meta-same', opp: 'meta-opp', diff: 'meta-diff' };
+  const X = {};
+  for (const kind of ['turn', 'mirror']) for (const move of ['seen', 'level']) for (const [depth, width] of [[1, 1], [2, 1], [3, 1], [2, 2]]) {
+    if (move === 'level' && width > 1 && kind === 'mirror') continue;
+    const s = stream({ depth, width, frames: kind === 'turn' ? 'turn' : true, meta: true, nestMove: move, length: 60000 });
+    const SM = s.M;
+    vm.runInContext(`cfg.nest = ${depth}; cfg.nestWidth = ${width}; cfg.meta = true; cfg.nestMove = '${move}';
+                     cfg.nestFrames = ${kind === 'turn' ? "'turn'" : 'true'};`, geo);
+    geo.moveVectorOf = SM.moveVectorOf; geo.metaRelationOf = SM.metaRelationOf;
+    const vec = p => SM.moveVectorOf(p[0], p[1]);
+    const rel = (A, B) => A && B ? SM.metaRelationOf(A, B) : null;
+    const shares = { same: 0, opp: 0, diff: 0, obl: 0 };
+    const P = { ignores: [0, 0], withinLevel: [0, 0], closedOnly: [0, 0], wrongOrder: [0, 0] };
+    let asked = 0, returns = 0, changed = 0, misread = 0, mismarked = 0;
+    replayX(s, (t, partner, closed, closedBy, frameAt, turnsAt, own) => {
+      if (!partner) return;
+      const ownOf = x => own[move].get(x);
+      const cur = ownOf(t), ref = ownOf(closed || partner);
+      const framed = (p, F) => apply(F, vec(p));
+      const truth = cur && ref ? rel(framed(ref, frameAt.get(ref[1])), framed(cur, frameAt.get(t))) : null;
+      const raw = cur && ref ? rel(vec(ref), vec(cur)) : null;
+      const js = geo.buildJudgments(partner, t, geo.judgmentExtra([partner, t], t, [])).filter(j => j.stream === 'position');
+      const want = truth == null ? null : JSON.stringify(MID[truth] ? [MID[truth]] : []);
+      if (want !== (js.length ? JSON.stringify(js[0].correct) : null)) misread++;
+      if (js.length && js[0].framed !== (truth !== raw)) mismarked++;
+      if (truth == null) return;
+      asked++; shares[truth]++;
+      if (!closed) return;
+      returns++; if (truth !== raw) changed++;
+      const tally = (k, guess) => { P[k][1]++; if ((guess || 'obl') === truth) P[k][0]++; };
+      /* Reads both moves as they are, frames aside. */
+      tally('ignores', raw);
+      /* Relates the return to its own level's move, as without frames. */
+      const pr = ownOf(partner);
+      tally('withinLevel', pr ? rel(framed(pr, frameAt.get(pr[1])), framed(cur, frameAt.get(t))) : null);
+      /* Knows the turn or mirror the closed level opened with, and not the
+         frame around it. For mirrors that is enough: they commute, so the
+         frame around both moves cancels out of their relation. */
+      const inner = closedBy.turn != null ? R[closedBy.turn] : closedBy.mirror != null ? D[closedBy.mirror] : I;
+      tally('closedOnly', rel(apply(inner, vec(ref)), vec(cur)));
+      /* The right turns, composed newest first, for both frames. It scores the
+         same as the closed level's turn alone, and has to: reversed, the frame
+         around the closed turn lands on the other side of it, where the
+         return's frame cancels it. */
+      if (kind === 'turn')
+        tally('wrongOrder', rel(framed(ref, backwards(turnsAt.get(ref[1]))), framed(cur, backwards(turnsAt.get(t)))));
+    });
+    const tag = `${kind}s, moves ${move}, depth ${depth}${width > 1 ? ', width 2' : ''}`;
+    const chance = Math.max(...Object.values(shares)) / asked;
+    const sc = ([r, n]) => Math.max(0, (r / n - chance) / (1 - chance));
+    ok(`${tag}: the app answers every item as the frames and levels give it`, misread === 0, `${misread} differ`);
+    ok(`${tag}: the report counts as framed exactly the answers the frames changed`, mismarked === 0, `${mismarked} marked wrongly`);
+    ok(`${tag}: the four relations come up about evenly`, Object.values(shares).every(v => v / asked > 0.15),
+       Object.entries(shares).map(([k, v]) => `${k} ${pct(v / asked)}`).join(', '));
+    X[tag] = { kind, depth, changed: changed / returns, ignores: sc(P.ignores), within: sc(P.withinLevel),
+               closedOnly: sc(P.closedOnly), wrongOrder: P.wrongOrder[1] ? sc(P.wrongOrder) : null };
+    console.log(`   ${tag}: frames change ${pct(changed / returns)} of returns | on returns, ignoring frames ${pct(sc(P.ignores))} | ` +
+      `relating within the level ${pct(sc(P.withinLevel))} | the closed level's own ${kind} only ${pct(sc(P.closedOnly))}` +
+      (kind === 'turn' ? ` | right turns, wrong order ${pct(sc(P.wrongOrder))}` : ''));
+  }
+  const rows = Object.values(X), T2 = rows.filter(r => r.kind === 'turn'), M2 = rows.filter(r => r.kind === 'mirror');
+  const list = (rs, k) => rs.map(r => pct(r[k])).join(' ');
+  ok('the frames decide a good share of returns: turns most, mirrors less',
+     T2.every(r => r.changed > 0.55) && M2.every(r => r.changed > 0.3), list(T2, 'changed') + ' / ' + list(M2, 'changed'));
+  ok('ignoring the frames scores well below target on returns', rows.every(r => r.ignores < 0.65), list(rows, 'ignores'));
+  ok('relating a return within its own level, as without frames, scores next to nothing',
+     rows.every(r => r.within < 0.2), list(rows, 'within'));
+  ok('turns: the closed level\'s own turn without the frame around it falls short',
+     T2.every(r => r.closedOnly < 0.6), list(T2, 'closedOnly'));
+  ok('turns: from depth two, the right turns in the wrong order fall short',
+     T2.filter(r => r.depth >= 2).every(r => r.wrongOrder < 0.75), list(T2.filter(r => r.depth >= 2), 'wrongOrder'));
+  /* A property, not a target: with mirrors a return needs only the mirror the
+     closed level opened with, since the frame around both moves cancels. */
+  ok('mirrors: the closed level\'s own mirror is all a return needs', M2.every(r => r.closedOnly > 0.999),
+     list(M2, 'closedOnly'));
 }
 
 console.log(bad ? `\n${bad} FAILED` : '\nall checks passed');

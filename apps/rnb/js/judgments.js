@@ -118,13 +118,16 @@ function judgmentExtra(pair, t, chain) {
   /* Measured from the level's last item, a nested move is the pair itself and is
      compared with the partner's own step (constants.js, nestByLevel). */
   const byLevel = !!t.nest && nestByLevel();
+  /* Under frames a return is related across levels: to the last move of the
+     level just closed, made by the item shown just before it (nestCross). */
+  const ref = t.nest === 'out' && nestCross() ? (t.visMove ? t.visMove[0] : null) : pair[0];
   /* Meta compares this move against the move the PARTNER made — not the move made
      on the previous trial. At n≥2 those differ, and using the latter would score a
      completely different question than the one being asked. */
   /* Nested: the jump just seen, against the jump that brought the cube to the
      partner (see nestCommit). Plain: this pair's move against the partner's. */
   let extra = cfg.meta
-    ? (t.nest ? (byLevel ? { metaPrev: pair[0].levelMove } : { metaPrev: pair[0].visMove, metaCur: t.visMove })
+    ? (t.nest ? (byLevel ? { metaPrev: ref && ref.levelMove } : { metaPrev: ref && ref.visMove, metaCur: t.visMove })
               : { metaPrev: pair[0].pair })
     : null;
   /* Pairs mode: where this move sits in its four, counted from the block's first
@@ -140,6 +143,18 @@ function judgmentExtra(pair, t, chain) {
     extra.viewCur = t.nest && !byLevel ? t.visMove : null;
   }
   return extra;
+}
+
+/*
+ * A move read in the frame of the item it lands on, under nested frames: the
+ * turn's matrix, or the mirror's flips. Spatial axes only, as the first-order
+ * answers below; a coordinate axis is not turned.
+ */
+function framedMove(a, b) {
+  const v = moveVectorOf(a, b), M = b.frameMap, f = b.flip;
+  if (M) return [0, 1, 2].map(i => M[3 * i] * v[0] + M[3 * i + 1] * v[1] + M[3 * i + 2] * v[2]).concat(v.slice(3));
+  if (f) return v.map((x, i) => i < 3 && f[i] ? -x : x);
+  return v;
 }
 
 function buildJudgments(a, b, extra) {
@@ -221,8 +236,15 @@ function buildJudgments(a, b, extra) {
          * "orthogonal" meant all along and what a different axis was only ever a
          * special case of.
          */
-        metaJ('position', ['meta-same', 'meta-opp', 'meta-diff'],
-              moveVectorOf(prev[0], prev[1]), moveVectorOf(ma, mb));
+        /* Under nested frames each move is read in its own frame. Only a return
+           relates moves from two levels (nestCross), so only there can that
+           change the answer; the report counts where it did. */
+        const raw = [moveVectorOf(prev[0], prev[1]), moveVectorOf(ma, mb)];
+        const framed = nestFrames() ? [framedMove(prev[0], prev[1]), framedMove(ma, mb)] : raw;
+        const before = js.length;
+        metaJ('position', ['meta-same', 'meta-opp', 'meta-diff'], framed[0], framed[1]);
+        if (nestFrames() && js.length > before)
+          js[before].framed = metaRelationOf(framed[0], framed[1]) !== metaRelationOf(raw[0], raw[1]);
       }
       if (cfg.frame === 'screen' || cfg.frame === 'both') {
         /*

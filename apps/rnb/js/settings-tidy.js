@@ -100,6 +100,8 @@ const FREE_PRESETS = [
     set: { nest: 2, meta: true, streams: { position: 'relational' } } },
   { id: 'nested2lv', label: 'Nested second order, moves from the level — depth 2',
     set: { nest: 2, meta: true, nestMove: 'level', streams: { position: 'relational' } } },
+  { id: 'crossTurns', label: 'Nested second order across levels, turn frames, moves from the level — depth 2',
+    set: { nest: 2, meta: true, nestFrames: 'turn', nestMove: 'level', streams: { position: 'relational' } } },
   { id: 'turns',    label: 'Nested with turn frames — depth 2',
     set: { nest: 2, nestFrames: 'turn', streams: { position: 'relational' } } },
   { id: 'open',     label: 'Open space — relational, N 2, the cube can leave the lattice',

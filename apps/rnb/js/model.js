@@ -488,7 +488,7 @@ function createSampler(env) {
   const NEST_FRAME_BIAS = env.NEST_FRAME_BIAS ?? 0.5;   // see sampleTrial
   const nestOn = () => (cfg.nest | 0) > 0;
   const nestWidth = () => ((cfg.nestWidth | 0) >= 2 ? 2 : 1);
-  const nestFrames = () => nestOn() && !!cfg.nestFrames && !cfg.meta &&
+  const nestFrames = () => nestOn() && !!cfg.nestFrames &&
     cfg.streams && cfg.streams.position === 'relational' && (cfg.frame || 'cube') === 'cube';
   /*
    * TURN FRAMES: the same idea with quarter-turns in place of mirrors.
@@ -628,6 +628,27 @@ function createSampler(env) {
     const s = nestState();
     return plan.tag === 'out' ? (s.flips[s.flips.length - 1] || [0, 0, 0]) : s.flip;
   }
+
+  /*
+   * Frames as matrices, for second order (see nestCross in constants.js). A move
+   * is read in the frame of the item it lands on: a turn's matrix, or a mirror's
+   * diagonal of ±1. Both are orthogonal, so the transpose undoes one.
+   */
+  const frameOf = t => t && t.frameMap ? t.frameMap
+    : t && t.flip ? [t.flip[0] ? -1 : 1, 0, 0, 0, t.flip[1] ? -1 : 1, 0, 0, 0, t.flip[2] ? -1 : 1]
+    : IDENTITY;
+  function plannedFrame(plan) {
+    const s = nestState();
+    if (nestFrameKind() === 'mirror') return frameOf({ flip: plannedFlip(plan) });
+    return plan.tag === 'out' ? (s.Ms[s.Ms.length - 1] || IDENTITY) : s.M;
+  }
+  const applyT = (M, v) => [0, 1, 2].map(i => M[i] * v[0] + M[3 + i] * v[1] + M[6 + i] * v[2]);
+  const applyM = (M, v) => [0, 1, 2].map(i => M[3 * i] * v[0] + M[3 * i + 1] * v[1] + M[3 * i + 2] * v[2]);
+  /* The reference move, read in its own frame, as seen from the frame the planned
+     item will be answered in: Mᵀ_item · M_ref · w. A raw move v then stands to
+     it exactly as the two framed moves stand to each other. Spatial axes only;
+     coordinate axes are not turned. */
+  const intoFrame = (w, Mref, Mitem) => applyT(Mitem, applyM(Mref, w.slice(0, 3))).concat(w.slice(3));
 
   /*
    * THE VIEWPOINT (constants.js, STREAMS.view): one of nine, three across by
@@ -846,8 +867,17 @@ function createSampler(env) {
          screen, which `noRepeat` keeps it doing. */
       const byLevel = nest && nestByLevel();
       const from = nest && !byLevel ? (nestState().anchor || nb) : nb;
-      const ref = nest ? (byLevel ? nb.levelMove : nb.visMove) : nb.pair;
-      metaMove = pickMetaMove(from.cellIdx, from, ref ? moveVectorOf(...ref) : null,
+      /* Under frames a return is related to the last move of the level just
+         closed, which is the item shown last (nestCross, constants.js). */
+      const cross = nest && nest.tag === 'out' && nestFrames();
+      const refItem = cross ? nestState().anchor : nb;
+      const ref = nest ? (byLevel ? refItem.levelMove : refItem.visMove) : nb.pair;
+      let A = ref ? moveVectorOf(...ref) : null;
+      /* And each move read in its own frame: planted against the reference as
+         the planned item's frame sees it, or the four relations drawn would be
+         the raw ones, not the ones asked. */
+      if (A && nest && nestFrames()) A = intoFrame(A, frameOf(ref[1]), plannedFrame(nest));
+      metaMove = pickMetaMove(from.cellIdx, from, A,
                               noRepeat, undefined, apart && [prev && prev.cellIdx]);
       t.cellIdx = metaMove.cellIdx;
     } else if (rel('position') && nb && lureTarget === 'position') {

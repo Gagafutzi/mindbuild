@@ -377,16 +377,23 @@ const nestWidth = c => (nestDepth(c) && ((c || cfg).nestWidth | 0) >= 2 ? 2 : 1)
 
 /* Frames: each level's opener mirrors an axis, and moves inside are answered in
    the mirrored frame (see the sampler). Only where a mirror has a meaning: the
-   move's direction, asked at first order. Not under second order: an item and
-   its partner are always on one level, so in one frame, and a mirror or turn
-   applied to both moves alike changes no angle between them. Measured over
-   170,000 judged items of every depth and width, no item was ever answered in
-   another frame than its partner. */
+   move's direction, in the cube frame.
+
+   Under second order a move is read in the frame of the item it lands on, and a
+   frame can then change an answer only when the two moves related were made on
+   different levels. An item and its partner are always on one level, so in one
+   frame (over 170,000 judged items, none differed), and a mirror or turn applied
+   to both moves alike changes no angle between them. So with frames on, a
+   return is related across levels instead: to the last move of the level just
+   closed, read in that level's frame, while the return is read in the frame of
+   the level it comes back to (`nestCross`). */
 const nestFrames = c => {
   c = c || cfg;
-  return !!(nestDepth(c) && c.nestFrames && !c.meta && c.streams && c.streams.position === 'relational' &&
+  return !!(nestDepth(c) && c.nestFrames && c.streams && c.streams.position === 'relational' &&
             (c.frame || 'cube') === 'cube');
 };
+/* Second order under frames: returns relate across levels (see above). */
+const nestCross = c => !!(nestFrames(c) && (c || cfg).meta);
 /* The axis an opener mirrors, as the mark names it: index 0 x, 1 y, 2 z. */
 const MIRROR_NAME = ['E·W', 'N·S', 'A·B'];
 

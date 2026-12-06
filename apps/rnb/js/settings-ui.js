@@ -447,12 +447,12 @@ function syncSettingsUI() {
   $('progNestWidth').value = String(progCfg.nestWidth >= 2 ? 2 : 1);
   const frameVal = v => v === 'turn' ? 'turn' : v ? '1' : '0';
   $('nestFramesF').value = frameVal(freeCfg.nestFrames);
-  /* A mirror means something only for the move's direction, cube frame. */
-  $('nestFramesF').disabled = !nestF || !!freeCfg.meta || (freeCfg.streams || {}).position !== 'relational' ||
+  /* A mirror means something only for the move's direction, cube frame. Under
+     meta-relations it makes returns relate across levels (nestCross). */
+  $('nestFramesF').disabled = !nestF || (freeCfg.streams || {}).position !== 'relational' ||
     (freeCfg.frame || 'cube') !== 'cube';
   $('progNestFrames').value = frameVal(progCfg.nestFrames);
   $('progNestOrder').value = String(progCfg.nestOrder === 2 ? 2 : 1);
-  $('progNestFrames').disabled = progCfg.nestOrder === 2;
   /* What a move is matters only where a move is related to another one. */
   $('nestMoveF').value = freeCfg.nestMove === 'level' ? 'level' : 'seen';
   $('nestMoveF').disabled = !nestF || !freeCfg.meta;
