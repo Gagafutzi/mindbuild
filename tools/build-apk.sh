@@ -4,9 +4,11 @@
 #
 #   tools/build-apk.sh          → apk/mindbuild-debug.apk
 #
-# A new version is this command again. There is no app source to update: the
-# APK is tools/build-site.mjs's output in a WebView, so rebuilding the site is
-# rebuilding the app, and everything below this line is wrapping.
+# A new version is this command again. There is almost no app source to update:
+# the APK is tools/build-site.mjs's output in a WebView, so rebuilding the site
+# is rebuilding the app, and everything below this line is wrapping. The one
+# exception is tools/apk/native/, a foreground service that keeps Syllogimous's
+# Listen mode playing with the screen off, laid over the generated project.
 #
 # WHAT THE APK IS NOT
 # -------------------
@@ -38,16 +40,16 @@ command -v java >/dev/null || { echo "no java — see WHAT YOU NEED at the top o
 [ -n "$ANDROID_HOME" ] || { echo "ANDROID_HOME is unset — see WHAT YOU NEED at the top of this file" >&2; exit 1; }
 export ANDROID_HOME
 
-echo "── [1/5] the site, built for a WebView at the root"
+echo "── [1/6] the site, built for a WebView at the root"
 APK=1 BASE=/ node tools/build-site.mjs
 
-echo "── [2/5] staged as the app's web directory"
+echo "── [2/6] staged as the app's web directory"
 rm -rf tools/apk/www
 cp -r dist tools/apk/www
 
 cd tools/apk
 
-echo "── [3/5] capacitor"
+echo "── [3/6] capacitor"
 npm install --no-audit --no-fund --silent
 # The android/ project is generated, not checked in: it is output of this
 # config the same way dist/ is output of the build, and the one thing worse
@@ -55,10 +57,13 @@ npm install --no-audit --no-fund --silent
 [ -d android ] || npx --yes cap add android
 npx --yes cap sync android
 
-echo "── [4/5] icon and splash, from shell/favicon.svg"
+echo "── [4/6] the app's own native code (native/), over the generated project"
+node native/apply.mjs
+
+echo "── [5/6] icon and splash, from shell/favicon.svg"
 npx --yes capacitor-assets generate --android
 
-echo "── [5/5] gradle"
+echo "── [6/6] gradle"
 cd android
 ./gradlew --no-daemon assembleDebug
 

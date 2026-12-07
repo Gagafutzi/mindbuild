@@ -38,6 +38,34 @@ const CHUNK_MS = 150_000;
 
 interface Playing { n: number; item: SpokenItem; at: number; }
 
+/** The Android app's listening service (tools/apk/native/ListenServicePlugin.java). */
+interface NativeListen {
+    start(o: { title: string; text: string }): Promise<void>;
+    update(o: { title?: string; text?: string; playing?: boolean }): Promise<void>;
+    stop(): Promise<void>;
+    addListener(event: "action", cb: (e: { action: string }) => void): Promise<{ remove(): Promise<void> }>;
+}
+
+/**
+ * The service, when the page runs in the Android app; null in a browser.
+ *
+ * In the app the page is in a WebView, which plays on with the screen off by
+ * itself, but Android freezes an app that has nothing in the foreground, and a
+ * WebView turns no Media Session into lock-screen controls. The service is how
+ * the app says something is playing, and its notification carries the
+ * controls. Looked for here and on the hub's window too, since Syllogimous
+ * runs in a frame of the hub there, as rrt finds the speech plugin.
+ */
+function nativeListen(): NativeListen | null {
+    for (const w of [window, window.parent, window.top]) {
+        try {
+            const cap = (w as any)?.Capacitor;
+            if (cap?.isPluginAvailable?.("ListenService")) return cap.Plugins.ListenService as NativeListen;
+        } catch { /* a frame of another origin: not ours to ask */ }
+    }
+    return null;
+}
+
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
@@ -79,6 +107,10 @@ export class ListenComponent implements OnDestroy {
     private next?: { url: string; chunk: Chunk<Playing> } | null;
     private drawn = 0;
     private stopped = false;
+    private native = nativeListen();
+    /** The service has been started for this session. */
+    private nativeOn = false;
+    private nativeHandle?: Promise<{ remove(): Promise<void> } | null>;
 
     constructor(private zone: NgZone) {
         document.addEventListener("visibilitychange", this.onVisibility);
@@ -149,6 +181,7 @@ export class ListenComponent implements OnDestroy {
     resume() { this.audio?.play(); }
 
     stop() {
+        this.endNative();
         this.stopped = true;
         if (this.audio) { this.audio.pause(); this.audio.removeAttribute("src"); this.audio.load(); }
         for (const c of [this.current, this.next]) if (c) URL.revokeObjectURL(c.url);
@@ -170,8 +203,19 @@ export class ListenComponent implements OnDestroy {
     }
 
     private wire(audio: HTMLAudioElement) {
-        audio.onplay = () => this.zone.run(() => { if (this.current) this.state = "playing"; });
-        audio.onpause = () => this.zone.run(() => { if (this.state === "playing") this.state = "paused"; });
+        audio.onplay = () => this.zone.run(() => {
+            if (!this.current) return;
+            this.state = "playing";
+            this.toNative(true);
+        });
+        audio.onpause = () => this.zone.run(() => {
+            /* A chunk that ends fires pause before ended: a hand-over to the next
+               file, not a pause. Taken as one, the page flickered to Paused at
+               every hand-over and the app let go of its wake lock exactly when
+               the next file had to be started. */
+            if (audio.ended) return;
+            if (this.state === "playing") { this.state = "paused"; this.toNative(false); }
+        });
         audio.ontimeupdate = () => this.zone.run(() => this.track());
         audio.onended = () => this.zone.run(() => this.advance());
         if ("mediaSession" in navigator) {
@@ -182,6 +226,44 @@ export class ListenComponent implements OnDestroy {
             ms.setActionHandler("nexttrack", () => this.zone.run(() => this.skip(1)));
             ms.setActionHandler("previoustrack", () => this.zone.run(() => this.skip(-1)));
         }
+        /* The notification's buttons: carried out here, and the new state told back. */
+        if (this.native && !this.nativeHandle) {
+            this.nativeHandle = this.native.addListener("action", e => this.zone.run(() => {
+                if (e.action === "pause") this.pause();
+                else if (e.action === "play") this.resume();
+                else if (e.action === "stop") this.stop();
+            })).catch(() => null);
+        }
+    }
+
+    /** What the notification says: the puzzle, as the lock screen's title does. */
+    private nowText(): string {
+        const p = this.playing;
+        if (!p) return "Starting";
+        return `Puzzle ${p.n}${this.settings.puzzles ? ` of ${this.settings.puzzles}` : ""} · ${p.item.type}`;
+    }
+
+    /** Playing or paused, to the app's service; started on the session's first play. */
+    private toNative(playing: boolean) {
+        const n = this.native;
+        if (!n) return;
+        if (!this.nativeOn) {
+            /* Only a play starts it, and that comes from a tap in the app: Android
+               refuses to start a foreground service from the background. */
+            if (!playing) return;
+            this.nativeOn = true;
+            n.start({ title: "Syllogimous · Listen", text: this.nowText() }).catch(() => { this.nativeOn = false; });
+        } else {
+            n.update({ text: this.nowText(), playing }).catch(() => { /* gone: nothing to tell */ });
+        }
+    }
+
+    private endNative() {
+        if (this.native && this.nativeOn) this.native.stop().catch(() => { /* already gone */ });
+        this.nativeOn = false;
+        const h = this.nativeHandle;
+        this.nativeHandle = undefined;
+        h?.then(x => x?.remove()).catch(() => { /* already gone */ });
     }
 
     private playChunk(c: { url: string; chunk: Chunk<Playing> }) {
@@ -198,7 +280,7 @@ export class ListenComponent implements OnDestroy {
         URL.revokeObjectURL(this.current.url);
         const next = this.next === undefined ? this.render() : this.next;
         this.next = undefined;
-        if (!next) { this.current = undefined; this.state = "done"; return; }
+        if (!next) { this.current = undefined; this.state = "done"; this.endNative(); return; }
         this.current = next;
         this.playChunk(next);
         setTimeout(() => this.prepareNext(), 0);
@@ -218,6 +300,7 @@ export class ListenComponent implements OnDestroy {
         if (!p || p === this.playing) return;
         this.playing = p;
         this.served = Math.max(this.served, p.n);
+        if (this.nativeOn) this.native!.update({ text: this.nowText() }).catch(() => { /* gone */ });
         if ("mediaSession" in navigator && "MediaMetadata" in window) {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: `Puzzle ${p.n}${this.settings.puzzles ? ` of ${this.settings.puzzles}` : ""}`,
