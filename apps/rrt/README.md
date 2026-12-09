@@ -290,8 +290,12 @@ the same reason.
 
 Difficulty moves on three fronts, and the controller drives them together:
 
-- **Pace.** The interval moves on every answer toward a target accuracy, stated
-  above chance so it means the same at every size.
+- **Pace.** Every answer moves the interval its own way, faster when right and
+  slower when wrong, with the steps weighted so it settles at a target accuracy,
+  stated above chance so it means the same at every size (80% above chance is
+  87% right on a board of three, 83% on seven). It used to follow the last
+  twenty answers' accuracy, which lagged and could slow down through a run of
+  right answers.
 - **Symbols.** 3 to 7 of them — how many are held, not which set they come from.
 - **Dimensions.** Height, then width, then depth, then size — 1D to 4D.
 

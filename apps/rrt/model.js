@@ -597,10 +597,9 @@
   }
 
   /**
-   * Keeps the task at the edge on two fronts. The interval moves toward the
-   * target accuracy on every trial, as CCT's target-accuracy mode does, with
-   * a nudge proportional to the miss and capped at a share of the interval
-   * so a slow start and a fast finish feel equally gradual.
+   * Keeps the task at the edge on two fronts. The interval moves on every
+   * answer, in that answer's direction, and settles where the share right is
+   * the target (see `update`).
    *
    * When speed has nowhere left to go — at the floor and still above target,
    * or at the ceiling and still below — the level moves instead, the interval
@@ -623,21 +622,42 @@
     };
   }
 
-  var MAX_NUDGE_SHARE = 0.05;
+  /* How much faster a right answer makes the pace, as a share of the interval:
+     a perfect run speeds up 2% a card, as it always has. */
+  var STEP = 0.02;
 
-  /** One scored trial at full size. Returns "up", "down" or null. */
+  /**
+   * One scored trial at full size. Returns "up", "down" or null.
+   *
+   * The pace moves on THIS answer, in its direction: right is faster, wrong is
+   * slower. The two steps are weighted so the pace settles where the share
+   * right is the target (Kaernbach's weighted up-down): at a share p right,
+   * p · faster = (1 − p) · slower. The target is stated above chance, so on a
+   * board of three it is 87% right and on seven 83%, and a wrong answer slows
+   * by 14% and 10% against 2% for a right one.
+   *
+   * The steps are powers of one factor rather than shares added and taken
+   * away, because the interval moves in proportion: 2% off and 13% on do not
+   * cancel in proportion, and the pace settled a point under target.
+   *
+   * It used to follow the last twenty answers' accuracy instead, which lagged
+   * by up to twenty answers and moved against the one just given: after a bad
+   * patch, ten right in a row went on slowing it for seven of them, which
+   * players reported as the pace settling at 4 s whatever they did.
+   */
   function update(c, ok) {
     var lvl = c.levels[c.level];
     c.window.push(!!ok);
     if (c.window.length > c.win) c.window.shift();
-    if (c.window.length < 5) return null;
 
-    var acc = correctedAccuracy(c.window, lvl.s);
-    var cap = Math.max(20, c.interval * MAX_NUDGE_SHARE);
-    var nudge = Math.max(-cap, Math.min(cap, (acc - c.target) * 2 * cap));
-    c.interval = Math.round(Math.max(c.floor, Math.min(c.ceil, c.interval - nudge)));
+    var right = 1 / lvl.s + c.target * (1 - 1 / lvl.s);
+    var factor = Math.pow(1 - STEP, ok ? 1 : -right / (1 - right));
+    c.interval = Math.round(Math.max(c.floor, Math.min(c.ceil, c.interval * factor)));
 
+    /* The level waits for a full window: one answer is enough to move the
+       pace, not to change the rules. */
     if (!c.adaptLevel || c.window.length < c.win) return null;
+    var acc = correctedAccuracy(c.window, lvl.s);
     var move = null;
     if (c.interval <= c.floor && acc >= c.target && c.level < c.levels.length - 1) move = "up";
     else if (c.interval >= c.ceil && acc < c.target && c.level > 0) move = "down";

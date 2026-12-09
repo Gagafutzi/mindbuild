@@ -386,6 +386,46 @@ test("the level never moves while level adaptation is off", () => {
   assert.strictEqual(c.interval, 800);
 });
 
+test("every answer moves the pace its own way, even straight after a bad patch", () => {
+  /* The report: "after a minute it slows to 4 s whether I'm on a winning
+     streak or a losing one". The pace followed the last twenty answers, so a
+     run of right answers after a bad patch went on slowing it. */
+  const c = R.createController(Object.assign({}, opts, { maxD: 1, adaptLevel: false }));
+  const rnd = lcg(31);
+  const patch = Array(14).fill(true).concat(Array(6).fill(false)).sort(() => rnd() - 0.5);
+  patch.forEach(ok => R.update(c, ok));
+  for (let i = 0; i < 10; i++) {
+    const before = c.interval;
+    R.update(c, true);
+    assert.ok(c.interval < before, `right answer ${i + 1} of a streak took the pace from ${before} to ${c.interval} ms`);
+  }
+  for (let i = 0; i < 3; i++) {
+    const before = c.interval;
+    R.update(c, false);
+    assert.ok(c.interval > before, `wrong answer ${i + 1} of a streak took the pace from ${before} to ${c.interval} ms`);
+  }
+});
+
+test("the pace settles where the share right is the target, at every board size", () => {
+  /* A player whose accuracy rises with the time per card, from chance to
+     perfect around 2.5 s: wherever the pace settles, the share right there has
+     to be the target, stated above chance (87% right at three, 83% at seven). */
+  for (const s of [3, 7]) {
+    const c = R.createController(Object.assign({}, opts, { maxD: 1, level: { d: 1, s }, adaptLevel: false }));
+    const rnd = lcg(37 + s);
+    let right = 0, n = 0;
+    for (let i = 0; i < 40000; i++) {
+      const p = 1 / s + (1 - 1 / s) / (1 + Math.exp(-(c.interval - 2500) / 500));
+      const ok = rnd() < p;
+      R.update(c, ok);
+      if (i >= 2000) { n++; if (ok) right++; }
+    }
+    const want = 1 / s + 0.8 * (1 - 1 / s);
+    assert.ok(Math.abs(right / n - want) < 0.004,
+      `board of ${s}: ${(100 * right / n).toFixed(1)}% right where the target is ${(100 * want).toFixed(1)}%`);
+  }
+});
+
 test("the interval stays inside its bounds", () => {
   const c = R.createController(opts);
   const rnd = lcg(29);
