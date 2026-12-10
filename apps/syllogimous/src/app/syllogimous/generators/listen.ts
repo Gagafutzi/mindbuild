@@ -26,6 +26,7 @@ import { createNdSpace } from "./ndspace";
 import { createDirection3D } from "./direction";
 import { createHierarchy } from "./hierarchy";
 import { createBinary } from "./binary";
+import { createGraphMatching } from "./graph-matching";
 
 type Build = (ctx: GeneratorContext, n: number) => Question;
 
@@ -38,6 +39,7 @@ export const LISTEN_BUILD: Partial<Record<EnumQuestionType, Build>> = {
     [T.LinearHorizontal]: (c, n) => createLinear(c, n, T.LinearHorizontal),
     [T.LinearContains]: (c, n) => createLinear(c, n, T.LinearContains),
     [T.Syllogism]: createSyllogism,
+    [T.GraphMatching]: (c, n) => createGraphMatching(c, n),
     [T.LinearArrangement]: (c, n) => createArrangement(c, n, T.LinearArrangement),
     [T.CircularArrangement]: (c, n) => createArrangement(c, n, T.CircularArrangement),
     [T.Direction]: (c, n) => createNdSpace(c, n, T.Direction),

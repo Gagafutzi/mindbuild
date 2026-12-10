@@ -32,7 +32,7 @@ const G = require(path.join(built, "generators", "listen.js"));
 const S = require(path.join(built, "constants", "settings.constants.js"));
 const Syl = require(path.join(built, "generators", "syllogism.js"));
 
-const keys = new Set([L.LISTEN_FRAME.ask, L.LISTEN_FRAME.again, L.LISTEN_FRAME.yes, L.LISTEN_FRAME.no].map(L.clipKey));
+const keys = new Set(Object.values(L.LISTEN_FRAME).map(L.clipKey));
 const names = new Set(L.LISTEN_NAMES.map(L.clipKey));
 names.forEach(k => keys.add(k));
 /* The belief syllogisms' categories, all of them: a draw picks a handful of

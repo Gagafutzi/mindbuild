@@ -24,6 +24,7 @@ import {
 import { renderSteps, trimSilence, wavBytes } from "../src/app/syllogimous/utils/listen-render.utils";
 import { LISTEN_BUILD, listenContext, buildListenItem, drawListenItem } from "../src/app/syllogimous/generators/listen";
 import { BELIEF_TAXONOMY } from "../src/app/syllogimous/generators/syllogism";
+import { areGraphsIsomorphic } from "../src/app/syllogimous/utils/question.utils";
 
 const said = (ts: Token[] | null) => ts && ts.map(t => t.kind === "pause" ? "|" : t.kind === "name" ? `<${t.text}>` : t.text).join(" ");
 
@@ -110,6 +111,44 @@ test("listen: no name is a belief category, and every belief category is recorde
     const recorded = new Set((JSON.parse(readFileSync(file, "utf8")) as string[]).map(clipKey));
     const missing = [...categories].filter(c => !recorded.has(c));
     equal(missing.length, 0, `belief categories with no recording: ${missing.join(", ")}`);
+});
+
+test("listen: graph matching is heard as two networks, then whether they have the same shape", () => {
+    /* Its conclusion is the second network's links under other names. Read as a
+       claim after "is it true that", it would ask whether those links hold among
+       the first network's names: another question, with another answer. */
+    const head = (t: string) => clipKey(t);
+    const said1 = (ts?: Token[]) => ts ? ts.map(t => t.kind === "pause" ? "|" : clipKey(t.text)).join(" ") : "(nothing)";
+    let answers = { true: 0, false: 0 };
+    for (const n of [4, 6]) for (let k = 0; k < 20; k++) {
+        const q = LISTEN_BUILD[EnumQuestionType.GraphMatching]!(listenContext({ meta: k % 2 === 1 }), n);
+        const item = spokenItem(q)!;
+        assert(item, `a graph-matching item at ${n} links could not be read`);
+        const conclusion = q.conclusion as unknown as string[];
+        equal(said1(item.setup[item.setup.length - 1]), head(LISTEN_FRAME.firstNetwork), "the first network's heading");
+        equal(item.premises.length, q.premises.length, "every link of the first network is read");
+        equal(said1(item.second?.[0]), head(LISTEN_FRAME.secondNetwork), "the second network's heading");
+        equal(item.second?.length, conclusion.length + 1, "every link of the second network is read");
+        equal(item.claims.length, 1);
+        equal(said1(item.claims[0].tokens), head(LISTEN_FRAME.sameShape), "the question asked");
+        /* The writer's answer, against the shapes it wrote. */
+        equal(item.claims[0].valid, areGraphsIsomorphic(q.graphPremises as any, q.graphConclusion as any),
+            "the answer read out is whether the two networks really have the same shape");
+        answers[String(item.claims[0].valid) as "true" | "false"]++;
+        /* The second network's words are recordings the page checks for. */
+        const keys = new Set(clipsOf(item));
+        const unchecked = item.second!.flat().filter(t => t.kind !== "pause" && !keys.has(clipKey(t.text)));
+        equal(unchecked.length, 0, "words of the second network the page would not check for a recording");
+        /* And heard in that order: first network, second, the question, the answer. */
+        const plan = planItem(item, { thinkSeconds: 5, repeatPremises: false }).map(s => "clip" in s ? s.clip : "");
+        const at = (key: string) => plan.indexOf(key);
+        const firstLink = clipKey((item.premises[0].find(t => t.kind !== "pause") as any).text);
+        const order = [at(head(LISTEN_FRAME.firstNetwork)), at(firstLink), at(head(LISTEN_FRAME.secondNetwork)),
+                       at(clipKey(LISTEN_FRAME.ask)), at(head(LISTEN_FRAME.sameShape))];
+        assert(order.every((x, i) => x >= 0 && (i === 0 || x > order[i - 1])),
+            `heard out of order: ${order.join(" ")}`);
+    }
+    assert(answers.true >= 8 && answers.false >= 8, `answers lopsided: ${JSON.stringify(answers)}`);
 });
 
 test("listen: each claim is asked, then answered with its own truth, in order", () => {

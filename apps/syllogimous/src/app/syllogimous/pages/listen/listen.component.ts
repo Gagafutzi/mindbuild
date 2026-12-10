@@ -137,9 +137,15 @@ export class ListenComponent implements OnDestroy {
         if (this.audio) this.audio.playbackRate = this.settings.speed;
     }
     isOn(t: EnumQuestionType) { return this.settings.types.includes(t); }
-    toggle(t: EnumQuestionType) {
+    toggle(t: EnumQuestionType, e?: Event) {
         const on = this.isOn(t);
-        if (on && this.settings.types.length === 1) return;     // never none
+        if (on && this.settings.types.length === 1) {
+            /* Never none. The box was unticked by the click itself, and with the
+               setting unchanged Angular has no reason to tick it again: it showed
+               off while the mode stayed on. */
+            if (e?.target) (e.target as HTMLInputElement).checked = true;
+            return;
+        }
         this.settings.types = on ? this.settings.types.filter(x => x !== t) : [...this.settings.types, t];
         this.save();
     }

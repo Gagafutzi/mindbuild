@@ -4,7 +4,7 @@
     pip install piper-tts lameenc
     # the voice: en_US-ljspeech-medium.onnx and .onnx.json, from
     # https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium
-    python3 tools/listen-voice.py path/to/en_US-ljspeech-medium.onnx
+    python3 tools/listen-voice.py path/to/en_US-ljspeech-medium.onnx [--fresh]
 
 Reads src/assets/listen/phrases.json (written by tools/listen-phrases.mjs) and
 records each phrase once, slowly, with Piper. The voice is LJSpeech: trained on
@@ -28,7 +28,12 @@ from piper import PiperVoice, SynthesisConfig
 
 ROOT = Path(__file__).resolve().parent.parent
 LISTEN = ROOT / "src" / "assets" / "listen"
-OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else LISTEN  # somewhere else, to compare takes
+# A phrase already recorded at the same settings keeps its recording: Piper
+# varies every take, so recording everything again would change how every
+# phrase a player already knows sounds, to add one. --fresh records them all.
+FRESH = "--fresh" in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != "--fresh"]
+OUT = Path(ARGS[1]) if len(ARGS) > 1 else LISTEN  # somewhere else, to compare takes
 # Slower than the voice's own pace: a puzzle is heard once, with nothing to look back at.
 LENGTH_SCALE = 1.3
 # Slower again for a lone word ("all", "is", "no", "north"), which has nothing
@@ -88,15 +93,31 @@ def spoken(phrase: str) -> str:
     return phrase[0].upper() + phrase[1:] + ("," if lone_word(phrase) else ".")
 
 
-voice = PiperVoice.load(sys.argv[1])
+VOICE = "Piper en_US-ljspeech-medium (LJ Speech, public domain)"
+voice = PiperVoice.load(ARGS[0])
 RATE = voice.config.sample_rate
 config = SynthesisConfig(length_scale=LENGTH_SCALE)
 word_config = SynthesisConfig(length_scale=WORD_SCALE)
 phrases = json.loads((LISTEN / "phrases.json").read_text())
 
+kept, kept_blob = {}, b""
+if not FRESH and (OUT / "voice.json").exists():
+    old = json.loads((OUT / "voice.json").read_text())
+    if (old.get("voice"), old.get("lengthScale"), old.get("wordScale"), old.get("sampleRate")) == \
+            (VOICE, LENGTH_SCALE, WORD_SCALE, RATE):
+        kept, kept_blob = old["clips"], (OUT / "voice.bin").read_bytes()
+
 blob = bytearray()
 index = {}
+recorded = 0
 for phrase in phrases:
+    key = " ".join(phrase.lower().split())
+    if key in kept:
+        off, size, ms = kept[key]
+        index[key] = [len(blob), size, ms]
+        blob += kept_blob[off:off + size]
+        continue
+    recorded += 1
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
         voice.synthesize_wav(spoken(phrase), w, syn_config=word_config if lone_word(phrase) else config)
@@ -104,17 +125,16 @@ for phrase in phrases:
     with wave.open(buf) as r:
         pcm = trim(r.readframes(r.getnframes()))
     data = mp3(pcm)
-    key = " ".join(phrase.lower().split())
     index[key] = [len(blob), len(data), round(len(pcm) / 2 / RATE * 1000)]
     blob += data
 
 (OUT / "voice.bin").write_bytes(bytes(blob))
 (OUT / "voice.json").write_text(json.dumps({
-    "voice": "Piper en_US-ljspeech-medium (LJ Speech, public domain)",
+    "voice": VOICE,
     "lengthScale": LENGTH_SCALE,
     "wordScale": WORD_SCALE,
     "sampleRate": RATE,
     "clips": index,
 }, separators=(",", ":")) + "\n")
-print(f"{len(index)} clips, {len(blob) / 1024:.0f} KiB, "
+print(f"{len(index)} clips ({recorded} recorded, {len(index) - recorded} kept), {len(blob) / 1024:.0f} KiB, "
       f"{sum(v[2] for v in index.values()) / 1000:.0f} s of speech")

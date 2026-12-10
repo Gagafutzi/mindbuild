@@ -18,7 +18,7 @@
         <h6 class="mb-2">Modes</h6>
         <div class="listen__modes mb-2">
             <label class="form-check" *ngFor="let t of types">
-                <input class="form-check-input" type="checkbox" [checked]="isOn(t)" (change)="toggle(t)">
+                <input class="form-check-input" type="checkbox" [checked]="isOn(t)" (change)="toggle(t, $event)">
                 <span class="form-check-label">{{ t }}</span>
             </label>
         </div>
@@ -94,6 +94,7 @@
         <div class="listen__text mt-2" *ngIf="showText && playing">
             <p class="text-muted" *ngFor="let l of playing.item.setup">{{ line(l) }}</p>
             <p *ngFor="let l of playing.item.premises">{{ line(l) }}</p>
+            <p *ngFor="let l of playing.item.second || []">{{ line(l) }}</p>
             <p *ngFor="let c of playing.item.claims">
                 <em>{{ question(c.tokens) }}</em> {{ c.valid ? 'True.' : 'False.' }}
             </p>

@@ -101,7 +101,9 @@ mode and assert on the output.
   and Listen quietly skips the items that use it, until `listen:` tests go red
   on the missing phrase. Re-record with `npx tsc -p tsconfig.node.json && node
   tools/listen-phrases.mjs`, then `tools/listen-voice.py` (Piper; setup in its
-  docstring). The voice is LJSpeech, public domain; nothing of Piper ships.
+  docstring), which records only the new phrases and keeps every existing clip
+  byte for byte (`--fresh` records all). The voice is LJSpeech, public domain;
+  nothing of Piper ships.
 
 ## Style
 

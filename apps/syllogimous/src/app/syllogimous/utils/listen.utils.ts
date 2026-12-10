@@ -46,6 +46,9 @@ export const LISTEN_TYPES: EnumQuestionType[] = [
     EnumQuestionType.Space4D,
     EnumQuestionType.Hierarchy,
     EnumQuestionType.Binary,
+    /* Two networks and whether they have the same shape: not a claim, so it is
+       read with a frame of its own (see `spokenItem`). */
+    EnumQuestionType.GraphMatching,
 ];
 
 /**
@@ -81,6 +84,10 @@ export const LISTEN_FRAME = {
     again: "the premises again",
     yes: "true",
     no: "false",
+    /* Graph Matching's: the two networks' headings, and its question. */
+    firstNetwork: "the first network",
+    secondNetwork: "the second network",
+    sameShape: "the two networks have the same shape",
 } as const;
 
 /** One thing said: a recorded phrase, a name, or a breath between them. */
@@ -138,6 +145,8 @@ export interface SpokenItem {
     type: EnumQuestionType;
     setup: Token[][];
     premises: Token[][];
+    /** Lines read after the premises and before any question: Graph Matching's second network. */
+    second?: Token[][];
     claims: Array<{ tokens: Token[]; valid: boolean }>;
 }
 
@@ -159,6 +168,28 @@ export function spokenItem(q: Question): SpokenItem | null {
     const premises = lines(q.premises);
     if (!setup || !premises || !premises.length) return null;
 
+    /*
+     * Graph Matching asks about two networks, not about a claim. Its conclusion
+     * is the second network's links, under other names, and read as a claim
+     * after "is it true that" it would ask whether those links hold among the
+     * first network's names, which is a different question with a different
+     * answer. So each network is read under its own heading and the question is
+     * the mode's own: whether the two have the same shape.
+     */
+    if (q.type === EnumQuestionType.GraphMatching) {
+        if (q.series?.length) return null;
+        const links = lines(Array.isArray(q.conclusion) ? q.conclusion : [q.conclusion]);
+        if (!links || !links.length) return null;
+        const heading = (text: string): Token[] => [{ kind: "phrase", text: clipKey(text) }];
+        return {
+            type: q.type,
+            setup: [...setup, heading(LISTEN_FRAME.firstNetwork)],
+            premises,
+            second: [heading(LISTEN_FRAME.secondNetwork), ...links],
+            claims: [{ tokens: heading(LISTEN_FRAME.sameShape), valid: q.isValid }],
+        };
+    }
+
     const asked = q.series?.length
         ? q.series.map(s => ({ text: s.text, valid: s.isValid, picks: !!s.choices }))
         : [{ text: Array.isArray(q.conclusion) ? q.conclusion.join(" , ") : q.conclusion, valid: q.isValid, picks: false }];
@@ -176,7 +207,7 @@ export function spokenItem(q: Question): SpokenItem | null {
 export function clipsOf(item: SpokenItem): string[] {
     const keys = new Set<string>([clipKey(LISTEN_FRAME.ask), clipKey(LISTEN_FRAME.yes), clipKey(LISTEN_FRAME.no)]);
     const add = (ts: Token[]) => ts.forEach(t => { if (t.kind !== "pause") keys.add(clipKey(t.text)); });
-    item.setup.forEach(add); item.premises.forEach(add); item.claims.forEach(c => add(c.tokens));
+    item.setup.forEach(add); item.premises.forEach(add); item.second?.forEach(add); item.claims.forEach(c => add(c.tokens));
     return [...keys];
 }
 
@@ -227,10 +258,12 @@ export function planItem(item: SpokenItem, opts: ListenOptions): Step[] {
 
     lines(item.setup);
     lines(item.premises);
+    lines(item.second ?? []);
     item.claims.forEach((c, i) => {
         if (i > 0 && opts.repeatPremises) {
             steps.push({ clip: clipKey(LISTEN_FRAME.again) }, { gap: GAPS.line });
             lines(item.premises);
+            lines(item.second ?? []);
         }
         steps.push({ gap: GAPS.beforeAsk - GAPS.line }, { clip: clipKey(LISTEN_FRAME.ask) }, { gap: GAPS.word });
         say(c.tokens);
