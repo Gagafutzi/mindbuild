@@ -4,7 +4,7 @@
     pip install piper-tts lameenc numpy
     # the voice: en_US-ljspeech-medium.onnx and .onnx.json, from
     # https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium
-    python3 tools/listen-voice.py path/to/en_US-ljspeech-medium.onnx [--fresh] [--takes=5]
+    python3 tools/listen-voice.py path/to/en_US-ljspeech-medium.onnx [--fresh] [--takes=5] [--again="is east|south"]
 
 Reads src/assets/listen/phrases.json (written by tools/listen-phrases.mjs) and
 records each phrase, slowly, with Piper: once, or with --takes as the best of
@@ -40,6 +40,8 @@ FRESH = "--fresh" in sys.argv
 # plays them: "north" alone heard as "noise", "south relative to" as "self
 # relative to". One take was the luck of the draw.
 TAKES = int(next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--takes=")), "1"))
+# --again="is east|south": record these phrases again, keeping the rest.
+AGAIN = {" ".join(p.lower().split()) for a in sys.argv if a.startswith("--again=") for p in a[8:].split("|")}
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 OUT = Path(ARGS[1]) if len(ARGS) > 1 else LISTEN  # somewhere else, to compare takes
 # Slower than the voice's own pace: a puzzle is heard once, with nothing to look back at.
@@ -170,31 +172,37 @@ def distance(a: str, b: str) -> int:
     return d[-1]
 
 
-asr = None
+# Two listeners, not one: a take picked by one recogniser alone was heard
+# right by it, but by the other, larger one 12 of 228 were not ("is east" as
+# "is beast", "is west" as "is worst"). What both hear right is more likely
+# simply right.
+ASR = ("base.en", "small.en")
+asr = []
 misheard = []
 
 
 def pick(phrase: str, takes: list) -> bytes:
     """The take heard most nearly as written: fewest letters wrong, then surest."""
-    global asr
     if len(takes) == 1:
         return takes[0]
-    if asr is None:
+    if not asr:
         from faster_whisper import WhisperModel
-        asr = WhisperModel("base.en", device="cpu", compute_type="int8")
+        asr.extend(WhisperModel(m, device="cpu", compute_type="int8") for m in ASR)
     best = None
     for pcm in takes:
         x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
         x16 = np.interp(np.arange(0, len(x), RATE / 16000), np.arange(len(x)), x).astype(np.float32)
         pad = np.zeros(8000, np.float32)
-        segs = list(asr.transcribe(np.concatenate([pad, x16, pad]), language="en", beam_size=5)[0])
-        heard = letters(" ".join(s.text for s in segs))
-        sure = sum(s.avg_logprob for s in segs) / len(segs) if segs else -9
-        key = (distance(letters(phrase), heard), -sure)
-        if best is None or key < best[0]:
-            best = (key, pcm, heard)
+        wrong, sure, heard = 0, 0.0, []
+        for m in asr:
+            segs = list(m.transcribe(np.concatenate([pad, x16, pad]), language="en", beam_size=5)[0])
+            heard.append(letters(" ".join(s.text for s in segs)))
+            wrong += distance(letters(phrase), heard[-1])
+            sure += sum(s.avg_logprob for s in segs) / len(segs) if segs else -9
+        if best is None or (wrong, -sure) < best[0]:
+            best = ((wrong, -sure), pcm, heard)
     if best[0][0]:
-        misheard.append(f"{phrase!r} best heard as {best[2]!r}")
+        misheard.append(f"{phrase!r} best heard as " + " / ".join(map(repr, best[2])))
     return best[1]
 
 
@@ -210,7 +218,7 @@ index = {}
 recorded = 0
 for phrase in phrases:
     key = " ".join(phrase.lower().split())
-    if key in kept:
+    if key in kept and key not in AGAIN:
         off, size, ms = kept[key]
         index[key] = [len(blob), size, ms]
         blob += kept_blob[off:off + size]
@@ -232,7 +240,7 @@ for phrase in phrases:
     "clips": index,
 }, separators=(",", ":")) + "\n")
 if TAKES > 1:
-    print(f"best of {TAKES} takes; {len(misheard)} phrases misheard in every take:")
+    print(f"best of {TAKES} takes; {len(misheard)} phrases misheard by {' or '.join(ASR)} in every take:")
     for m in misheard:
         print("  ", m)
 print(f"{len(index)} clips ({recorded} recorded, {len(index) - recorded} kept), {len(blob) / 1024:.0f} KiB, "
