@@ -260,6 +260,22 @@ test("listen: silence is trimmed from both ends of a recording, keeping a margin
     equal(t[10], Math.fround(0.3)); equal(t[9], 0);
 });
 
+test("listen: the quiet end of a word is kept, and a cut through sound fades out", () => {
+    /* A vowel, then 60 ms of a quiet fricative at about -46 dBFS: the th of
+       "south". Trimmed at the old -40 dBFS it was cut off mid-sound. */
+    const rate = 1000, pcm = new Float32Array(400);
+    pcm.fill(0.3, 100, 200);
+    for (let i = 200; i < 260; i++) pcm[i] = (i % 2 ? 1 : -1) * 0.005;
+    const t = trimSilence(pcm, rate);
+    const kept = Array.from(t).filter(v => Math.abs(Math.abs(v) - Math.fround(0.005)) < 1e-6).length;
+    equal(kept, 60, "samples of the quiet ending kept");
+    /* A recording that is still sounding where it is cut: the last sample is
+       faded to silence rather than left to click. */
+    const ringing = new Float32Array(300); ringing.fill(0.3, 100);
+    const r = trimSilence(ringing, rate);
+    assert(Math.abs(r[r.length - 1]) < 0.01, `the cut is left at ${r[r.length - 1]}, a click`);
+});
+
 test("listen: a chunk runs to its target with whole items, and never comes back empty", () => {
     let n = 0;
     const draw = () => ({ item: ++n, steps: [{ gap: 1000 }] as Step[] });

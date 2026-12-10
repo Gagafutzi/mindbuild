@@ -102,8 +102,9 @@ mode and assert on the output.
   on the missing phrase. Re-record with `npx tsc -p tsconfig.node.json && node
   tools/listen-phrases.mjs`, then `tools/listen-voice.py` (Piper; setup in its
   docstring), which records only the new phrases and keeps every existing clip
-  byte for byte (`--fresh` records all). The voice is LJSpeech, public domain;
-  nothing of Piper ships.
+  byte for byte (`--fresh` records all). Pass `--takes=5`: it keeps the take
+  speech recognition hears best, and one take in a few is plainly misheard. The
+  voice is LJSpeech, public domain; nothing of Piper ships.
 
 ## Style
 

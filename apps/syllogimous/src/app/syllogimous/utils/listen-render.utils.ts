@@ -14,18 +14,32 @@
 import { Step, TONE_MS } from "./listen.utils";
 
 /**
- * A recording without the silence around it.
+ * A recording without the silence around it, its edges faded.
  *
  * The clips are stored trimmed, but an MP3 decodes with its encoder's padding
  * at both ends, about 50 ms of nothing that would otherwise be added to every
- * pause the timeline sets. A little is kept so no consonant is cut.
+ * pause the timeline sets.
+ *
+ * The threshold is low on purpose, about -54 dBFS. The quiet end of a word,
+ * the th of "south", the v of "above", an n dying away, lies well below the
+ * 0.01 (-40 dBFS) this used, which cut such endings off mid-sound a second
+ * time after the recorder had (tools/listen-voice.py trims the same way now).
+ * The fade takes out the click of a cut through a sound that has not reached
+ * zero; inside the kept margin, it touches only silence.
  */
-export function trimSilence(pcm: Float32Array, rate: number, threshold = 0.01, padMs = 25): Float32Array {
+export function trimSilence(pcm: Float32Array, rate: number, threshold = 0.002, padMs = 40, fadeMs = 10): Float32Array {
     let start = 0, end = pcm.length;
     while (start < end && Math.abs(pcm[start]) < threshold) start++;
     while (end > start && Math.abs(pcm[end - 1]) < threshold) end--;
     const pad = Math.round(rate * padMs / 1000);
-    return pcm.subarray(Math.max(0, start - pad), Math.min(pcm.length, end + pad));
+    const out = pcm.slice(Math.max(0, start - pad), Math.min(pcm.length, end + pad));
+    const fade = Math.min(Math.round(rate * fadeMs / 1000), out.length >> 1);
+    for (let i = 0; i < fade; i++) {
+        const g = 0.5 - 0.5 * Math.cos(Math.PI * i / fade);
+        out[i] *= g;
+        out[out.length - 1 - i] *= g;
+    }
+    return out;
 }
 
 /**
