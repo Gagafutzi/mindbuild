@@ -30,6 +30,30 @@ records does not depend on the controller or the target. As in CCT, the level
 is answers a minute at the 80% threshold as it stands at the end of the
 session (once it has 20 answers), times `1 + log₂ n` for the depth held.
 
+## Prospective memory
+
+Off by default; Settings → Prospective memory. While the digits go on, an
+instruction appears for a few seconds at an unpredictable moment and is gone:
+"Press K at 2:41" (the session clock), "Press K in 40 s", or "The next 7 you
+hear: press K". Nothing reminds you when it is due. The key has to be pressed
+inside a response window — centred on the moment, or opening at it — and any
+letter pressed outside one is scored as early, late, wrong or stray. Several
+can be held at once, each with up to four keys in order.
+
+Letters go by physical key, so they work on any layout, and W, A, S, D and P,
+which answer and pause, are never asked for. On a touch screen the letters in
+play are on screen below the cross. The clock can be hidden: hold Tab, or tap
+it, to look; the looks are counted.
+
+The results add instructions carried out, by kind; the mean timing of the
+hits; the keys out of place; and the arithmetic's accuracy with an instruction
+held against with none. Sessions with the layer are recorded as `… + PM`, with
+the summary in `extra.pm` and the instruction log in `extra.pmLog`.
+
+The engine is `../shared/prospective.js`, shared with CCT and tested in
+`test/prospective.test.js`. Opened on its own, without the hub around it, the
+page has no layer and is otherwise unchanged.
+
 ## Record
 
 Sessions are written in the Chimera record format

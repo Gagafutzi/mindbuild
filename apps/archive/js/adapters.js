@@ -671,7 +671,9 @@ function readCct(data) {
       correct: correct,
       difficulty: rate == null ? null : Math.round(rate * 100) / 100,
       unit: "cct-peak-items-per-min",
-      label: "n" + (h.nback == null ? "?" : h.nback) + (h.ict ? " ict" : ""),
+      /* " pm": the session ran with the prospective-memory layer over it, a
+         second task, so its speed is not comparable with one that did not. */
+      label: "n" + (h.nback == null ? "?" : h.nback) + (h.ict ? " ict" : "") + (h.pm ? " pm" : ""),
       raw: {
         origin: origin,
         acc: h.acc == null ? null : Number(h.acc),
@@ -688,6 +690,7 @@ function readCct(data) {
         thresholdISI: h.thresholdISI == null ? null : Number(h.thresholdISI),
         load: h.difficulty == null ? null : Number(h.difficulty),
         adapt: h.adapt || null,
+        pm: h.pm && typeof h.pm === "object" ? h.pm : null,
       },
     }));
 

@@ -777,6 +777,17 @@ test("CCT: a session becomes one record, with speed carried as a rate", () => {
   assert.strictEqual(out.minutes[r.day], 5, "five minutes on that day");
 });
 
+test("CCT: a session with the prospective-memory layer is labelled so, and keeps its summary", () => {
+  const pm = { given: 6, hits: 5, misses: 1, stray: 2 };
+  const out = readCct(cctDump([
+    { ts: 1756800000000, acc: 80, correct: 40, total: 50, lowestISI: 2000, durationSec: 300, nback: 2, pm },
+    { ts: 1756800400000, acc: 80, correct: 40, total: 50, lowestISI: 2000, durationSec: 300, nback: 2 },
+  ]));
+  assert.deepStrictEqual(out.records.map(r => r.label), ["n2 pm", "n2"]);
+  assert.deepStrictEqual(out.records[0].raw.pm, pm);
+  assert.strictEqual(out.records[1].raw.pm, null);
+});
+
 test("CCT: the never-set ISI sentinel is not read as a difficulty", () => {
   const out = readCct(cctDump([
     { ts: 1756800000000, acc: 50, correct: 5, total: 10,

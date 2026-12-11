@@ -116,6 +116,21 @@
   .keys{font-size:11px;letter-spacing:.04em;color:var(--muted);margin:10px 0 0;text-align:center}
   @media (hover:none){.keys,.tile .k{display:none}}
 
+  /* prospective memory: the instruction line keeps its height whether or not
+     anything is on it, so the cross never moves when one appears */
+  .pm-cue{height:46px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .pm-cue span{border:1px solid var(--accent);background:var(--panel-hi);color:var(--ink-strong);padding:8px 16px;font-size:16px;font-weight:600;letter-spacing:.04em}
+  .pm-pad{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:16px;width:100%}
+  .pm-row{display:flex;justify-content:center;gap:4px;width:100%;max-width:380px}
+  .pm-key{flex:0 1 34px;min-width:0;height:38px;font:inherit;font-size:14px;color:var(--ink);background:var(--tile);border:1px solid var(--line);border-radius:0;padding:0;touch-action:manipulation}
+  .pm-key:active{background:var(--panel-hi);border-color:var(--accent)}
+  #pmSet .chk{grid-column:1/-1}
+  @media (max-width:520px){.pm-cue{height:62px}.pm-cue span{font-size:14px;padding:6px 10px}}
+  /* with the letter keys on screen the cross gives up a little height for them */
+  .has-pad .stage{--t:min(22vw,13vh,140px);padding:12px 0}
+  .has-pad .pm-pad{margin:0 0 14px}
+  .peekable{cursor:pointer}
+
   /* results */
   .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
   .kpi{background:var(--panel);border:1px solid var(--line-soft);padding:12px 14px}
@@ -224,6 +239,32 @@
         <label class="chk"><input type="checkbox" data-key="showBar">Show timer bar</label>
         <label class="chk"><input type="checkbox" data-key="showDigit">Show the digit on screen (practice)</label>
       </div>
+      <div class="grid" id="pmSet">
+        <div class="grid-head">Prospective memory</div>
+        <label class="chk"><input type="checkbox" data-key="pmOn">Give instructions to carry out later, while the digits go on</label>
+        <label class="f pm-f">Instruction time
+          <select data-key="pmCues">
+            <option value="clock">On the clock (“at 2:41”)</option>
+            <option value="delay">From now (“in 40 s”)</option>
+            <option value="both">Either, at random</option>
+            <option value="digit">On a digit (“the next 7 you hear”)</option>
+            <option value="all">Any of the three, at random</option>
+          </select>
+        </label>
+        <label class="f pm-f">Response window (s, each side)<input type="number" data-key="pmWindowS" min="0.5" max="10" step="0.5"></label>
+        <label class="f pm-f">Held at once, at most<input type="number" data-key="pmMaxPending" min="1" max="5" step="1"></label>
+        <label class="f pm-f">Longest wait (s)<input type="number" data-key="pmHorizonS" min="15" max="600" step="5"></label>
+        <label class="f pm-f">Keys per instruction<input type="number" data-key="pmKeys" min="1" max="4" step="1"></label>
+        <label class="f pm-f">On screen for (s)<input type="number" data-key="pmShowS" min="1.5" max="10" step="0.5"></label>
+        <label class="f pm-f">Session clock
+          <select data-key="pmClock">
+            <option value="shown">Always shown</option>
+            <option value="peek">Hidden: hold Tab to look</option>
+          </select>
+        </label>
+        <label class="chk pm-f"><input type="checkbox" data-key="pmSymmetric">The window opens before the moment as well as after it</label>
+      </div>
+      <p class="small muted pm-f" id="pmLine" style="margin:10px 0 0"></p>
       <div class="row" style="margin-top:16px">
         <button class="btn" id="testBtn" type="button">Test voice speed</button>
         <button class="btn" id="resetBtn" type="button">Reset defaults</button>
@@ -255,7 +296,7 @@
         </span>
       </div>
       <div class="stat"><span class="lbl">N</span><span class="val" id="hudN">1</span></div>
-      <div class="stat"><span class="lbl" id="timeLbl">Time left</span><span class="val" id="hudTime">3:00</span></div>
+      <div class="stat" id="timeStat"><span class="lbl" id="timeLbl">Time left</span><span class="val" id="hudTime">3:00</span></div>
       <div class="stat"><span class="lbl">Answers</span><span class="val" id="hudTrial">0</span></div>
       <div class="stat"><span class="lbl">Accuracy</span><span class="val" id="hudAcc">—</span></div>
       <div class="stat" id="thrStat"><span class="lbl" id="thrLbl">Threshold</span><span class="val"><span id="hudThr">—</span><span class="unit"> ms</span></span></div>
@@ -267,6 +308,7 @@
     </div>
 
     <div class="stage">
+      <div class="pm-cue" id="pmCue" aria-live="assertive" hidden></div>
       <div class="cross">
         <button class="tile is-empty" data-dir="N" tabindex="-1" type="button"><span class="v"></span><span class="k">↑</span></button>
         <button class="tile is-empty" data-dir="W" tabindex="-1" type="button"><span class="v"></span><span class="k">←</span></button>
@@ -279,11 +321,12 @@
       <div class="digit" id="digit"></div>
     </div>
 
+    <div class="pm-pad" id="pmPad" hidden></div>
     <div class="controls">
       <button class="btn" id="pauseBtn" type="button">Pause</button>
       <button class="btn" id="stopBtn" type="button">Stop</button>
     </div>
-    <p class="keys">Arrows / WASD / ZQSD to answer · − / + = faster / slower · Space = pause · Esc = stop</p>
+    <p class="keys" id="keysLine">Arrows / WASD / ZQSD to answer · − / + = faster / slower · Space = pause · Esc = stop</p>
   </section>
 
   <!-- ============ RESULTS ============ -->
@@ -291,6 +334,11 @@
     <h1>Session results</h1>
     <p class="sub" id="resSub"></p>
     <div class="kpis" id="kpis"></div>
+    <div id="pmRes" hidden>
+      <h2>Prospective memory</h2>
+      <div class="kpis" id="pmKpis"></div>
+      <p class="muted small" id="pmNote" style="margin:-4px 0 14px"></p>
+    </div>
     <div class="card">
       <h2>Interval per answer (ms)</h2>
       <div id="chart"></div>
@@ -314,6 +362,7 @@
 <!-- The hub's colour slider. Absent when the page is opened outside the
      built site, and then the stylesheet's sage simply stands. -->
 <script src="../shared/theme.js?v=1"></script>
+<script src="../shared/prospective.js?v=1"></script>
 <script>
 if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
   var T = HubTheme;
@@ -336,7 +385,14 @@ const KEYMAP={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',KeyW:'N',Ke
 const LANGS={en:'en-US',fr:'fr-FR',es:'es-ES',de:'de-DE',zh:'zh-CN'};
 const DEFAULTS={endMode:'time',durationMin:3,responses:60,startIsi:2000,step:100,minIsi:500,maxIsi:3000,upStreak:4,downStreak:3,
   speedMode:'bayes',bayesTarget:80,bayesMemory:25,nBack:1,
-  subMode:'prev-cur',lang:'en',voiceURI:'',rate:1.2,voiceCurve:'strong',feedback:true,showBar:true,showDigit:false};
+  subMode:'prev-cur',lang:'en',voiceURI:'',rate:1.2,voiceCurve:'strong',feedback:true,showBar:true,showDigit:false,
+  pmOn:false,pmCues:'both',pmSymmetric:true,pmMaxPending:2,pmHorizonS:60,pmKeys:1,pmWindowS:3,pmShowS:3,pmClock:'shown'};
+/* Prospective memory (../shared/prospective.js): letters by physical key, less
+   the ones this page answers and pauses with. */
+const PM=window.HubPM||null;
+const PM_RESERVED=['KeyW','KeyA','KeyS','KeyD','KeyP'];
+const pmCfg=s=>({on:s.pmOn,cues:s.pmCues,symmetric:s.pmSymmetric,maxPending:s.pmMaxPending,horizonS:s.pmHorizonS,
+  keys:s.pmKeys,windowS:s.pmWindowS,showS:s.pmShowS,clock:s.pmClock});
 const MAX_MINUTES=180;     // three hours
 const SKEY='aposner.settings.v1', HKEY='aposner.history.v1';
 /* The Chimera record: what the hub's meter, the archive and the gate read. */
@@ -444,6 +500,9 @@ function syncModeFields(){
   const byTime=$('endMode').value==='time';
   document.querySelector('.end-time').hidden=!byTime;
   document.querySelector('.end-answers').hidden=byTime;
+  $('pmSet').hidden=!PM;
+  const pmOn=!!PM&&document.querySelector('[data-key="pmOn"]').checked;
+  document.querySelectorAll('.pm-f').forEach(l=>{l.hidden=!pmOn;});
 }
 function readForm(){
   const s=Object.assign({},settings);
@@ -468,6 +527,11 @@ function readForm(){
   s.bayesMemory=int(s.bayesMemory,8,100);
   s.rate=Math.min(3,Math.max(0.5,s.rate));
   if(!['bayes','adaptive','manual'].includes(s.speedMode)) s.speedMode=DEFAULTS.speedMode;
+  if(PM){
+    const c=PM.clean(pmCfg(s));
+    Object.assign(s,{pmOn:c.on,pmCues:c.cues,pmSymmetric:c.symmetric,pmMaxPending:c.maxPending,pmHorizonS:c.horizonS,
+      pmKeys:c.keys,pmWindowS:c.windowS,pmShowS:c.showS,pmClock:c.clock});
+  }else s.pmOn=false;
   return s;
 }
 function ruleLine(){
@@ -491,7 +555,19 @@ function ruleLine(){
     voiceTxt=' The voice speeds up with the digits: '+pts.map(p=>`×${rateFor(p,s).toFixed(2)} at ${p} ms`).join(', ')+'.';
   }
   $('subLine').textContent=`“+” = earlier + current. “−” = ${sub}.`+voiceTxt;
+  $('pmLine').textContent=s.pmOn?pmText(s):'';
   $('rateHint').hidden=(s.voiceCurve==='off');
+}
+function pmText(s){
+  const eg={clock:'“Press K at 2:41”',delay:'“Press K in 40 s”',both:'“Press K at 2:41” or “Press K in 40 s”',
+            digit:'“The next 7 you hear: press K”',all:'“Press K at 2:41”, “Press K in 40 s” or “The next 7 you hear: press K”'}[s.pmCues];
+  const win=s.pmSymmetric?`within ${s.pmWindowS} s either side of the moment (${s.pmWindowS*2} s in all)`:`within ${s.pmWindowS} s after the moment`;
+  return `An instruction such as ${eg} appears for ${s.pmShowS} s at an unpredictable moment, then is gone, and nothing reminds you when it is due. `+
+    `Press the key ${win}; a digit instruction's window opens on that digit and lasts ${s.pmWindowS} s. `+
+    `Up to ${s.pmMaxPending} at once, each due within ${s.pmHorizonS} s`+(s.pmKeys>1?`, ${s.pmKeys} keys each, in order`:'')+'. '+
+    `Letters go by key position, so they work on any layout; W, A, S, D and P are never asked for. Any other letter pressed at the wrong time counts as an error.`+
+    (s.pmClock==='peek'?' The session clock is hidden: hold Tab, or tap it, to look, and the looks are counted.':'')+
+    (s.endMode==='answers'?' With no set time the clock counts up, and clock instructions read it that way.':'');
 }
 // online voices (e.g. Chrome's "Google …" voices) generally don't go beyond ×2
 function maxRate(){const v=voice||pickVoice(); return v&&!v.localService?2:3;}
@@ -723,9 +799,21 @@ function start(){
      endMode:settings.endMode,durMs:Math.round(settings.durationMin*60000),playMs:0,playStart:null,timeUp:false,
      startedAt:Date.now(),trials:[],cur:null,chain:[],prevAnswer:null,timer:null,nextAt:0,
      ctrl:bayesCreate(settings.startIsi,settings.bayesTarget/100,settings.bayesMemory),
-     meter:bayesCreate(settings.startIsi,METER_TARGET,METER_MEMORY),sessThr:null,thrTrace:[]};
+     meter:bayesCreate(settings.startIsi,METER_TARGET,METER_MEMORY),sessThr:null,thrTrace:[],
+     pm:null,peekKey:false,peekUntil:0};
+  if(PM&&settings.pmOn){
+    S.pm=PM.create(pmCfg(settings),{pool:PM.pool(PM_RESERVED),digits:[1,9],
+      clock:{down:S.endMode==='time',totalMs:S.endMode==='time'?S.durMs:null,format:fmtClock}});
+    PM.pad($('pmPad'),PM.pool(PM_RESERVED),pmPress);
+  }
+  $('pmCue').hidden=!S.pm; $('pmCue').innerHTML='';
+  $('pmPad').hidden=!(S.pm&&matchMedia('(pointer: coarse)').matches);
+  $('game').classList.toggle('has-pad',!$('pmPad').hidden);
+  $('timeStat').classList.toggle('peekable',!!(S.pm&&S.pm.cfg.clock==='peek'));
+  $('keysLine').textContent='Arrows / WASD / ZQSD to answer · − / + = faster / slower · Space = pause · Esc = stop'+
+    (S.pm?' · other letters = instructions'+(S.pm.cfg.clock==='peek'?' · hold Tab = clock':''):'');
   show('game'); buildDots(); clearBoard(); updateHud();
-  clearInterval(clockTimer); clockTimer=setInterval(renderClock,200); renderClock();
+  clearInterval(clockTimer); clockTimer=setInterval(tick,100); renderClock();
   $('streaks').hidden=(S.mode!=='adaptive');
   $('barwrap').style.visibility=settings.showBar?'visible':'hidden';
   $('pauseBtn').textContent='Pause';
@@ -736,9 +824,36 @@ function start(){
 // session clock: counts only time spent playing (not "get ready", not pauses)
 function elapsed(){return S.playMs+(S.playStart!=null?performance.now()-S.playStart:0);}
 function stopClock(){if(S&&S.playStart!=null){S.playMs+=performance.now()-S.playStart; S.playStart=null;}}
+function tick(){renderClock(); pmTick();}
+/* The layer runs on play time, like the clock: nothing is given, and no window
+   moves, during "get ready" or a pause, and the instruction on screen is put
+   away while paused rather than left to be studied. */
+function pmTick(){
+  if(!S||!S.pm) return;
+  if(!S.running||S.paused||S.playStart==null){$('pmCue').innerHTML=''; return;}
+  const now=elapsed();
+  S.pm.update(now);
+  const txt=S.pm.showing(now).map(i=>i.text).join(' · ');
+  const box=$('pmCue');
+  if(box.textContent!==txt){box.innerHTML=''; if(txt){const sp=document.createElement('span'); sp.textContent=txt; box.appendChild(sp);}}
+}
+function pmPress(code){
+  if(!S||!S.running||!S.pm||S.paused||S.playStart==null) return;
+  S.pm.press(code,elapsed());
+}
+const peeking=()=>!!S&&(S.peekKey||performance.now()<S.peekUntil);
+function pmPeek(){
+  if(!S||!S.pm||S.pm.cfg.clock!=='peek'||!S.running) return;
+  if(S.playStart!=null&&!S.paused) S.pm.peek(elapsed());
+}
 function renderClock(){
   if(!S) return;
   const el=$('hudTime');
+  if(S.pm&&S.pm.cfg.clock==='peek'&&!peeking()){
+    el.textContent='–:––'; el.classList.remove('low');
+    $('timeLbl').textContent=S.endMode==='time'?'Time left':'Time';
+    return;
+  }
   if(S.endMode==='time'){
     const left=Math.ceil(Math.max(0,S.durMs-elapsed())/1000);
     $('timeLbl').textContent='Time left';
@@ -771,6 +886,7 @@ function runTrial(){
     t.answer=o.correct; t.options=o.options; t.correctDir=o.correctDir; t.outcome='pending';
   }
   S.cur=t; S.trials.push(t);
+  if(S.pm) S.pm.stimulus(digit,t.tSession);
   renderTrial(t);
   const sess=S;
   speak(digit,t.rate,{
@@ -806,6 +922,7 @@ function respond(dir){
 
 function score(ok,t){
   S.scored++;
+  if(S.pm) t.pmHeld=S.pm.held(elapsed());
   /* Both posteriors learn from the interval this digit actually ran at,
      before anything moves the interval. */
   bayesObserve(S.meter,t.isi,ok);
@@ -877,7 +994,9 @@ function resume(){
 }
 function finish(){
   if(!S||!S.running) return;
-  stopClock(); clearInterval(clockTimer); renderClock();
+  stopClock(); clearInterval(clockTimer);
+  if(S.pm){S.pm.finish(S.playMs); $('pmCue').innerHTML='';}
+  S.peekKey=false; S.peekUntil=0; renderClock();
   S.running=false; clearTimeout(S.timer); clearTimeout(statusTimer); flashing=false;
   if(hasSpeech) try{speechSynthesis.cancel();}catch(e){}
   if(S.cur&&S.cur.outcome==='pending') S.cur.outcome='void';
@@ -936,7 +1055,30 @@ function renderResults(){
     ? `Speech started on average ${mean(lat)} ms after the tiles appeared (depends on browser and voice).`
     : (hasSpeech?'This browser did not report when speech started.':''))+durTxt+levelTxt;
   drawChart(sc);
-  return {n,acc,fastest,final:S.isi,mode:S.mode,sec:Math.round(S.playMs/1000),thr:S.sessThr,level,mrt};
+  const pm=renderPm(sc);
+  return {n,acc,fastest,final:S.isi,mode:S.mode,sec:Math.round(S.playMs/1000),thr:S.sessThr,level,mrt,pm};
+}
+function renderPm(sc){
+  $('pmRes').hidden=!S.pm;
+  if(!S.pm) return null;
+  const s=S.pm.summary();
+  const c=PM.cost(sc.map(t=>({ok:t.outcome==='correct',held:t.pmHeld})));
+  const pct=v=>v==null?'—':Math.round(v*100)+'%';
+  const secs=ms=>ms==null?'—':(ms<0?'−':ms>0?'+':'')+(Math.abs(ms)/1000).toFixed(1)+' s';
+  const names={clock:'On the clock',delay:'From now',digit:'On a digit'};
+  const errs=s.early+s.late+s.wrong+s.stray;
+  const k=[['Carried out',`${s.hits} / ${s.given}`]];
+  if(S.pm.kinds.length>1) S.pm.kinds.forEach(x=>k.push([names[x],`${s.byKind[x].hits} / ${s.byKind[x].given}`]));
+  k.push(['Timing, mean',secs(s.meanOffsetMs)],['Keys out of place',errs]);
+  if(S.pm.cfg.clock==='peek') k.push(['Clock looks',s.peeks]);
+  k.push(['Accuracy, holding one',pct(c.held.acc)],['Accuracy, holding none',pct(c.free.acc)]);
+  $('pmKpis').innerHTML=k.map(([l,v])=>`<div class="kpi"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('');
+  $('pmNote').textContent=`Timing is how far from its moment the first key of each carried-out instruction came (− early, + late). `+
+    `Keys out of place: ${s.early} early, ${s.late} late, ${s.wrong} wrong while a window was open, ${s.stray} answering nothing.`+
+    (s.cut?` ${s.cut} instruction${s.cut>1?'s':''} came due after the session ended and ${s.cut>1?'are':'is'} not counted.`:'')+
+    (s.lapsed?` ${s.lapsed} number instruction${s.lapsed>1?'s':''} lapsed: the number did not come round within the longest wait, and ${s.lapsed>1?'are':'is'} not counted.`:'')+
+    ` The arithmetic accuracy is split by whether an instruction was being held when the answer was scored: what holding one costs.`;
+  return {summary:s,cost:c,log:S.pm.log(),cfg:S.pm.cfg};
 }
 function drawChart(ts){
   const box=$('chart');
@@ -967,10 +1109,10 @@ function drawChart(ts){
 }
 function downloadCsv(){
   if(!S) return;
-  const head=['trial','session_time_ms','n_back','digit','combined_with','operation','correct_answer','N','E','S','W','correct_dir','response_dir','response_value','outcome','rt_ms','interval_ms','speed_mode','interval_change','threshold_80_ms','speech_rate','speech_onset_ms','speech_duration_ms'];
+  const head=['trial','session_time_ms','n_back','digit','combined_with','operation','correct_answer','N','E','S','W','correct_dir','response_dir','response_value','outcome','rt_ms','interval_ms','speed_mode','interval_change','threshold_80_ms','speech_rate','speech_onset_ms','speech_duration_ms','pm_held'];
   const val=v=>(v===null||v===undefined)?'':v;
   const rows=S.trials.map(t=>[t.n,val(t.tSession),S.n,t.digit,val(t.prev),t.op==='+'?'add':t.op==='-'?'sub':'',val(t.answer),
-    ...DIRS.map(d=>t.options?t.options[d]:''),t.correctDir,t.response,val(t.respValue),t.outcome,val(t.rt),t.isi,S.mode,t.change||'',val(t.thr80),t.rate,val(t.audioLatency),val(t.speechDur)]);
+    ...DIRS.map(d=>t.options?t.options[d]:''),t.correctDir,t.response,val(t.respValue),t.outcome,val(t.rt),t.isi,S.mode,t.change||'',val(t.thr80),t.rate,val(t.audioLatency),val(t.speechDur),val(t.pmHeld)]);
   const csv=[head,...rows].map(r=>r.join(',')).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
@@ -984,7 +1126,8 @@ function downloadCsv(){
 function saveHistory(r){
   if(!r.n) return;
   const h=store.get(HKEY,[]);
-  h.unshift({d:Date.now(),m:r.mode,nb:S.n,sec:r.sec,n:r.n,acc:r.acc,fastest:r.fastest,final:r.final,thr:r.thr,level:r.level});
+  h.unshift({d:Date.now(),m:r.mode,nb:S.n,sec:r.sec,n:r.n,acc:r.acc,fastest:r.fastest,final:r.final,thr:r.thr,level:r.level,
+    pm:r.pm?[r.pm.summary.hits,r.pm.summary.given]:undefined});
   store.set(HKEY,h.slice(0,20));
 }
 function renderHistory(){
@@ -995,7 +1138,7 @@ function renderHistory(){
   $('histBody').innerHTML=h.slice(0,5).map(r=>{
     const dt=new Date(r.d);
     const when=dt.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+dt.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
-    return `<tr><td>${when}</td><td>${r.nb||1}-back · ${modeName[r.m]||r.m}${r.sec!=null?' · '+fmtClock(r.sec):''}</td><td>${r.n}</td><td>${r.acc}%</td><td>${r.thr!=null?r.thr+' ms':'—'}</td><td>${r.level!=null?r.level:'—'}</td></tr>`;
+    return `<tr><td>${when}</td><td>${r.nb||1}-back · ${modeName[r.m]||r.m}${r.sec!=null?' · '+fmtClock(r.sec):''}${r.pm?` · PM ${r.pm[0]}/${r.pm[1]}`:''}</td><td>${r.n}</td><td>${r.acc}%</td><td>${r.thr!=null?r.thr+' ms':'—'}</td><td>${r.level!=null?r.level:'—'}</td></tr>`;
   }).join('');
 }
 
@@ -1022,20 +1165,23 @@ function saveRecord(r){
   rec.sessions.push({
     id:'aposner-'+S.startedAt, start:S.startedAt, end:Date.now(),
     activeSeconds:Math.round(S.playMs/1000), completed,
-    mode:`${S.n}-back, ${modeName}`, modalities:['audio'],
+    mode:`${S.n}-back, ${modeName}`+(r.pm?' + PM':''), modalities:['audio'],
     level:r.level, trials:r.n, correct:S.correct,
     accuracy:r.n?S.correct/r.n:null, misses:S.miss,
     rtMeanMs:r.mrt, input:'keyboard',
     settings:{nBack:S.n,speedMode:S.mode,startIsi:settings.startIsi,minIsi:settings.minIsi,maxIsi:settings.maxIsi,
-              bayesTarget:settings.bayesTarget,bayesMemory:settings.bayesMemory,subMode:settings.subMode,durationMin:settings.durationMin},
-    extra:{n:S.n,threshold80Ms:r.thr,thresholdRule:'end',fastestIsiMs:r.fastest,finalIsiMs:r.final,wrong:S.wrong,missed:S.miss},
+              bayesTarget:settings.bayesTarget,bayesMemory:settings.bayesMemory,subMode:settings.subMode,durationMin:settings.durationMin,
+              ...(r.pm?{pm:r.pm.cfg}:{})},
+    extra:{n:S.n,threshold80Ms:r.thr,thresholdRule:'end',fastestIsiMs:r.fastest,finalIsiMs:r.final,wrong:S.wrong,missed:S.miss,
+           ...(r.pm?{pm:Object.assign({},r.pm.summary,{accuracyHolding:r.pm.cost.held.acc,accuracyFree:r.pm.cost.free.acc}),pmLog:r.pm.log}:{})},
     trialLog:sc.map((t,i)=>({i,t:t.tSession,level:t.isi,stimulus:t.digit,target:true,
       response:t.respValue==null?null:t.respValue,correct:t.outcome==='correct',rtMs:t.rt,
       extra:{op:t.op,combinedWith:t.prev,answer:t.answer}}))
   });
-  rec.sessions.forEach((s,i)=>{ if(i<rec.sessions.length-LOGGED_SESSIONS) delete s.trialLog; });
+  const unlog=s=>{delete s.trialLog; if(s.extra) delete s.extra.pmLog;};
+  rec.sessions.forEach((s,i)=>{ if(i<rec.sessions.length-LOGGED_SESSIONS) unlog(s); });
   if(!store.set(RECORD_KEY,rec)){
-    rec.sessions.forEach(s=>{delete s.trialLog;});
+    rec.sessions.forEach(unlog);
     store.set(RECORD_KEY,rec);
   }
 }
@@ -1055,19 +1201,35 @@ document.addEventListener('keydown',e=>{
   if(screen!=='game'||!S||!S.running) return;
   const dir=KEYMAP[e.code];
   if(dir){e.preventDefault(); if(!e.repeat) respond(dir); return;}
+  /* A letter that is not one of this page's own is for the instruction layer,
+     and goes nowhere else. Tab shows a hidden clock while it is held: not
+     Shift, which CCT cannot spare (AZERTY types its digits with it), and the
+     same key in both. */
+  if(S.pm&&/^Key[A-Z]$/.test(e.code)&&!PM_RESERVED.includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault(); if(!e.repeat) pmPress(e.code); return;
+  }
+  if(e.key==='Tab'&&S.pm){ e.preventDefault(); if(!e.repeat&&!S.peekKey){S.peekKey=true; pmPeek(); renderClock();} return; }
   if(e.key==='-'||e.key==='_'||e.code==='NumpadSubtract'){e.preventDefault(); adjustIsi(-1); return;}
   if(e.key==='+'||e.key==='='||e.code==='NumpadAdd'){e.preventDefault(); adjustIsi(1); return;}
   if(e.code==='Space'||e.code==='KeyP'){e.preventDefault(); if(!e.repeat){ if(S.paused) resume(); else pause(); }}
   else if(e.code==='Escape'){e.preventDefault(); finish();}
 });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&S&&S.running&&!S.paused) pause(); });
+document.addEventListener('keyup',e=>{ if(e.key==='Tab'&&S&&S.peekKey){S.peekKey=false; renderClock();} });
+window.addEventListener('blur',()=>{ if(S&&S.peekKey){S.peekKey=false; renderClock();} });
+$('timeStat').addEventListener('pointerdown',()=>{
+  if(!S||!S.pm||S.pm.cfg.clock!=='peek'||!S.running) return;
+  S.peekUntil=performance.now()+1500; pmPeek(); renderClock();
+  setTimeout(renderClock,1550);
+});
 
 writeForm();
 renderHistory();
+if(PM) PM.loadLabels();
 
 // exposed for testing in the console
 window.__aposner={makeOptions,apply,adjustIsi,rateFor,bayesCreate,bayesObserve,bayesThresholdMs,difficulty,
-  respond,finish,get state(){return S;},get settings(){return settings;}};
+  respond,finish,get state(){return S;},get settings(){return settings;},get pm(){return S&&S.pm;}};
 })();
 </script>
 </body>

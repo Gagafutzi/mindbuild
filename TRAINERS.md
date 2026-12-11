@@ -245,6 +245,18 @@ streak or manual pace; 1- to 6-back; up to three hours.
 spoken arithmetic on consecutive digits — and its use as training in Cognitive
 Control Training (Siegle, Ghinassi & Thase 2007). The Bayesian staircase is
 CCT's (QUEST/ZEST family) with a guess rate of ¼ for four tiles †.
+**Prospective memory (optional, in aPOSNER and CCT).** A second task laid
+over the arithmetic: now and then an instruction such as "press K at 2:41",
+"press K in 40 s" or "the next 7 you hear: press K" appears for a few seconds
+and is gone, and nothing reminds you when it comes due. Time-based against a
+clock, which can be hidden and looked at on demand with the looks counted
+(Harris & Wilkins 1982; Ceci & Bronfenbrenner 1985); time-based from now; and
+event-based on the task's own numbers (Einstein & McDaniel 1990). Every letter
+pressed out of place is scored, the timing of each hit is kept, and the
+arithmetic's accuracy is split by whether an instruction was being held — the
+cost of holding one (Smith 2003). The layer measures this; whether practising
+it transfers anywhere is unknown. `shared/prospective.js` †, tested in
+`test/prospective.test.js`.
 
 ## Other trainers
 
@@ -254,6 +266,8 @@ before the next arrives.
 **Research.** PASAT-based Cognitive Control Training (Siegle et al. 2007), with
 the same Bayesian staircase as aPOSNER † and a level of answers a minute at the
 80% threshold, weighted by 1 + log₂ n †.
+Optionally with the prospective-memory layer described under aPOSNER; such
+sessions are labelled "pm" in the archive.
 
 ### Listening Integration — counted
 **Task.** Spoken numbers at a place and a pitch; compare two relations between
