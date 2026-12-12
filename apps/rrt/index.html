@@ -356,21 +356,16 @@
        up to the width of the screen. */
     .stage-wrap{position:relative;width:min(calc(clamp(200px,min(48vh,52vw),520px) * var(--stage-scale,1)),94vw,1000px);aspect-ratio:1}
     .stage{width:100%;height:100%;display:block;position:relative;z-index:2}
-    /* The box the new symbol lands on a corner of. Faint, because it is the
-       frame the reading is made against and not a thing to look at. */
+    /* The flat card's grid (1D and 2D; from 3D up the card is cube.js's). Faint,
+       because it is the frame the reading is made against and not a thing to
+       look at. */
     .box-edge{stroke:var(--text-faint);stroke-width:1.4;opacity:.55;vector-effect:non-scaling-stroke}
-    /* Where the symbol stands on the floor, and the drop to it. Both are depth
-       and height read off the box rather than off the symbol's own size, which
-       belongs to the fourth axis. */
-    .box-shadow{fill:var(--text-faint);opacity:.5}
-    .size-tag{fill:var(--ax-3);font-family:var(--mono);font-size:13px;font-weight:600}
     .board-num{fill:var(--text-faint);font-family:var(--mono);font-size:11px}
     .board-tag{fill:var(--text-dim);font-family:var(--mono);font-size:12px}
     .photo-ring{fill:none;stroke:var(--accent);stroke-width:3;vector-effect:non-scaling-stroke}
     .photo.mask{opacity:.35}
     .photo-mini{border-radius:14%;object-fit:cover;display:block}
     .photo-mini.new{box-shadow:0 0 0 2px var(--accent)}
-    .box-drop{stroke:var(--text-faint);stroke-width:1.2;opacity:.45;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
     .probe-arrow{stroke:var(--text-dim);stroke-width:2;vector-effect:non-scaling-stroke}
     .probe-head{fill:var(--text-dim)}
     .probe-pip{fill:var(--text-dim)}
@@ -462,6 +457,23 @@
     .strip-lab{font-family:var(--mono);font-size:.62rem;color:var(--text-faint);min-width:14px;text-align:center}
     .strip-tag{font-family:var(--mono);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);margin-top:2px}
     .glyph.mini{stroke-width:3}
+    /* The 3D stage (cube.js): over the flat one, in the same frame. Every piece
+       is placed from its own top-left corner; see cube.js. */
+    .cube3d{position:absolute;inset:0;z-index:3;pointer-events:none}
+    .c3-view{position:absolute;transform-style:preserve-3d}
+    .c3-view div{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;box-sizing:border-box}
+    .c3-glass{background:var(--accent);opacity:.05}
+    .c3-rod.c3-wall{background:var(--text-dim)}
+    .c3-rod.c3-edge{background:var(--text)}
+    .c3-view .c3-face{background:var(--surface);border:3px solid var(--text-dim);display:flex;align-items:center;justify-content:center;overflow:hidden;backface-visibility:hidden;transform-style:flat}
+    .c3-view .c3-sym.new .c3-face{border-color:var(--accent)}
+    .c3-face .glyph.mini{stroke-width:3.5}
+    .c3-face .c3-photo{width:100%;height:100%;object-fit:cover;display:block}
+    .c3-label span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-family:var(--mono);font-weight:700;white-space:nowrap;color:var(--text-dim)}
+    .c3-label.ax-0 span{color:var(--ax-0)}
+    .c3-label.ax-1 span{color:var(--ax-1)}
+    .c3-label.ax-2 span{color:var(--ax-2)}
+    .c3-tag span{color:var(--ax-3);font-size:14px}
     .tut-actions{display:flex;gap:.75rem;justify-content:flex-end;align-items:center}
     /* Portrait. The top bar's buttons ran off the right edge of a phone, which
        put the settings reset and the theme switch somewhere no finger could
@@ -943,6 +955,7 @@
 <script src="animals.js"></script>
 <script src="pictures/pictures.js"></script>
 <script src="model.js"></script>
+<script src="cube.js"></script>
 <script>
 "use strict";
 const R = window.RunningOrder;
@@ -1308,12 +1321,6 @@ $('resetBtn').addEventListener('click', () => openModal(
 /* ══ DRAWING ══════════════════════════════════════════════════════════ */
 const SVGNS = 'http://www.w3.org/2000/svg';
 const STAGE = 300, MID = 150, BASE = 64, BIG = 92, SMALL = 40;
-/*
- * How far one step goes. Flat while the card is a plane; shorter once latitude
- * is in play, because the oblique step has to fit beside the other two without
- * anything leaving the stage: 150 + 64 + 34 + 46 = 294 of 300 at the largest
- * symbol a 4D card can draw.
- */
 const MASK_MS = 100;
 
 function glyphEl(glyph, cx, cy, size, cls) {
@@ -1386,7 +1393,38 @@ function stimEl(stim, cx, cy, size, cls) {
   if (isPhoto(stim)) return photoEl(stim, cx, cy, size, cls);
   return isPic(stim) ? picEl(stim, cx, cy, size, cls) : glyphEl(stim, cx, cy, size, cls);
 }
-function clearStage(el) { (el || $('stage')).replaceChildren(); }
+function clearStage(el) { el = el || $('stage'); el.replaceChildren(); flatten(el); }
+
+/* The 3D stage for a flat one: a layer over the SVG in the same frame, made
+   the first time it is wanted. `flatten` empties it, and every flat drawing
+   calls it first, so a cube never lingers under a mask or a probe. */
+function cubeHost(el) {
+  const wrap = el.parentElement;
+  let h = wrap.querySelector(':scope > .cube3d');
+  if (!h) { h = document.createElement('div'); h.className = 'cube3d'; wrap.appendChild(h); }
+  return h;
+}
+function flatten(el) {
+  const h = el && el.parentElement && el.parentElement.querySelector(':scope > .cube3d');
+  if (h) RRCube.clear(h);
+}
+/* One face of a symbol cube. A photo fills the face; a mark or an animal sits
+   in it with a margin, as it does in a cell. */
+function cubeFace(stim, px, cls) {
+  if (isPhoto(stim)) {
+    const img = document.createElement('img');
+    img.className = 'c3-photo';
+    img.src = stim.image;
+    img.alt = '';
+    return img;
+  }
+  return stimMini(stim, Math.round(px * 0.78), cls);
+}
+let cubeResize = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(cubeResize);
+  cubeResize = setTimeout(() => document.querySelectorAll('.cube3d').forEach(h => { if (h._spec) RRCube.render(h, h._spec); }), 120);
+});
 
 /*
  * A card is drawn as a small lattice: along every axis, one cell more than the
@@ -1421,97 +1459,16 @@ function flatLattice(f) {
   return parts;
 }
 
-const BOX_W = 78, BOX_DX = 48, BOX_DY = 26;
-/*
- * Symbols in the box are sized to its cells, so that one sits inside a cell
- * rather than spilling across the wall into the next. The stage renders far
- * larger than its 300-unit viewBox, so small here is not small on the screen.
- */
-const BOX_BASE = 44;
-
-/* Lattice coordinates to the stage, in oblique projection. `w` is depth, and
-   -1 is the back: up and to the right.
-
-   Depth is deliberately not at 45°. At equal x and y it runs down the same
-   diagonal a combined height-and-longitude step makes, which is the one angle
-   that cannot be told from those two moving together. Shallower, it reads as
-   its own direction. */
-const boxPt = (u, v, w) => [
-  MID + u * BOX_W - w * BOX_DX,
-  MID + v * BOX_W + w * BOX_DY,
-];
-
 const svgEl = (name, attrs) => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', name);
   for (const k in attrs) el.setAttribute(k, attrs[k]);
   return el;
 };
 
-/* The walls between cells, `nu` across, `nv` down and `nw` deep. */
-function boxLattice(nu, nv, nw) {
-  const ticks = n => Array.from({ length: n + 1 }, (_, i) => -1 + (2 * i) / n);
-  const line = (a, b) => svgEl('line', {
-    x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'box-edge',
-  });
-  const parts = [];
-  for (const v of ticks(nv)) for (const w of ticks(nw)) parts.push(line(boxPt(-1, v, w), boxPt(1, v, w)));
-  for (const u of ticks(nu)) for (const w of ticks(nw)) parts.push(line(boxPt(u, -1, w), boxPt(u, 1, w)));
-  for (const u of ticks(nu)) for (const v of ticks(nv)) parts.push(line(boxPt(u, v, -1), boxPt(u, v, 1)));
-  return parts;
-}
-
-/* The centre of cell `i` of `n` along one axis of the box. */
-const cellMid = (i, n) => -1 + (2 * i + 1) / n;
-
 /* How big a symbol is drawn `step` size ranks from the middle: rank 0 is the
    biggest. Clamped so a long step still fits its cell — the number beside the
    symbol says how many steps, the drawing only which way. */
 const sizeFactor = step => Math.min(1.6, Math.max(0.5, Math.pow(1.25, -step)));
-
-/*
- * A symbol standing in the box: the shape itself, a shadow on the floor under
- * it, and the drop between them.
- *
- * Depth cannot be drawn by scale — scale is the fourth axis — so it is carried
- * by the two cues that cost no channel. The shadow sits at the symbol's own
- * place on the floor, so its position states longitude and latitude while the
- * length of the drop states height. And a symbol is drawn either side of the
- * lattice depending which half of the box it is in, so the wires cross a
- * symbol at the back and are crossed by one at the front.
- */
-function standing(stim, c, cls) {
-  const [x, y] = boxPt(c.u, c.v, c.w);
-  const [fx, fy] = boxPt(c.u, 1, c.w);
-  return [
-    svgEl('ellipse', { cx: fx, cy: fy, rx: c.size * 0.40, ry: c.size * 0.15,
-                       class: 'box-shadow' }),
-    svgEl('line', { x1: x, y1: y + c.size * 0.42, x2: fx, y2: fy, class: 'box-drop' }),
-    stimEl(stim, x, y, c.size, cls),
-  ];
-}
-
-/* The size steps on a 4D card, beside the new symbol: "+2" is two ranks
-   bigger than the reference, "−1" one smaller. */
-function sizeTag(x, y, text) {
-  const t = svgEl('text', { x, y, class: 'size-tag', 'text-anchor': 'middle' });
-  t.textContent = text;
-  return t;
-}
-
-/* Symbols in a box, back to front, with the lattice between the halves. */
-function boxScene(entries, lattice) {
-  entries.sort((a, b) => a.c.w - b.c.w);
-  const back = entries.filter(e => e.c.w < 0), front = entries.filter(e => e.c.w >= 0);
-  const draw = e => {
-    const out = standing(e.stim, e.c, e.cls);
-    if (e.tag != null) {
-      const [x, y] = boxPt(e.c.u, e.c.v, e.c.w);
-      out.push(sizeTag(x + e.c.size * 0.8, y - e.c.size * 0.45, e.tag));
-    }
-    return out;
-  };
-  return [...back.flatMap(draw), ...lattice, ...front.flatMap(draw)];
-}
 
 /*
  * One card: the reference and the new symbol, `dist[a]` steps apart on axis
@@ -1566,6 +1523,7 @@ function probeAxis(axis, y) {
 }
 
 function drawProbe(el, q) {
+  flatten(el);
   const { S, xL, xR } = PROBE_ROW;
   const yA = 84, yB = 216;
   if (q.kind === 'relation') {
@@ -1600,6 +1558,7 @@ function drawCard(el, glyph, refGlyph, dist, d) {
   /* Along one axis: the new symbol's cell and the reference's. */
   const ends = a => (dist[a] < 0 ? [0, n(a) - 1] : [n(a) - 1, 0]);
   if (d < 3) {
+    flatten(el);
     const f = flatFrame(n(0), d >= 2 ? n(1) : 1);
     const [nr, rr] = ends(0);
     const [nc, rc] = d >= 2 ? ends(1) : [0, 0];
@@ -1610,26 +1569,34 @@ function drawCard(el, glyph, refGlyph, dist, d) {
                        stimEl(glyph, nx, ny, size, 'new'));
     return;
   }
-  const nu = n(1), nv = n(0), nw = n(2);
-  const base = Math.min(BOX_BASE, 0.75 * 2 * BOX_W / Math.max(nu, nv));
-  const place = (pick, size) => ({
-    u: cellMid(ends(1)[pick], nu), v: cellMid(ends(0)[pick], nv), w: cellMid(ends(2)[pick], nw), size,
+  /* In three dimensions and four the card is a glass box in perspective
+     (cube.js), the two symbols cubes in opposite corners. In four the new one
+     is drawn at its size step from the reference and says how many. */
+  const c = RRCube.cardCells(dist);
+  el.replaceChildren();
+  RRCube.render(cubeHost(el), {
+    dims: c.dims, face: cubeFace,
+    entries: [
+      { stim: refGlyph, at: c.ref, cls: 'ref' },
+      { stim: glyph, at: c.now, cls: 'new',
+        scale: d >= 4 ? sizeFactor(dist[3]) : 1,
+        tag: d >= 4 ? (dist[3] === 0 ? '±0' : (dist[3] < 0 ? '+' : '−') + Math.abs(dist[3])) : null },
+    ],
   });
-  const ref = { stim: refGlyph, cls: 'ref', c: place(1, base) };
-  const now = { stim: glyph, cls: 'new', c: place(0, d >= 4 ? base * sizeFactor(dist[3]) : base) };
-  if (d >= 4) now.tag = dist[3] === 0 ? '±0' : (dist[3] < 0 ? '+' : '−') + Math.abs(dist[3]);
-  el.replaceChildren(...boxScene([ref, now], boxLattice(nu, nv, nw)));
 }
 
 /*
  * The whole board, to be learnt before the first card: every symbol in its
  * slot, rows by height and columns by width, with the ranks numbered along the
- * edges. It stays flat in every dimension — a box of sixty-four cells with five
- * symbols in it hides them behind one another, and this is the one screen
- * whose only job is to be read. Depth is a tag under each symbol, and size is
- * drawn as size and tagged as well, because a few pixels is not a rank.
+ * edges. Flat in one dimension and two; in three and four it is the cards'
+ * glass box (drawBoardCube), with the camera turned to keep the symbols apart.
+ * It used to stay flat there too, depth a tag under each symbol, because an
+ * oblique box with no perspective hid symbols behind one another; a box in
+ * perspective, turned for the board in hand, does not.
  */
 function drawBoard(el, items, d, s) {
+  if (d >= 3) { drawBoardCube(el, items, d, s); return; }
+  flatten(el);
   const f = flatFrame(s, d >= 2 ? s : 1);
   const size = Math.min(BASE, f.cell * (d >= 3 ? 0.46 : 0.72));
   const parts = flatLattice(f);
@@ -1656,10 +1623,46 @@ function drawBoard(el, items, d, s) {
   el.replaceChildren(...parts);
 }
 
+/*
+ * The board in three dimensions and four: the same glass box as the cards, a
+ * cell for every place, each symbol a cube in its own, and the ranks numbered
+ * along three edges in the colours of their axes — height down the front
+ * left, longitude across the front top, depth along the bottom right, 1 at
+ * the back. The camera is turned a few degrees, board by board, to keep the
+ * symbols from standing over one another on the screen (cube.js, boardView).
+ */
+function drawBoardCube(el, items, d, s) {
+  const dims = [s, s, s];
+  const cells = items.map(it => [it.ranks[1], it.ranks[0], it.ranks[2]]);
+  const half = s / 2, out = 0.62;
+  const labels = [];
+  for (let i = 0; i < s; i++) {
+    const c = i - (s - 1) / 2, text = String(i + 1);
+    labels.push({ at: [-half - out, c, half], text, cls: 'ax-0' });
+    labels.push({ at: [c, -half - out, half], text, cls: 'ax-1' });
+    labels.push({ at: [half + out, half, c], text, cls: 'ax-2' });
+  }
+  /* Where even the best camera leaves two symbols closer than a cube's width,
+     the cubes are drawn smaller for that board: a cube seen corner-on is
+     about 1.4 of its edge across, so an edge under 0.7 of the gap keeps two
+     neighbours from covering each other. */
+  const seen = RRCube.boardView(cells, dims);
+  el.replaceChildren();
+  RRCube.render(cubeHost(el), {
+    dims, labels, face: cubeFace, view: seen.view, symbol: Math.min(RRCube.SYMBOL, seen.sep * 0.7),
+    entries: items.map((it, k) => ({
+      stim: it.glyph, at: cells[k], cls: 'ref',
+      scale: d >= 4 ? sizeFactor(it.ranks[3] - (s - 1) / 2) : 1,
+      tag: d >= 4 ? AXIS_CUE[3].glyph + (it.ranks[3] + 1) : null,
+    })),
+  });
+}
+
 /* A backward mask: scattered stimuli of the same kind over the whole card, so
    the image does not linger on the retina after the card has gone. Strokes for
    strokes and animals for animals — a mask has to be made of what it masks. */
 function drawMask(el, setId) {
+  flatten(el);
   const set = R.stimulusSet(setId);
   const parts = [];
   for (let i = 0; i < 9; i++) {

@@ -661,5 +661,70 @@ test("the opening board ages as one: none of it is forgotten before the first ca
   assert.strictEqual(R.remembered(m).length, 7);
 });
 
+/* ---- the 3D stage (cube.js): only its geometry; the drawing is the browser's */
+const C = require("../cube.js");
+
+test("a 3D card's box counts the steps on every axis, the new symbol toward rank 1 on a negative step", () => {
+  for (const h of [-3, -1, 0, 2]) for (const l of [-2, 0, 1, 4]) for (const w of [-4, -1, 0, 3]) {
+    const c = C.cardCells([h, l, w, 1]);
+    /* dims and cells are [longitude, height, depth]; the model's dist is [height, longitude, depth]. */
+    [[1, l], [0, h], [2, w]].forEach(([i, step], a) => {
+      const name = ["longitude", "height", "depth"][a];
+      assert.strictEqual(c.dims[a], Math.abs(step) + 1, `${name}: ${c.dims[a]} cells for a step of ${step}`);
+      assert.strictEqual(c.now[a] - c.ref[a], step, `${name}: the new symbol is ${c.now[a] - c.ref[a]} cells from the reference, not ${step}`);
+      assert.ok(c.now[a] >= 0 && c.now[a] < c.dims[a] && c.ref[a] >= 0 && c.ref[a] < c.dims[a]);
+    });
+  }
+});
+
+test("the box is seen from above, left and front: the back is further, smaller, higher and to the right", () => {
+  const dims = [3, 3, 3], dist = C.PERSPECTIVE * 3;
+  const back = C.project(C.centre([1, 1, 0], dims), C.VIEW, dist);
+  const front = C.project(C.centre([1, 1, 2], dims), C.VIEW, dist);
+  assert.ok(back[2] < 1 && front[2] > 1, `scale at the back ${back[2]}, at the front ${front[2]}`);
+  assert.ok(back[1] < front[1], "the back is not higher on the screen");
+  assert.ok(back[0] > front[0], "the back is not to the right");
+  /* Rank 1 on height is the top, on longitude the left. */
+  assert.ok(C.project(C.centre([1, 0, 1], dims), C.VIEW, dist)[1] < C.project(C.centre([1, 2, 1], dims), C.VIEW, dist)[1]);
+  assert.ok(C.project(C.centre([0, 1, 1], dims), C.VIEW, dist)[0] < C.project(C.centre([2, 1, 1], dims), C.VIEW, dist)[0]);
+});
+
+test("the camera turns a point as CSS's rotateX(pitch) rotateY(yaw) does", () => {
+  const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
+  /* rotateY(90deg) takes +x to −z; rotateX(90deg) takes +y to +z. */
+  assert.ok(near(C.rotate([1, 0, 0], { pitch: 0, yaw: 90 }), [0, 0, -1]), C.rotate([1, 0, 0], { pitch: 0, yaw: 90 }));
+  assert.ok(near(C.rotate([0, 1, 0], { pitch: 90, yaw: 0 }), [0, 0, 1]), C.rotate([0, 1, 0], { pitch: 90, yaw: 0 }));
+  /* And yaw first: +x under yaw 90 then pitch 90 ends at −z turned by pitch, which is +y. */
+  assert.ok(near(C.rotate([1, 0, 0], { pitch: 90, yaw: 90 }), [0, 1, 0]), C.rotate([1, 0, 0], { pitch: 90, yaw: 90 }));
+});
+
+test("a crowded board is turned until its symbols stand apart, and an uncrowded one is not turned", () => {
+  const rnd = lcg(71);
+  let turned = 0, kept = 0;
+  for (const s of [3, 4, 5]) for (let t = 0; t < 200; t++) {
+    const m = R.createModel(3, s);
+    R.fill(m, stims(R.stimulusSet("glyphs"), s, rnd), rnd);
+    const cells = m.items.map(it => [it.ranks[1], it.ranks[0], it.ranks[2]]);
+    const dims = [s, s, s], dist = C.PERSPECTIVE * s;
+    const sep = v => {
+      const p = cells.map(c => C.project(C.centre(c, dims), v, dist));
+      let min = Infinity;
+      for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) min = Math.min(min, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]));
+      return min;
+    };
+    const b = C.boardView(cells, dims);
+    if (sep(C.VIEW) >= C.APART) {
+      assert.deepStrictEqual(b.view, C.VIEW, `a board already apart (${sep(C.VIEW).toFixed(2)}) was turned`);
+      kept++;
+    } else {
+      turned++;
+      assert.ok(b.sep > sep(C.VIEW), "turning made a crowded board no better");
+      assert.ok(b.sep >= 0.5, `${s}-board left ${b.sep.toFixed(2)} cells apart`);
+    }
+    assert.ok(Math.abs(b.view.yaw - C.VIEW.yaw) <= 12 && Math.abs(b.view.pitch - C.VIEW.pitch) <= 8, "turned out of sight of the usual view");
+  }
+  assert.ok(turned > 30 && kept > 30, `turned ${turned}, kept ${kept}`);
+});
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nall passed");

@@ -273,10 +273,27 @@ something you hold rather than something you are still looking at.
 An episode opens differently. The whole board is shown, and the **encoding
 period** is how long for each symbol on it — a board of five gets five times
 the period — never shorter than one interval. The board goes at 85% of that, so
-there is a real gap before the first card. From three dimensions up, the board
-is still drawn flat, rows by height and columns by width, with depth (and size)
-as a tag under each symbol: a box with sixty-four cells hides its symbols
-behind one another, and this is the one screen whose only job is to be read.
+there is a real gap before the first card.
+
+### Three dimensions and four
+
+From three dimensions up, the board and the cards are a glass box in true
+perspective (`cube.js`), drawn the way Relational N-back draws its cube but
+without its direction markers: a lattice of cells, its outer edges heavier
+than the walls inside it and every line dimmer the further back it is, and
+each symbol a small solid cube with its image on all six faces. What is
+further away is smaller and higher; rank 1 on depth is the back, up and to the
+right. The board numbers its ranks along three edges in the colours of their
+axes. In four dimensions a symbol's cube is drawn at its size rank and tagged
+with it, since perspective scales things too.
+
+A box in perspective can put a symbol at the front over one at the back, and
+the board is the screen whose only job is to be read, so its camera is turned
+— a few degrees, never out of sight of the usual view — until no two symbols
+stand closer than a cube's width; about half the boards need no turn at all.
+Until this the box was an oblique wire drawing with no perspective, flat
+symbols on drop lines over floor shadows, and the board was drawn flat with
+depth as a tag, because that box hid symbols behind one another.
 
 Standard mode fixes all three: 0.4 s visible, masked, and 1.5 s per symbol to
 learn the board. Custom mode puts the exposure and the encoding period on
