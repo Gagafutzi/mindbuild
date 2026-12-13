@@ -313,6 +313,18 @@ export function renderHierarchyConclusion(q: HierarchyQuery): string {
         : `${subj(q.a)} ${rel("comes from")} ${subj(q.b)}`;
 }
 
+/**
+ * What holds instead of a false claim, where something does: the same two
+ * nodes with the route the other way. Two siblings, or two nodes with no
+ * route either way, have no relation to state in its place, and get none.
+ */
+export function hierarchyTruth(layout: HierarchyLayout, q: HierarchyQuery): string | undefined {
+    if (q.isValid) return undefined;
+    const [src, dst] = q.direction === "to" ? [q.b, q.a] : [q.a, q.b];
+    if (!reaches(layout, src, dst)) return undefined;
+    return renderHierarchyConclusion({ ...q, direction: q.direction === "to" ? "from" : "to", isValid: true });
+}
+
 /** Distinct claims, for the multi-conclusion and choice modes. */
 export function buildHierarchyQuerySet(
     layout: HierarchyLayout,

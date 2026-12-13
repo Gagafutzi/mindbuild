@@ -171,23 +171,7 @@ export function getRelation(
     isPositive: boolean,
     onNegate?: () => void,
 ) {
-    let positive = "";
-    let negative = "";
-
-    switch (type) {
-        case EnumQuestionType.Distinction:
-            positive = DISTINCTION_WORDS.same;
-            negative = DISTINCTION_WORDS.opposite;
-            break;
-        case EnumQuestionType.ComparisonNumerical:
-            positive = "more than";
-            negative = "less than";
-            break;
-        case EnumQuestionType.ComparisonChronological:
-            positive = "after";
-            negative = "before";
-            break;
-    }
+    const { positive, negative } = relationWords(type);
 
     let relation = isPositive ? positive : negative;
     if (settings.enabled.negation && coinFlip()) {
@@ -574,6 +558,46 @@ export function interpolateArrangementRelationship(
     }
 
     return text;
+}
+
+/**
+ * The two relation words of a two-relation mode, never negated: what a claim's
+ * `truth` is worded with, since a struck-through word in the correction would
+ * be the convention of a card read back as though it were the fact.
+ */
+export function relationWords(type: EnumQuestionType): { positive: string; negative: string } {
+    switch (type) {
+        case EnumQuestionType.Distinction:
+            return { positive: DISTINCTION_WORDS.same, negative: DISTINCTION_WORDS.opposite };
+        case EnumQuestionType.ComparisonNumerical:
+            return { positive: "more than", negative: "less than" };
+        case EnumQuestionType.ComparisonChronological:
+            return { positive: "after", negative: "before" };
+        default:
+            return { positive: "", negative: "" };
+    }
+}
+
+/**
+ * The most a pair of an arrangement can be said to stand in, plainly: facing
+ * across a ring where they do, adjacent where they are, otherwise the exact
+ * steps one way. The truth beside a false arrangement claim, which may itself
+ * have been a vaguer one ("at the left of") — a correction should say all of
+ * where the thing is.
+ */
+export function arrangementTruth(ways: Record<string, { possible: boolean; steps: number }>): string | null {
+    const order = [
+        EnumArrangements.InFront, EnumArrangements.AdjacentLeft, EnumArrangements.AdjacentRight,
+        EnumArrangements.NStepsLeft, EnumArrangements.NStepsRight,
+    ];
+    for (const description of order) {
+        const w = ways[description];
+        if (w?.possible) {
+            return interpolateArrangementRelationship(
+                { description, steps: w.steps }, { enabled: { negation: false } } as Settings);
+        }
+    }
+    return null;
 }
 
 export function fixBinaryInstructions(q: Question) {

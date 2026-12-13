@@ -1904,6 +1904,8 @@ export interface NdConclusion {
     /** The pair asked about, so callers can check an edit changed it. */
     a: string;
     b: string;
+    /** On a false claim, the same pair as it does stand (`Question.truth`). */
+    truth?: string;
 }
 
 /**
@@ -1937,11 +1939,13 @@ export function buildNdConclusion(
         const truth = sameClass(layout, axisIndex, a, b);
         const claim = wantValid ? truth : !truth;
         const p = axis.scale.parity!;
+        const say = (same: boolean) => `${subj(a)} ${rel(same ? p.sameRelation : p.oppositeRelation, color)} ${subj(b)}`;
         return {
-            text: `${subj(a)} ${rel(claim ? p.sameRelation : p.oppositeRelation, color)} ${subj(b)}`,
+            text: say(claim),
             isValid: claim === truth,
             axis: axisIndex,
             a, b,
+            truth: claim === truth ? undefined : say(truth),
         };
     }
 
@@ -1951,19 +1955,23 @@ export function buildNdConclusion(
         const truth = displacementOn(layout, axisIndex, a, b);
 
         const claim = wantValid ? truth : pickWrongDisplacement(truth, m);
-        return { text: displacementText(a, b, claim, m, c, color), isValid: claim === truth, axis: axisIndex, a, b };
+        return {
+            text: displacementText(a, b, claim, m, c, color), isValid: claim === truth, axis: axisIndex, a, b,
+            truth: claim === truth ? undefined : displacementText(a, b, truth, m, c, color),
+        };
     }
 
     const truth = compareOn(layout, axisIndex, a, b);
     const kinds: Array<-1 | 0 | 1> = [-1, 0, 1];
     const claim = wantValid ? truth : pick(kinds.filter(k => k !== truth));
-    const word = claim === 0 ? axis.scale.same : (claim > 0 ? axis.scale.above : axis.scale.below);
+    const word = (k: number) => k === 0 ? axis.scale.same : (k > 0 ? axis.scale.above : axis.scale.below);
 
     return {
-        text: `${subj(a)} ${rel(word, color)} ${subj(b)}`,
+        text: `${subj(a)} ${rel(word(claim), color)} ${subj(b)}`,
         isValid: claim === truth,
         axis: axisIndex,
         a, b,
+        truth: claim === truth ? undefined : `${subj(a)} ${rel(word(truth), color)} ${subj(b)}`,
     };
 }
 
@@ -2056,18 +2064,24 @@ export function buildNdWideConclusion(
         }
     }
 
-    const clauses = layout.axes.map((axis, i) => hi(
-        isCircular(axis)
-            ? displacementClause(claim[i], axis.modulus!, axis.scale.cyclic!, axis.scale.tie)
-            : axisClause(axis, claim[i]),
-        colors[i]));
+    const say = (values: number[]) => {
+        const clauses = layout.axes.map((axis, i) => hi(
+            isCircular(axis)
+                ? displacementClause(values[i], axis.modulus!, axis.scale.cyclic!, axis.scale.tie)
+                : axisClause(axis, values[i]),
+            colors[i]));
+        return `${subj(a)} is ${clauses.join(", ")} relative to ${subj(b)}`;
+    };
     return {
-        text: `${subj(a)} is ${clauses.join(", ")} relative to ${subj(b)}`,
+        text: say(claim),
         isValid: wantValid,
         // The axis the answer turns on: the lie, or — on a true claim — nothing
         // in particular, since every axis has to hold.
         axis: flipped,
         a, b,
+        /* Every axis as it is, so the one the claim lied on is corrected and
+           the others are heard again as they were. */
+        truth: wantValid ? undefined : say(truth),
     };
 }
 

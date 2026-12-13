@@ -214,6 +214,9 @@ export function extendWithSeries(question: Question, extra: SeriesClaim[]): bool
         // Carried so that a later claim swapping in its own derivation does not
         // leave the first claim describing the wrong thing on the way back.
         explanation: question.explanation.length ? [...question.explanation] : undefined,
+        /* The mode's own conclusion is rebuilt here from the question, so what
+           it carried has to be copied across or the first claim loses it. */
+        truth: question.isValid ? undefined : question.truth,
     };
     // A picking item has no conclusion text; what identifies its first claim is
     // the options and the prompt.

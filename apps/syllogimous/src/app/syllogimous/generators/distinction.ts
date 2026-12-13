@@ -7,7 +7,7 @@
 
 import { GeneratorContext, buildSeries, extendWithSeries, metaWanted, modifierOn, seriesWanted } from "./context";
 import { Question } from "../models/question.models";
-import { coinFlip, getRandomSymbols, getRelation, isPremiseLikeConclusion, createMetaRelationships, shuffle } from "../utils/question.utils";
+import { coinFlip, getRandomSymbols, getRelation, isPremiseLikeConclusion, createMetaRelationships, shuffle, relationWords } from "../utils/question.utils";
 import { canGenerateQuestion, clampPremises } from "../models/settings.models";
 import { EnumQuestionType } from "../constants/question.constants";
 import { DISTINCTION_WORDS, hi, rel, subj } from "../utils/phrasing";
@@ -103,6 +103,10 @@ export function createDistinction(ctx: GeneratorContext, numOfPremises: number):
         question.isValid = isSameAs
             ? question.buckets[0].includes(curr)
             : question.buckets[1].includes(curr);
+        /* Two relations, so a false one has exactly one truth: the other. */
+        const words = relationWords(type);
+        question.truth = question.isValid ? undefined
+            : `${subj(first)} is ${isSameAs ? words.negative : words.positive} ${subj(curr)}`;
     } while (isPremiseLikeConclusion(question.premises, question.conclusion));
 
     question.explanation = explainDistinction(start, walk);
@@ -143,9 +147,11 @@ export function createDistinction(ctx: GeneratorContext, numOfPremises: number):
              */
             if (isPremiseLikeConclusion(question.premises, text)) return null;
 
+            const words = relationWords(type);
             return {
                 text, isValid: says === same, negations: negated,
                 key: [a, b].sort().join("\u0000"),
+                truth: says === same ? undefined : `${subj(a)} is ${same ? words.positive : words.negative} ${subj(b)}`,
             };
         });
         extendWithSeries(question, claims);

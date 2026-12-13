@@ -54,6 +54,8 @@ export const LISTEN_BUILD: Partial<Record<EnumQuestionType, Build>> = {
 export interface ListenBuildOptions {
     /** Relations between relations: "A relates to B in the same way that …". */
     meta: boolean;
+    /** Whether false claims are followed by what holds, whose words must then be recorded too. */
+    sayTruth?: boolean;
 }
 
 /** The context the generators read, holding Listen's settings and nothing of the player's. */
@@ -130,7 +132,7 @@ export function drawListenItem(
     for (let i = 0; i < tries; i++) {
         const t = types[Math.floor(Math.random() * types.length)];
         const item = buildListenItem(t, premisesFor(t), opts);
-        if (item && clipsOf(item).every(recorded)) return item;
+        if (item && clipsOf(item, !!opts.sayTruth).every(recorded)) return item;
     }
     return null;
 }

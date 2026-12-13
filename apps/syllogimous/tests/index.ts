@@ -59,6 +59,7 @@ import "./venn.test";
 import "./maptable.test";
 import "./combinations.test";
 import "./listen.test";
+import "./truth.test";
 import "./width.test";
 import "./display.test";
 import "./timer.test";

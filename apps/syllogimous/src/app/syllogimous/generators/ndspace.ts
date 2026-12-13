@@ -1395,9 +1395,10 @@ export function fillNdConclusion(ctx: GeneratorContext,
             // can be answered from at its easiest.
             question.depth = Math.min(
                 ...claims.map(c => depthOf(c.a, c.b)));
-            question.series = claims.map((c, i) => ({ text: c.text, isValid: wants[i] }));
+            question.series = claims.map((c, i) => ({ text: c.text, isValid: wants[i], truth: c.truth }));
             question.conclusion = claims[0].text;
             question.isValid = wants[0];
+            question.truth = claims[0].truth;
 
             /*
              * One walk per claim. A mutated layout is the usual exception: the
@@ -1511,6 +1512,9 @@ export function fillNdConclusion(ctx: GeneratorContext,
     asked.axis = axisIndex;
     question.conclusion = feat.indeterminate ? mustBe(c.text) : c.text;
     question.isValid = c.isValid;
+    /* Not on an indeterminate item: there a false claim is false because the
+       relation is not settled, and nothing settled can be said in its place. */
+    question.truth = feat.indeterminate ? undefined : c.truth;
     /*
      * Only when nothing moved. A path through the premises accounts for a
      * position exactly while positions are the sum of the stated steps;

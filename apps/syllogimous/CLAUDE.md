@@ -106,6 +106,13 @@ mode and assert on the output.
   speech recognition hears best, and one take in a few is plainly misheard;
   `--again="is east|south"` records those phrases again and keeps the rest. The
   voice is LJSpeech, public domain; nothing of Piper ships.
+- **A false claim carries `truth`** — the same pair, worded as the claim, in
+  the relation it does stand in — written by the generator where the claim is
+  drawn (linear, nd-space, 3D direction, arrangement, distinction, hierarchy;
+  none where no single relation holds). Listen reads it after "false" when the
+  option is on. A new false-claim path that forgets it is caught by
+  `tests/truth.test.ts`, which checks every truth against the item's own
+  premises and coordinates rather than against the code that wrote it.
 
 ## Style
 

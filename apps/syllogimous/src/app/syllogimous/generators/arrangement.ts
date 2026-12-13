@@ -7,7 +7,7 @@
 
 import { GeneratorContext, buildSeries, extendWithSeries, seriesWanted } from "./context";
 import { IArrangementPremise, Question } from "../models/question.models";
-import { isPremiseLikeConclusion, coinFlip, getCircularWays, getLinearWays, getSymbols, metarelateArrangement, pickUniqueItems, horizontalShuffleArrangement, shuffle, interpolateArrangementRelationship } from "../utils/question.utils";
+import { isPremiseLikeConclusion, coinFlip, getCircularWays, getLinearWays, getSymbols, metarelateArrangement, pickUniqueItems, horizontalShuffleArrangement, shuffle, interpolateArrangementRelationship, arrangementTruth } from "../utils/question.utils";
 import { NUMBER_WORDS } from "../constants/question.constants";
 import { canGenerateQuestion, clampPremises } from "../models/settings.models";
 import { guid } from "src/app/utils/uuid";
@@ -111,6 +111,10 @@ export function createArrangement(ctx: GeneratorContext, numOfPremises: number, 
     const steps = picked[1].steps;
     const interpolated = interpolateArrangementRelationship({ description, steps }, settings, () => question.negations++);
     question.conclusion = `${subj(a)} ${interpolated} ${subj(b)}`;
+    if (!question.isValid) {
+        const truth = arrangementTruth(getWays(aid, bid, numOfEls, true));
+        question.truth = truth ? `${subj(a)} ${truth} ${subj(b)}` : undefined;
+    }
 
     // Next to relationship with 3 elements are useless, in that case regenerate
     if (!isLinear && numOfEls === 3 && interpolated === EnumArrangements.Next) {
@@ -176,7 +180,11 @@ export function createArrangement(ctx: GeneratorContext, numOfPremises: number, 
             // A pair some premise states outright is read, not worked out.
             if (isPremiseLikeConclusion(question.premises, text)) return null;
 
-            return { text, isValid: want, negations: negated, key: `${x}:${y}:${desc}` };
+            const truth = want ? null : arrangementTruth(getWays(x, y, numOfEls, true));
+            return {
+                text, isValid: want, negations: negated, key: `${x}:${y}:${desc}`,
+                truth: truth ? `${subj(words[x])} ${truth} ${subj(words[y])}` : undefined,
+            };
         }));
     }
 

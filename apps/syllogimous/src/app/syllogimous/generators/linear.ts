@@ -9,7 +9,7 @@ import { coordMapFromPositions } from "../utils/map.utils";
 import { GeneratorContext, deepConclusions, metaWanted, modifierOn } from "./context";
 import { buildConstructClaims } from "./context";
 import { Question } from "../models/question.models";
-import { coinFlip, getRandomSymbols, getRelation, isPremiseLikeConclusion, createMetaRelationships, shuffle } from "../utils/question.utils";
+import { coinFlip, getRandomSymbols, getRelation, isPremiseLikeConclusion, createMetaRelationships, shuffle, relationWords } from "../utils/question.utils";
 import { CoordMap, Transform, describeTransform, drawTransforms, replay } from "../utils/transformations.utils";
 import { LINEAR_SCALES, LinearLayout, LinearScale, buildBranching, buildChain, buildConclusion, buildConclusionSet, buildConstructClaim, compare, explainLinear, graphDistance, hasTies, pickDistantPair, prefixLayout, renderPremises, vocabFor } from "../utils/linear.utils";
 import { orderPremises, scrambleBlocks, scrambleByFactor, scrambleLeading } from "../utils/premise-order.utils";
@@ -153,6 +153,10 @@ export function createComparison(ctx: GeneratorContext, numOfPremises: number, t
         question.isValid = isMoreOrAfter
             ? sign === 1 && a > b || sign === -1 && a < b
             : sign === 1 && a < b || sign === -1 && a > b;
+        /* Two relations, so a false one has exactly one truth: the other word. */
+        const words = relationWords(type);
+        question.truth = question.isValid ? undefined
+            : `${subj(question.bucket[a])} is ${isMoreOrAfter ? words.negative : words.positive} ${subj(question.bucket[b])}`;
     } while (isPremiseLikeConclusion(question.premises, question.conclusion));
 
     /*
@@ -558,9 +562,10 @@ export function fillLinearConclusion(ctx: GeneratorContext,
         // Every claim has to be answered, so the cheapest one is what the item
         // can be answered from at its easiest.
         question.depth = Math.min(...set.map(c => c.span));
-        question.series = set.map((c, i) => ({ text: c.text, isValid: wants[i] }));
+        question.series = set.map((c, i) => ({ text: c.text, isValid: wants[i], truth: c.truth }));
         question.conclusion = set[0].text;
         question.isValid = wants[0];
+        question.truth = set[0].truth;
 
         if (!transformed) {
             question.explanation = set.flatMap((c, i) => {
@@ -588,6 +593,7 @@ export function fillLinearConclusion(ctx: GeneratorContext,
     const conclusion = buildConclusion(scale, final, pair[0], pair[1], coinFlip(), options);
     question.conclusion = conclusion.text;
     question.isValid = conclusion.isValid;
+    question.truth = conclusion.truth;
     question.depth = conclusion.span;
     /*
      * Only when nothing moved. `final` is the post-transformation layout, so

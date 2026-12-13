@@ -146,12 +146,24 @@ interface Fit {
     chars: number;
 }
 
+/*
+ * Each mode on its own random stream, seeded from its name.
+ *
+ * One stream for all of them made every measurement depend on every mode
+ * measured before it: a generator that drew one more random number shifted
+ * the twelve items sampled for each mode after it, and the ratchet below then
+ * reported a mode as fixed, or newly broken, that nobody had touched. Infer the
+ * Relation read 20% shorter that way after a change to the 3D directions —
+ * 599 characters against 600 when two hundred items of each were averaged.
+ */
+const modeSeed = (type: string) => [...type].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 20261004);
+
 /** The first item of every unlockable mode, built and read. Computed once. */
 const FITS: Fit[] = seeded(20261004, () => {
     const out: Fit[] = [];
-    for (const type of ORDERED_QUESTION_TYPES) {
+    for (const type of ORDERED_QUESTION_TYPES) seeded(modeSeed(type), () => {
         const row = unlockRow(type);
-        if (row == null || !BUILD[type]) continue;
+        if (row == null || !BUILD[type]) return;
         const unlock = TIER_UNLOCK_LEVELS[row];
         const { choice, target, guess, claimed } = serve(type, unlock, NEW_MODE_SD);
 
@@ -170,12 +182,12 @@ const FITS: Fit[] = seeded(20261004, () => {
             chars += text.length;
             built++;
         }
-        if (!built) continue;
+        if (!built) return;
         out.push({
             type, unlock, choice, target, guess, hardest: hardest(type),
             statements: statements / built, chars: chars / built,
         });
-    }
+    });
     return out;
 });
 

@@ -59,6 +59,10 @@
             <input class="form-check-input" type="checkbox" [(ngModel)]="settings.repeatPremises" (change)="save()">
             <span class="form-check-label">Say the premises again before each later question</span>
         </label>
+        <label class="form-check">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="settings.sayTruth" (change)="save()">
+            <span class="form-check-label">After a false statement, say the relation that holds ("false — in fact, Lemon is less than Pepper")</span>
+        </label>
 
         <button class="btn btn-primary mt-3" (click)="start()">▶ Start listening</button>
         <p class="small text-muted mt-2 mb-0">
@@ -97,6 +101,7 @@
             <p *ngFor="let l of playing.item.second || []">{{ line(l) }}</p>
             <p *ngFor="let c of playing.item.claims">
                 <em>{{ question(c.tokens) }}</em> {{ c.valid ? 'True.' : 'False.' }}
+                <span *ngIf="settings.sayTruth && c.truth">{{ truth(c.truth) }}</span>
             </p>
         </div>
     </div>

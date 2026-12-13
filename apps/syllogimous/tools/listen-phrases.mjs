@@ -50,7 +50,9 @@ while (fresh > 0 && round < 12) {
         for (let k = 0; k < PER; k++) {
           const item = G.buildListenItem(type, n, { meta });
           if (!item) continue;
-          for (const c of L.clipsOf(item)) if (!keys.has(c)) { keys.add(c); fresh++; }
+          /* With what is said after a false claim, so the option to say it
+             never meets a phrase with no recording. */
+          for (const c of L.clipsOf(item, true)) if (!keys.has(c)) { keys.add(c); fresh++; }
         }
   }
   console.log(`round ${round}: ${fresh} new, ${keys.size} in all`);

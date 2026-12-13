@@ -88,6 +88,9 @@ export const LISTEN_FRAME = {
     firstNetwork: "the first network",
     secondNetwork: "the second network",
     sameShape: "the two networks have the same shape",
+    /* Before what does hold, after a claim that does not: "false — in fact,
+       Lemon is less than Pepper". */
+    inFact: "in fact",
 } as const;
 
 /** One thing said: a recorded phrase, a name, or a breath between them. */
@@ -147,7 +150,11 @@ export interface SpokenItem {
     premises: Token[][];
     /** Lines read after the premises and before any question: Graph Matching's second network. */
     second?: Token[][];
-    claims: Array<{ tokens: Token[]; valid: boolean }>;
+    /**
+     * `truth`, on a false claim, is what does hold (`Question.truth`), where
+     * the mode has one and every word of it can be said.
+     */
+    claims: Array<{ tokens: Token[]; valid: boolean; truth?: Token[] }>;
 }
 
 /**
@@ -191,23 +198,34 @@ export function spokenItem(q: Question): SpokenItem | null {
     }
 
     const asked = q.series?.length
-        ? q.series.map(s => ({ text: s.text, valid: s.isValid, picks: !!s.choices }))
-        : [{ text: Array.isArray(q.conclusion) ? q.conclusion.join(" , ") : q.conclusion, valid: q.isValid, picks: false }];
+        ? q.series.map(s => ({ text: s.text, valid: s.isValid, picks: !!s.choices, truth: s.truth }))
+        : [{ text: Array.isArray(q.conclusion) ? q.conclusion.join(" , ") : q.conclusion, valid: q.isValid, picks: false, truth: q.truth }];
     const claims: SpokenItem["claims"] = [];
     for (const c of asked) {
         if (c.picks) return null;
         const tokens = speakHtml(String(c.text));
         if (!tokens || !tokens.length) return null;
-        claims.push({ tokens, valid: c.valid });
+        /* A truth that cannot be said is left out, not the item: the claim
+           and its answer are whole without it. */
+        const truth = !c.valid && c.truth ? speakHtml(c.truth) : null;
+        claims.push(truth?.length ? { tokens, valid: c.valid, truth } : { tokens, valid: c.valid });
     }
     return { type: q.type, setup, premises, claims };
 }
 
-/** Every recording an item needs, by key: phrases and names alike. */
-export function clipsOf(item: SpokenItem): string[] {
+/**
+ * Every recording an item needs, by key: phrases and names alike. With
+ * `truths`, what is said after a false claim as well — needed only when the
+ * session says it, so an item is not refused for a correction nobody hears.
+ */
+export function clipsOf(item: SpokenItem, truths = false): string[] {
     const keys = new Set<string>([clipKey(LISTEN_FRAME.ask), clipKey(LISTEN_FRAME.yes), clipKey(LISTEN_FRAME.no)]);
     const add = (ts: Token[]) => ts.forEach(t => { if (t.kind !== "pause") keys.add(clipKey(t.text)); });
     item.setup.forEach(add); item.premises.forEach(add); item.second?.forEach(add); item.claims.forEach(c => add(c.tokens));
+    if (truths && item.claims.some(c => c.truth)) {
+        keys.add(clipKey(LISTEN_FRAME.inFact));
+        item.claims.forEach(c => { if (c.truth) add(c.truth); });
+    }
     return [...keys];
 }
 
@@ -219,6 +237,12 @@ export interface ListenOptions {
     thinkSeconds: number;
     /** Say the premises again before every claim after the first. */
     repeatPremises: boolean;
+    /**
+     * After "false", say what does hold: "in fact, Lemon is less than
+     * Pepper". A wrong answer heard once and corrected only by a word teaches
+     * which word; heard with the relation, it says where the reasoning went.
+     */
+    sayTruth?: boolean;
     /**
      * The rate the file is played at, which is how the voice's speed is set.
      * It speeds the silences up with the words, so the one silence given in
@@ -268,7 +292,12 @@ export function planItem(item: SpokenItem, opts: ListenOptions): Step[] {
         steps.push({ gap: GAPS.beforeAsk - GAPS.line }, { clip: clipKey(LISTEN_FRAME.ask) }, { gap: GAPS.word });
         say(c.tokens);
         steps.push({ gap: Math.round(opts.thinkSeconds * (opts.playbackRate ?? 1) * 1000) });
-        steps.push({ clip: clipKey(c.valid ? LISTEN_FRAME.yes : LISTEN_FRAME.no) }, { gap: GAPS.afterAnswer });
+        steps.push({ clip: clipKey(c.valid ? LISTEN_FRAME.yes : LISTEN_FRAME.no) });
+        if (opts.sayTruth && !c.valid && c.truth) {
+            steps.push({ gap: GAPS.breath }, { clip: clipKey(LISTEN_FRAME.inFact) }, { gap: GAPS.word });
+            say(c.truth);
+        }
+        steps.push({ gap: GAPS.afterAnswer });
     });
     steps.push({ gap: GAPS.afterItem - GAPS.afterAnswer });
     return steps;

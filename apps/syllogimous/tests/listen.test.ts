@@ -194,6 +194,59 @@ test("listen: the premises can be said again before each later claim", () => {
     equal(count(again), item.claims.length - 1);
 });
 
+test("listen: with the option, a false claim is followed by what holds; never a true one, never without it", () => {
+    const no = clipKey(LISTEN_FRAME.no), yes = clipKey(LISTEN_FRAME.yes), inFact = clipKey(LISTEN_FRAME.inFact);
+    let corrected = 0;
+    for (const type of [EnumQuestionType.ComparisonNumerical, EnumQuestionType.Space3D, EnumQuestionType.LinearArrangement])
+        for (let k = 0; k < 12; k++) {
+            const q = LISTEN_BUILD[type]!(listenContext({ meta: false }), QUESTION_TYPE_SETTING_PARAMS[type].minNumOfPremises + 1);
+            const item = spokenItem(q)!;
+            const truths = (q.series?.length ? q.series : [{ isValid: q.isValid, truth: q.truth }]);
+            item.claims.forEach((c, i) => {
+                /* The writer's truth reaches the reader, on the claim it belongs to. */
+                equal(!!c.truth, !truths[i].isValid && !!truths[i].truth, `${type}: claim ${i + 1}'s truth`);
+            });
+            const clips = (p: Step[]) => p.filter((s): s is { clip: string } => "clip" in s).map(s => s.clip);
+            const off = clips(planItem(item, { thinkSeconds: 3, repeatPremises: false }));
+            equal(off.filter(c => c === inFact).length, 0, "said without being asked for");
+            const on = clips(planItem(item, { thinkSeconds: 3, repeatPremises: false, sayTruth: true }));
+            /* After each answer, before the next claim is asked: the truth's own
+               clips, in order, straight after "false" and "in fact". */
+            let at = 0;
+            item.claims.forEach(c => {
+                at = on.indexOf(c.valid ? yes : no, at);
+                assert(at >= 0, `${type}: an answer missing`);
+                if (c.valid || !c.truth) { assert(on[at + 1] !== inFact, `${type}: a correction after "${c.valid ? "true" : "false"}" with nothing to correct`); at++; return; }
+                equal(on[at + 1], inFact, `${type}: "in fact" after "false"`);
+                const words = c.truth.flatMap(t => t.kind === "pause" ? [] : [clipKey(t.text)]);
+                equal(on.slice(at + 2, at + 2 + words.length).join(" | "), words.join(" | "), `${type}: the truth as said`);
+                at += 2 + words.length;
+                corrected++;
+            });
+        }
+    assert(corrected >= 10, `only ${corrected} corrections said`);
+});
+
+test("listen: the words of a correction are needed only when it is said", () => {
+    let seen = 0;
+    for (let k = 0; k < 40 && !seen; k++) {
+        const item = buildListenItem(EnumQuestionType.ComparisonChronological, 3, { meta: false });
+        const c = item?.claims.find(x => x.truth);
+        if (!item || !c) continue;
+        seen++;
+        const inFact = clipKey(LISTEN_FRAME.inFact);
+        assert(!clipsOf(item).includes(inFact), "a session without corrections needs \"in fact\"");
+        assert(clipsOf(item, true).includes(inFact), "a session with them does not ask for \"in fact\"");
+        /* And the draw goes by the same rule: an unrecorded "in fact" refuses
+           only the sessions that would say it. */
+        const lacking = (key: string) => key !== inFact;
+        const drawn = Array.from({ length: 30 }, () => drawListenItem([EnumQuestionType.ComparisonChronological], () => 3, { meta: false, sayTruth: true }, lacking, 1));
+        assert(drawn.every(x => !x || x.claims.every(cl => !cl.truth)), "an item with a correction drawn though its words are not recorded");
+        assert(drawListenItem([EnumQuestionType.ComparisonChronological], () => 3, { meta: false }, lacking) !== null, "corrections off, and still refused");
+    }
+    equal(seen, 1, "no item with a correction drawn");
+});
+
 test("listen: every phrase a fresh sample of items uses has a recording", () => {
     const file = path.join(__dirname, "..", "..", "src", "assets", "listen", "phrases.json");
     const have = new Set((JSON.parse(readFileSync(file, "utf8")) as string[]).map(clipKey));
@@ -203,7 +256,8 @@ test("listen: every phrase a fresh sample of items uses has a recording", () => 
         for (let n = p.minNumOfPremises; n <= Math.min(p.maxNumOfPremises, 8); n++)
             for (const meta of [false, true]) for (let k = 0; k < 8; k++) {
                 const item = buildListenItem(type, n, { meta });
-                if (item) for (const c of clipsOf(item)) if (!have.has(c)) missing.set(c, type);
+                /* Corrections too: the option says them with the same voice. */
+                if (item) for (const c of clipsOf(item, true)) if (!have.has(c)) missing.set(c, type);
             }
     }
     equal(missing.size, 0, `phrases with no recording: ${[...missing].slice(0, 8).map(([c, t]) => `"${c}" (${t})`).join(", ")}`);

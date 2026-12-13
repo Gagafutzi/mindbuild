@@ -375,7 +375,11 @@ export function createDirection(ctx: GeneratorContext, numOfPremises: number): Q
      * to state one more premise.
      */
     if (seriesWanted(ctx)) {
-        const named = Object.keys(at);
+        /* Only what the premises place. The map holds every object drawn,
+           and some never reach a premise, so a claim about one of those named
+           a thing the reader had never been told of — unanswerable, and read
+           as answerable. */
+        const named = usedCoords.map(c => c[0]);
         extendWithSeries(question, buildSeries(want => {
             if (named.length < 2) return null;
             const x = named[Math.floor(Math.random() * named.length)];
@@ -749,6 +753,11 @@ export function createDirection3D(ctx: GeneratorContext, numOfPremises: number, 
     question.isValid = isValid;
     question.premises = premises.map(stringifyProposition);
     question.conclusion = stringifyProposition(conclusion);
+    /* The tweak moved a cardinal; the map has where the pair really stand. */
+    if (!isValid) {
+        const [x, y] = [conclusion.pair[0][0], conclusion.pair[1][0]];
+        question.truth = `${subj(x)} is ${phrase3(at3[x][0] - at3[y][0], at3[x][1] - at3[y][1], at3[x][2] - at3[y][2])} of ${subj(y)}`;
+    }
 
     /*
      * More pairs, against the same map. See the two-dimensional case; the only
@@ -757,7 +766,11 @@ export function createDirection3D(ctx: GeneratorContext, numOfPremises: number, 
      * reader checks first.
      */
     if (seriesWanted(ctx)) {
-        const named = Object.keys(at3);
+        /* Only what the premises place. The map holds every object drawn,
+           and some never reach a premise, so a claim about one of those named
+           a thing the reader had never been told of — unanswerable, and read
+           as answerable. */
+        const named = usedCoords.map(c => c[0]);
         extendWithSeries(question, buildSeries(want => {
             if (named.length < 2) return null;
             const x = named[Math.floor(Math.random() * named.length)];
@@ -772,7 +785,10 @@ export function createDirection3D(ctx: GeneratorContext, numOfPremises: number, 
             const text = `${subj(x)} is ${phrase3(dx + (want ? 0 : 1), dy, dz)} of ${subj(y)}`;
             if (isPremiseLikeConclusion(question.premises, text)) return null;
 
-            return { text, isValid: want, key: `${x}:${y}` };
+            return {
+                text, isValid: want, key: `${x}:${y}`,
+                truth: want ? undefined : `${subj(x)} is ${phrase3(dx, dy, dz)} of ${subj(y)}`,
+            };
         }));
     }
     question.notes = [

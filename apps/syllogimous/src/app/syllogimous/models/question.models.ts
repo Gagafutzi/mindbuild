@@ -78,6 +78,8 @@ export interface SeriesClaim {
      * nothing cannot have been got wrong.
      */
     holdOnly?: boolean;
+    /** What does hold, for a false claim; see `Question.truth`. */
+    truth?: string;
     /**
      * How many negations this claim's own text carries.
      *
@@ -223,6 +225,23 @@ export class Question {
      * rather than something vague.
      */
     explanation: string[] = [];
+    /**
+     * What does hold, for a conclusion that does not: the same two objects in
+     * the same order, worded as the claim was, with the relation they actually
+     * stand in. "Lemon is more than Pepper" is false; "Lemon is less than
+     * Pepper" is the truth.
+     *
+     * Written where the claim is drawn, from the layout it was drawn against —
+     * every generator that makes a false claim computes the true relation
+     * first and then says something else, so the truth is one render away and
+     * free. Reconstructed later from the text it would be guesswork.
+     *
+     * Absent on a true claim, and wherever no single relation holds instead:
+     * a syllogism that does not follow, two nodes of a hierarchy that reach
+     * each other neither way, a set judged as a whole. Listen reads it out
+     * after "false" when asked to.
+     */
+    truth?: string;
     /** Set on a belief-conflict syllogism: which way belief and logic disagree. */
     beliefConflict?: "valid-unbelievable" | "invalid-believable";
     type: EnumQuestionType;

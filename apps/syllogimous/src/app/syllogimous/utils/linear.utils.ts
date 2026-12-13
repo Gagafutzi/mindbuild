@@ -752,6 +752,8 @@ export interface LinearConclusion {
     isValid: boolean;
     /** Graph distance between the two objects — how many steps it takes. */
     span: number;
+    /** On a false claim, the same pair as it does stand (`Question.truth`). */
+    truth?: string;
 }
 
 /**
@@ -797,6 +799,7 @@ export function buildConclusion(
         text: renderRelation(scale, a, b, pick(wrong.length ? wrong : [truth === 1 ? -1 : 1]), plain).text,
         isValid: false,
         span,
+        truth: renderRelation(scale, a, b, truth, plain).text,
     };
 }
 

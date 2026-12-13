@@ -14,6 +14,8 @@ interface ListenSettings {
     meta: boolean;
     thinkSeconds: number;
     repeatPremises: boolean;
+    /** After "false", say what does hold. */
+    sayTruth: boolean;
     /** Items in a session; 0 for no end. */
     puzzles: number;
     speed: number;
@@ -29,6 +31,7 @@ const DEFAULTS: ListenSettings = {
     meta: false,
     thinkSeconds: 12,
     repeatPremises: false,
+    sayTruth: false,
     puzzles: 20,
     speed: 1,
 };
@@ -322,7 +325,7 @@ export class ListenComponent implements OnDestroy {
         if (left <= 0) return null;
         const opts = {
             thinkSeconds: this.settings.thinkSeconds, repeatPremises: this.settings.repeatPremises,
-            playbackRate: this.settings.speed,
+            playbackRate: this.settings.speed, sayTruth: this.settings.sayTruth,
         };
         const chunk = nextChunk<Playing>(() => {
             const item = this.draw();
@@ -338,7 +341,8 @@ export class ListenComponent implements OnDestroy {
     /** An item of a mode drawn from the chosen ones, every word of it recorded. */
     private draw(): SpokenItem | null {
         const clips = this.clips!;
-        return drawListenItem(this.settings.types, t => this.premisesFor(t), { meta: this.settings.meta }, k => clips.has(k));
+        return drawListenItem(this.settings.types, t => this.premisesFor(t),
+            { meta: this.settings.meta, sayTruth: this.settings.sayTruth }, k => clips.has(k));
     }
 
     /** Every recording, decoded once: an MP3 each, from one file and its index. */
@@ -368,6 +372,8 @@ export class ListenComponent implements OnDestroy {
     line(ts: Token[]): string { return cap(this.words(ts)) + "."; }
     /** A claim as it is asked: "Is it true that some Kettle is not Comet?" */
     question(ts: Token[]): string { return `${cap(LISTEN_FRAME.ask)} ${this.words(ts)}?`; }
+    /** What holds after a false claim: "In fact, Lemon is less than Pepper." */
+    truth(ts: Token[]): string { return `${cap(LISTEN_FRAME.inFact)}, ${this.words(ts)}.`; }
     private words(ts: Token[]) {
         return ts.map(t => t.kind === "pause" ? "," : t.text).join(" ").replace(/ ,/g, ",");
     }
