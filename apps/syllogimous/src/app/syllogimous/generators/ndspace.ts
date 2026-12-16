@@ -1372,7 +1372,8 @@ export function fillNdConclusion(ctx: GeneratorContext,
                 if (used.has(key)) continue;
 
                 const wide = buildNdWideConclusion(
-                    layout, pair[0], pair[1], wants[claims.length], strictSet, liesFor(pair[0], pair[1]));
+                    layout, pair[0], pair[1], wants[claims.length], strictSet, liesFor(pair[0], pair[1]),
+                    !!ctx.distanceClaims);
                 if (!wide) continue;
 
                 used.add(key);
@@ -1501,7 +1502,8 @@ export function fillNdConclusion(ctx: GeneratorContext,
     // Off, the claim names one axis of however many — which is the other half
     // of what the switch turns off, and the half a player would notice first.
     const c = (legacy && !coupled ? null
-        : buildNdWideConclusion(layout, pair[0], pair[1], coinFlip(), strict, liesFor(pair[0], pair[1])))
+        : buildNdWideConclusion(layout, pair[0], pair[1], coinFlip(), strict, liesFor(pair[0], pair[1]),
+            !!ctx.distanceClaims))
         ?? buildNdConclusion(layout, pair[0], pair[1], axisIndex, coinFlip());
     question.depth = depthOf(pair[0], pair[1], c.axis >= 0 ? c.axis : axisIndex);
     asked.a = c.a;

@@ -64,6 +64,13 @@ export interface GeneratorContext {
     mergeTarget(): number | null;
 
     /**
+     * Claims about a whole relation say how far, not only which way: "two
+     * steps west, same latitude". Set by Listen, which has no way to ask for a
+     * distance to be built; absent everywhere else.
+     */
+    readonly distanceClaims?: boolean;
+
+    /**
      * Another question, built from the same settings.
      *
      * Only Binary needs it — it composes two other questions. Passed as a

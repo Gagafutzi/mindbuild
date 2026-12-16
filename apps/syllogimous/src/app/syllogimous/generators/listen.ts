@@ -56,6 +56,15 @@ export interface ListenBuildOptions {
     meta: boolean;
     /** Whether false claims are followed by what holds, whose words must then be recorded too. */
     sayTruth?: boolean;
+    /**
+     * Two or three claims about each item rather than one. Listen's own
+     * switch: its context holds nothing of the player's, so the game's
+     * "multiple conclusions" setting never reached it, and with nothing
+     * saying otherwise every mode that can ask a series asked one.
+     */
+    series?: boolean;
+    /** Claims in 2D, 3D and 4D space say how many steps: "two steps west, same latitude". */
+    distances?: boolean;
 }
 
 /** The context the generators read, holding Listen's settings and nothing of the player's. */
@@ -76,13 +85,15 @@ export function listenContext(opts: ListenBuildOptions): GeneratorContext {
         /* The two services are read for overrides and earned rungs; Listen has
            neither, so they answer "none" to everything a generator asks. */
         settingsOverrideService: {
-            linearOverride: () => null, axesFor: () => null, circularAxes: () => 0, spread: () => null,
+            linearOverride: (key: string) => key === "multiConclusion" ? !!opts.series : null,
+            axesFor: () => null, circularAxes: () => 0, spread: () => null,
             depthFor: () => 0, scramble: 100, rungOverride: () => null,
         } as unknown as SettingsOverrideService,
         progressionService: {
             hasRung: noRung, depthBonusFor: () => 0, dialFor: () => 0, mergeTarget: () => null,
         } as unknown as ProgressionService,
         forceConstruction: "off",
+        distanceClaims: !!opts.distances,
         hasRung: noRung,
         dialFor: () => 0,
         mergeTarget: () => null,

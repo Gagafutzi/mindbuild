@@ -10,7 +10,7 @@
  */
 
 import { assert, equal, test } from "./harness";
-import { EnumQuestionType } from "../src/app/syllogimous/constants/question.constants";
+import { EnumQuestionType, NUMBER_WORDS } from "../src/app/syllogimous/constants/question.constants";
 import { QUESTION_TYPE_SETTING_PARAMS } from "../src/app/syllogimous/constants/settings.constants";
 import { LISTEN_BUILD, listenContext } from "../src/app/syllogimous/generators/listen";
 import { Question } from "../src/app/syllogimous/models/question.models";
@@ -37,7 +37,8 @@ function* items(type: EnumQuestionType, count: number): Generator<Question> {
     const p = QUESTION_TYPE_SETTING_PARAMS[type];
     for (let k = 0; k < count; k++) {
         const n = p.minNumOfPremises + (k % Math.max(1, Math.min(p.maxNumOfPremises, 6) - p.minNumOfPremises + 1));
-        try { yield LISTEN_BUILD[type]!(listenContext({ meta: false }), n); } catch { /* a draw the mode declined */ }
+        /* Several claims, so the series' truths are written and checked too. */
+        try { yield LISTEN_BUILD[type]!(listenContext({ meta: false, series: true }), n); } catch { /* a draw the mode declined */ }
     }
 }
 
@@ -144,6 +145,58 @@ test("truth: a one-axis correction states its axis the way the premises do", () 
         }
     }
     assert(checked >= 20, `only ${checked} one-axis corrections checked`);
+});
+
+test("truth: with distances, every step a claim or its correction states is the map's, and a lie is one axis wrong", () => {
+    /* Listen's precise conclusions, read back against the coordinates: each
+       clause is a tie (no difference) or "N step(s) <direction>", and which way
+       a direction word points is learnt from the premises that use it. */
+    const axes = (rel: string) => rel.replace(/^is /, "").replace(/ relative to$/, "").split(", ");
+    const read = (clause: string) => {
+        const m = clause.match(/^([a-z]+) steps? (.+)$/);
+        return m ? { n: NUMBER_WORDS.indexOf(m[1]), w: m[2] } : { n: 0, w: clause };
+    };
+    /* The way the scales point, for a word this item's premises never used;
+       checked against what they did use below. */
+    const WAY: Record<string, number> = { east: 1, west: -1, north: 1, south: -1, above: 1, below: -1, later: 1, earlier: -1 };
+    let claims = 0, byDistance = 0, byDirection = 0;
+    for (const type of [T.Direction, T.Space3D, T.Space4D]) for (let k = 0; k < 60; k++) {
+        let q: Question;
+        try { q = LISTEN_BUILD[type]!(listenContext({ meta: false, series: true, distances: true }), 3 + k % 3); } catch { continue; }
+        const coords = q.wordCoordMap;
+        if (!coords) continue;
+        const sign = learnWords(q, coords, axes);
+        sign.forEach(m => Object.entries(m ?? {}).forEach(([w, s]) => {
+            if (WAY[w] !== undefined) equal(s, WAY[w], `${type}: "${w}" points the other way in the premises`);
+        }));
+        /* Per axis, whether the clause says what the map has. */
+        const holds = (text: string) => {
+            const [a, b] = names(text);
+            return axes(relOf(text)).map((clause, i) => {
+                const { n, w } = read(clause);
+                const d = coords[a][i] - coords[b][i];
+                if (n === 0) return d === 0;
+                assert(n > 0, `${type}: "${clause}" is not a count anyone could say`);
+                return n * (WAY[w] ?? NaN) === d;
+            });
+        };
+        for (const c of claimsOf(q)) {
+            claims++;
+            const ok = holds(c.text);
+            if (c.valid) { assert(ok.every(Boolean), `${type}: "${plain(c.text)}" is true and states a step the map does not have`); continue; }
+            equal(ok.filter(x => !x).length, 1, `${type}: "${plain(c.text)}" is not wrong on exactly one axis`);
+            assert(!!c.truth && holds(c.truth).every(Boolean), `${type}: "${plain(c.truth ?? "")}" corrects "${plain(c.text)}" wrongly`);
+            const i = ok.indexOf(false);
+            const said = read(axes(relOf(c.text))[i]), is = read(axes(relOf(c.truth!))[i]);
+            if (said.n && is.n && said.w === is.w) byDistance++; else byDirection++;
+        }
+    }
+    assert(claims >= 200, `only ${claims} claims checked`);
+    /* Both kinds of lie, or a claim could be judged by its directions alone. */
+    assert(byDistance >= 20 && byDirection >= 20, `lies by distance ${byDistance}, by direction ${byDirection}`);
+    /* And off, nothing is counted: the claims are what they always were. */
+    for (const type of [T.Direction, T.Space3D, T.Space4D]) for (const q of items(type, 20))
+        for (const c of claimsOf(q)) assert(!/\bsteps?\b/.test(plain(c.text)), `${type}: "${plain(c.text)}" counts steps unasked`);
 });
 
 test("truth: a 3D correction states each step as the map has it", () => {

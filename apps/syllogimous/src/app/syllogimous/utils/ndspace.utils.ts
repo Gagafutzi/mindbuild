@@ -39,6 +39,7 @@
  */
 
 import { ConstructClaim } from "../models/question.models";
+import { NUMBER_WORDS } from "../constants/question.constants";
 import { LINEAR_SCALES, LinearLayout, LinearScale, SPATIAL_SCALES, buildBranching, buildChain } from "./linear.utils";
 import { Transform, TransformVocab, drawTransforms, replay } from "./transformations.utils";
 import { hi, own, PAIR_RELATION_WORDS, rel, subj } from "./phrasing";
@@ -2018,6 +2019,13 @@ export function buildNdWideConclusion(
      * without the bridge, and the item would not need it.
      */
     lies?: Array<{ axis: number; value: number }>,
+    /**
+     * Say how far on each straight axis — "two steps west, same latitude" —
+     * not only which way. Listen's precise conclusions: the game asks for a
+     * distance by having it built (`constructDistance`), which an ear cannot
+     * do, so there the claim states one and is judged.
+     */
+    distances = false,
 ): NdConclusion | null {
     if (mustBeDetermined
         && layout.axes.some((_, i) => !determinedOn(layout, i, a, b))) return null;
@@ -2058,17 +2066,31 @@ export function buildNdWideConclusion(
             claim[flipped] = pickWrongDisplacement(truth[flipped], axis.modulus!);
         } else if (isParity(axis)) {
             claim[flipped] = truth[flipped] + 1;
+        } else if (distances && truth[flipped] !== 0 && Math.random() < 0.5) {
+            /*
+             * The right way, the wrong distance, by one step: the near miss
+             * that only a reader who counted catches. Without it a claim that
+             * states distances could still be judged by direction alone, since
+             * every lie would be a lie about which way.
+             */
+            const n = Math.abs(truth[flipped]);
+            claim[flipped] = Math.sign(truth[flipped]) * (n === 1 ? 2 : n + pick([-1, 1]));
         } else {
             const kinds = [-1, 0, 1].filter(k => k !== Math.sign(truth[flipped]));
             claim[flipped] = pick(kinds);
         }
     }
 
+    const counted = (axis: AxisSpec, delta: number) => {
+        if (!distances || delta === 0 || isParity(axis) || axis.stride) return axisClause(axis, delta);
+        const n = Math.abs(delta);
+        return `${NUMBER_WORDS[n] ?? n} ${axis.scale.unit}${n === 1 ? "" : "s"} ${axisClause(axis, delta)}`;
+    };
     const say = (values: number[]) => {
         const clauses = layout.axes.map((axis, i) => hi(
             isCircular(axis)
                 ? displacementClause(values[i], axis.modulus!, axis.scale.cyclic!, axis.scale.tie)
-                : axisClause(axis, values[i]),
+                : counted(axis, values[i]),
             colors[i]));
         return `${subj(a)} is ${clauses.join(", ")} relative to ${subj(b)}`;
     };

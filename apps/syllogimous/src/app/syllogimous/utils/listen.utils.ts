@@ -245,10 +245,23 @@ export interface ListenOptions {
     sayTruth?: boolean;
     /**
      * The rate the file is played at, which is how the voice's speed is set.
-     * It speeds the silences up with the words, so the one silence given in
-     * seconds is stretched by it here, to last those seconds when played.
+     * It speeds the silences up with the words, so the silences given in
+     * seconds are stretched by it here, to last those seconds when played.
      */
     playbackRate?: number;
+    /**
+     * Seconds of silence after each line of setup and premise; `GAPS.line`
+     * when absent. Slowing the voice slows every word to buy time between
+     * premises; this buys the time where it is spent, on placing the premise
+     * just heard, and leaves the words at the pace they are clearest at.
+     */
+    lineSeconds?: number;
+    /**
+     * Open each claim with "is it true that" (the default). Off, the claim is
+     * said bare: the longer silence before it and the silence after it are
+     * what mark it as the question.
+     */
+    ask?: boolean;
 }
 
 /** The silences, in milliseconds. Long, because the voice is slow on purpose. */
@@ -266,8 +279,9 @@ export const GAPS = {
  *
  * Opened by a tone so an item is never mistaken for the last one's tail, then
  * the setup and premises, then each claim: asked, a silence to think in, the
- * answer. The silence is the only part the listener sets; everything else is
- * paced for being heard once, with nothing to look back at.
+ * answer. The listener sets the two silences that are for thinking — after
+ * each premise and before each answer; the rest is paced for being heard once,
+ * with nothing to look back at.
  */
 export function planItem(item: SpokenItem, opts: ListenOptions): Step[] {
     const steps: Step[] = [{ tone: true }, { gap: GAPS.breath }];
@@ -278,20 +292,26 @@ export function planItem(item: SpokenItem, opts: ListenOptions): Step[] {
             steps.push({ clip: clipKey(t.text) });
         }
     });
-    const lines = (xs: Token[][]) => xs.forEach(x => { say(x); steps.push({ gap: GAPS.line }); });
+    const rate = opts.playbackRate ?? 1;
+    const line = opts.lineSeconds === undefined ? GAPS.line : Math.round(opts.lineSeconds * rate * 1000);
+    const lines = (xs: Token[][]) => xs.forEach(x => { say(x); steps.push({ gap: line }); });
 
     lines(item.setup);
     lines(item.premises);
     lines(item.second ?? []);
     item.claims.forEach((c, i) => {
         if (i > 0 && opts.repeatPremises) {
-            steps.push({ clip: clipKey(LISTEN_FRAME.again) }, { gap: GAPS.line });
+            steps.push({ clip: clipKey(LISTEN_FRAME.again) }, { gap: line });
             lines(item.premises);
             lines(item.second ?? []);
         }
-        steps.push({ gap: GAPS.beforeAsk - GAPS.line }, { clip: clipKey(LISTEN_FRAME.ask) }, { gap: GAPS.word });
+        /* The extra before a question is a constant on top of the line's own
+           silence, so a long pause between premises still leaves the question
+           set apart from them. */
+        steps.push({ gap: GAPS.beforeAsk - GAPS.line });
+        if (opts.ask !== false) steps.push({ clip: clipKey(LISTEN_FRAME.ask) }, { gap: GAPS.word });
         say(c.tokens);
-        steps.push({ gap: Math.round(opts.thinkSeconds * (opts.playbackRate ?? 1) * 1000) });
+        steps.push({ gap: Math.round(opts.thinkSeconds * rate * 1000) });
         steps.push({ clip: clipKey(c.valid ? LISTEN_FRAME.yes : LISTEN_FRAME.no) });
         if (opts.sayTruth && !c.valid && c.truth) {
             steps.push({ gap: GAPS.breath }, { clip: clipKey(LISTEN_FRAME.inFact) }, { gap: GAPS.word });

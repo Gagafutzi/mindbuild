@@ -19,7 +19,7 @@ import { Logger } from "../src/app/syllogimous/utils/logger";
 import { createDistinction } from "../src/app/syllogimous/generators/distinction";
 import {
     LISTEN_TYPES, LISTEN_NAMES, LISTEN_FRAME, speakHtml, spokenItem, clipsOf, clipKey, planItem, planMs, nextChunk, Token, Step, TONE_MS,
-    hiddenByHub,
+    hiddenByHub, GAPS,
 } from "../src/app/syllogimous/utils/listen.utils";
 import { renderSteps, trimSilence, wavBytes } from "../src/app/syllogimous/utils/listen-render.utils";
 import { LISTEN_BUILD, listenContext, buildListenItem, drawListenItem } from "../src/app/syllogimous/generators/listen";
@@ -155,7 +155,7 @@ test("listen: each claim is asked, then answered with its own truth, in order", 
     const ask = clipKey(LISTEN_FRAME.ask), yes = clipKey(LISTEN_FRAME.yes), no = clipKey(LISTEN_FRAME.no);
     let items = 0, multi = 0;
     for (const type of LISTEN_TYPES) for (let k = 0; k < 6; k++) {
-        const q = LISTEN_BUILD[type]!(listenContext({ meta: false }), QUESTION_TYPE_SETTING_PARAMS[type].minNumOfPremises + 1);
+        const q = LISTEN_BUILD[type]!(listenContext({ meta: false, series: true }), QUESTION_TYPE_SETTING_PARAMS[type].minNumOfPremises + 1);
         const item = spokenItem(q);
         if (!item) continue;
         items++;
@@ -185,7 +185,7 @@ test("listen: the time to think lasts its seconds at every voice speed", () => {
 });
 
 test("listen: the premises can be said again before each later claim", () => {
-    const q = LISTEN_BUILD[EnumQuestionType.ComparisonNumerical]!(listenContext({ meta: false }), 4);
+    const q = LISTEN_BUILD[EnumQuestionType.ComparisonNumerical]!(listenContext({ meta: false, series: true }), 4);
     const item = spokenItem(q)!;
     const once = planItem(item, { thinkSeconds: 5, repeatPremises: false });
     const again = planItem(item, { thinkSeconds: 5, repeatPremises: true });
@@ -194,12 +194,66 @@ test("listen: the premises can be said again before each later claim", () => {
     equal(count(again), item.claims.length - 1);
 });
 
+test("listen: one question a puzzle unless several are asked for", () => {
+    /* Listen's context holds nothing of the player's, and with nothing saying
+       otherwise every mode that can ask a series asked one: two or three
+       questions after three premises, whatever the game was set to. */
+    const several: string[] = [];
+    for (const type of LISTEN_TYPES) {
+        const n = Math.max(3, QUESTION_TYPE_SETTING_PARAMS[type].minNumOfPremises);
+        for (let k = 0; k < 6; k++) {
+            const item = buildListenItem(type, n, { meta: false });
+            if (item) equal(item.claims.length, 1, `${type}: ${item.claims.length} questions where one was asked for`);
+        }
+        const drawn = Array.from({ length: 8 }, () => buildListenItem(type, n, { meta: false, series: true }));
+        if (drawn.some(i => i && i.claims.length > 1)) several.push(type);
+    }
+    assert(several.length >= 12, `asked for several, only ${several.length} modes ask more than one: ${several.join(", ")}`);
+});
+
+test("listen: the pause after each premise lasts its seconds at every voice speed, and a question still stands apart", () => {
+    const item = buildListenItem(EnumQuestionType.ComparisonNumerical, 4, { meta: false })!;
+    const lines = item.setup.length + item.premises.length;
+    const ask = clipKey(LISTEN_FRAME.ask);
+    const silences = (plan: Step[]) => {
+        /* Each run of silence before the question, as one length. */
+        const out: number[] = [];
+        let run = 0;
+        for (const s of plan.slice(0, plan.findIndex(x => "clip" in x && x.clip === ask) + 1)) {
+            if ("gap" in s) run += s.gap; else { if (run) out.push(run); run = 0; }
+        }
+        return out;
+    };
+    const runs = silences(planItem(item, { thinkSeconds: 9, repeatPremises: false }));
+    equal(runs.filter(g => g === GAPS.line).length, lines - 1, "unset, the pause is what it always was");
+    for (const rate of [0.85, 1, 1.3]) for (const secs of [0.7, 3, 8]) {
+        const plan = planItem(item, { thinkSeconds: 9, repeatPremises: false, playbackRate: rate, lineSeconds: secs });
+        const heard = silences(plan).map(g => Math.round(g / rate));
+        /* After every line but the last, exactly the pause; after the last,
+           the pause and the question's own extra. */
+        equal(heard.filter(g => g === secs * 1000).length, lines - 1, `at ${rate}, ${secs} s asked for: ${heard.join(", ")}`);
+        const last = heard[heard.length - 1];
+        assert(last > secs * 1000, `at ${rate}, the question runs straight on from the premises (${last} ms)`);
+    }
+});
+
+test("listen: without its opening phrase, each question is said bare and nothing else changes", () => {
+    const ask = clipKey(LISTEN_FRAME.ask);
+    const item = buildListenItem(EnumQuestionType.Space3D, 3, { meta: false, series: true })!;
+    const clips = (p: Step[]) => p.filter((s): s is { clip: string } => "clip" in s).map(s => s.clip);
+    const on = clips(planItem(item, { thinkSeconds: 5, repeatPremises: false }));
+    const off = clips(planItem(item, { thinkSeconds: 5, repeatPremises: false, ask: false }));
+    equal(on.filter(c => c === ask).length, item.claims.length, "with it, once before every question");
+    equal(off.filter(c => c === ask).length, 0, "without it, still said");
+    equal(off.join(" | "), on.filter(c => c !== ask).join(" | "), "without it, something else changed too");
+});
+
 test("listen: with the option, a false claim is followed by what holds; never a true one, never without it", () => {
     const no = clipKey(LISTEN_FRAME.no), yes = clipKey(LISTEN_FRAME.yes), inFact = clipKey(LISTEN_FRAME.inFact);
     let corrected = 0;
     for (const type of [EnumQuestionType.ComparisonNumerical, EnumQuestionType.Space3D, EnumQuestionType.LinearArrangement])
         for (let k = 0; k < 12; k++) {
-            const q = LISTEN_BUILD[type]!(listenContext({ meta: false }), QUESTION_TYPE_SETTING_PARAMS[type].minNumOfPremises + 1);
+            const q = LISTEN_BUILD[type]!(listenContext({ meta: false, series: true }), QUESTION_TYPE_SETTING_PARAMS[type].minNumOfPremises + 1);
             const item = spokenItem(q)!;
             const truths = (q.series?.length ? q.series : [{ isValid: q.isValid, truth: q.truth }]);
             item.claims.forEach((c, i) => {
@@ -255,7 +309,9 @@ test("listen: every phrase a fresh sample of items uses has a recording", () => 
         const p = QUESTION_TYPE_SETTING_PARAMS[type];
         for (let n = p.minNumOfPremises; n <= Math.min(p.maxNumOfPremises, 8); n++)
             for (const meta of [false, true]) for (let k = 0; k < 8; k++) {
-                const item = buildListenItem(type, n, { meta });
+                /* Several claims and distances on every other draw: more
+                   wording per item, and the distances' own. */
+                const item = buildListenItem(type, n, { meta, series: true, distances: k % 2 === 1 });
                 /* Corrections too: the option says them with the same voice. */
                 if (item) for (const c of clipsOf(item, true)) if (!have.has(c)) missing.set(c, type);
             }

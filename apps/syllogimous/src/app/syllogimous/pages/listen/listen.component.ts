@@ -19,6 +19,14 @@ interface ListenSettings {
     /** Items in a session; 0 for no end. */
     puzzles: number;
     speed: number;
+    /** Seconds of silence after each premise, at any voice speed. */
+    premiseGap: number;
+    /** Two or three questions about a puzzle rather than one. */
+    series: boolean;
+    /** Questions in 2D, 3D and 4D space say how many steps. */
+    distances: boolean;
+    /** Open each question with "is it true that". */
+    askPhrase: boolean;
 }
 
 const DEFAULTS: ListenSettings = {
@@ -34,6 +42,12 @@ const DEFAULTS: ListenSettings = {
     sayTruth: false,
     puzzles: 20,
     speed: 1,
+    premiseGap: 1,
+    /* One question a puzzle. Two or three was what every item asked before
+       there was a choice, and on a short item it was the bulk of the listening. */
+    series: false,
+    distances: false,
+    askPhrase: true,
 };
 
 /** A few minutes of sound per file: see `nextChunk` for why. */
@@ -132,6 +146,8 @@ export class ListenComponent implements OnDestroy {
             const s = { ...DEFAULTS, ...raw } as ListenSettings;
             s.types = (s.types || []).filter(t => LISTEN_TYPES.includes(t));
             if (!s.types.length) s.types = [...DEFAULTS.types];
+            /* A number box can be emptied, which stores null: read as the default. */
+            if (!(s.premiseGap >= 0)) s.premiseGap = DEFAULTS.premiseGap;
             return s;
         } catch { return { ...DEFAULTS, types: [...DEFAULTS.types] }; }
     }
@@ -326,6 +342,8 @@ export class ListenComponent implements OnDestroy {
         const opts = {
             thinkSeconds: this.settings.thinkSeconds, repeatPremises: this.settings.repeatPremises,
             playbackRate: this.settings.speed, sayTruth: this.settings.sayTruth,
+            lineSeconds: Math.min(30, Math.max(0.3, Number(this.settings.premiseGap) || 0)),
+            ask: this.settings.askPhrase,
         };
         const chunk = nextChunk<Playing>(() => {
             const item = this.draw();
@@ -341,8 +359,9 @@ export class ListenComponent implements OnDestroy {
     /** An item of a mode drawn from the chosen ones, every word of it recorded. */
     private draw(): SpokenItem | null {
         const clips = this.clips!;
-        return drawListenItem(this.settings.types, t => this.premisesFor(t),
-            { meta: this.settings.meta, sayTruth: this.settings.sayTruth }, k => clips.has(k));
+        const s = this.settings;
+        return drawListenItem(s.types, t => this.premisesFor(t),
+            { meta: s.meta, sayTruth: s.sayTruth, series: s.series, distances: s.distances }, k => clips.has(k));
     }
 
     /** Every recording, decoded once: an MP3 each, from one file and its index. */
@@ -371,7 +390,9 @@ export class ListenComponent implements OnDestroy {
 
     line(ts: Token[]): string { return cap(this.words(ts)) + "."; }
     /** A claim as it is asked: "Is it true that some Kettle is not Comet?" */
-    question(ts: Token[]): string { return `${cap(LISTEN_FRAME.ask)} ${this.words(ts)}?`; }
+    question(ts: Token[]): string {
+        return this.settings.askPhrase ? `${cap(LISTEN_FRAME.ask)} ${this.words(ts)}?` : `${cap(this.words(ts))}?`;
+    }
     /** What holds after a false claim: "In fact, Lemon is less than Pepper." */
     truth(ts: Token[]): string { return `${cap(LISTEN_FRAME.inFact)}, ${this.words(ts)}.`; }
     private words(ts: Token[]) {

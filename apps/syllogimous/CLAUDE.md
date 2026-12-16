@@ -106,6 +106,15 @@ mode and assert on the output.
   speech recognition hears best, and one take in a few is plainly misheard;
   `--again="is east|south"` records those phrases again and keeps the rest. The
   voice is LJSpeech, public domain; nothing of Piper ships.
+- **Listen reads none of the player's settings.** `listenContext` answers every
+  override with "none", so anything the game decides through Customise needs a
+  Listen setting of its own or it silently takes its default — which is how
+  every item came to ask two or three questions with "multiple conclusions"
+  switched off in the game. One question is Listen's default now (`series`).
+  Its "say distances" option sets `ctx.distanceClaims`, which makes the 2D/3D/4D
+  wide claim count steps ("two steps west, same latitude") and lie by one step
+  half the time; the counted clauses are listed outright in
+  `tools/listen-phrases.mjs`, since sampling rarely meets a seven or an eight.
 - **A false claim carries `truth`** — the same pair, worded as the claim, in
   the relation it does stand in — written by the generator where the claim is
   drawn (linear, nd-space, 3D direction, arrangement, distinction, hierarchy;

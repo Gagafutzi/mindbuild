@@ -24,23 +24,28 @@
         </div>
 
         <div class="row g-3">
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <label class="form-label" for="ln-premises">Premises</label>
                 <input id="ln-premises" class="form-control" type="number" min="2" max="8"
                        [(ngModel)]="settings.premises" (change)="save()">
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
+                <label class="form-label" for="ln-gap" title="Silence after each premise, at any voice speed">Premise pause (s)</label>
+                <input id="ln-gap" class="form-control" type="number" min="0.5" max="30" step="0.5"
+                       [(ngModel)]="settings.premiseGap" (change)="save()">
+            </div>
+            <div class="col-6 col-md-4">
                 <label class="form-label" for="ln-think">Time to think (s)</label>
                 <input id="ln-think" class="form-control" type="number" min="3" max="120"
                        [(ngModel)]="settings.thinkSeconds" (change)="save()">
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <label class="form-label" for="ln-count">Puzzles</label>
                 <select id="ln-count" class="form-select" [(ngModel)]="settings.puzzles" (change)="save()">
                     <option *ngFor="let n of sessionSizes" [ngValue]="n">{{ n || 'No end' }}</option>
                 </select>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <label class="form-label" for="ln-speed">Voice speed</label>
                 <select id="ln-speed" class="form-select" [(ngModel)]="settings.speed" (change)="save()">
                     <option [ngValue]="0.85">Slower</option>
@@ -52,6 +57,18 @@
         </div>
 
         <label class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="settings.series" (change)="save()">
+            <span class="form-check-label">Two or three questions about each puzzle, instead of one</span>
+        </label>
+        <label class="form-check">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="settings.distances" (change)="save()">
+            <span class="form-check-label">Say distances in Direction, Space 3D and Space 4D questions ("two steps west, same latitude")</span>
+        </label>
+        <label class="form-check">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="settings.askPhrase" (change)="save()">
+            <span class="form-check-label">Begin each question with "is it true that"</span>
+        </label>
+        <label class="form-check">
             <input class="form-check-input" type="checkbox" [(ngModel)]="settings.meta" (change)="save()">
             <span class="form-check-label">Meta-relations ("relates to … in the same way that …")</span>
         </label>

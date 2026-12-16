@@ -38,6 +38,22 @@ names.forEach(k => keys.add(k));
 /* The belief syllogisms' categories, all of them: a draw picks a handful of
    forty-odd, so sampling alone would leave the rarest unrecorded for a while. */
 Object.keys(Syl.BELIEF_TAXONOMY).forEach(k => keys.add(L.clipKey(k)));
+/* The counted clauses of a claim that says distances, every count a layout of
+   up to eight premises can reach, on every axis and in every place a clause can
+   stand: first ("is two steps west"), between ("two steps north"), last ("two
+   steps above relative to"). Sampled, the eights and sevens turn up once in a
+   few thousand items. */
+const Nd = require(path.join(built, "utils", "ndspace.utils.js"));
+const Q = require(path.join(built, "constants", "question.constants.js"));
+for (const dims of [2, 3, 4]) {
+  const axes = Nd.axesForDimensions(dims);
+  axes.forEach((scale, i) => {
+    for (let n = 1; n <= 8; n++) for (const dir of scale.direction) {
+      const clause = `${Q.NUMBER_WORDS[n]} ${scale.unit}${n === 1 ? "" : "s"} ${dir}`;
+      keys.add(L.clipKey(i === 0 ? `is ${clause}` : i === axes.length - 1 ? `${clause} relative to` : clause));
+    }
+  });
+}
 
 const PER = Number(process.env.PER || 60);
 let round = 0, fresh = Infinity;
@@ -48,7 +64,9 @@ while (fresh > 0 && round < 12) {
     for (let n = p.minNumOfPremises; n <= Math.min(p.maxNumOfPremises, 8); n++)
       for (const meta of [false, true])
         for (let k = 0; k < PER; k++) {
-          const item = G.buildListenItem(type, n, { meta });
+          /* Several claims, for more wording an item; distances on every
+             other draw, for the counted clauses that option says. */
+          const item = G.buildListenItem(type, n, { meta, series: true, distances: k % 2 === 1 });
           if (!item) continue;
           /* With what is said after a false claim, so the option to say it
              never meets a phrase with no recording. */
