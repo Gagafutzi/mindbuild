@@ -2,7 +2,7 @@ import { Component, NgZone, OnDestroy } from "@angular/core";
 import { EnumQuestionType } from "../../constants/question.constants";
 import { QUESTION_TYPE_SETTING_PARAMS } from "../../constants/settings.constants";
 import { LS_LISTEN } from "../../constants/local-storage.constants";
-import { drawListenItem } from "../../generators/listen";
+import { drawListenItem, listenPremisesFor, listenTypesAt } from "../../generators/listen";
 import {
     Chunk, LISTEN_FRAME, LISTEN_TYPES, SpokenItem, Token, hiddenByHub, nextChunk, planItem,
 } from "../../utils/listen.utils";
@@ -168,11 +168,12 @@ export class ListenComponent implements OnDestroy {
         this.settings.types = on ? this.settings.types.filter(x => x !== t) : [...this.settings.types, t];
         this.save();
     }
-    /** The premise count a mode is built with: the setting, inside what the mode accepts. */
-    premisesFor(t: EnumQuestionType) {
-        const p = QUESTION_TYPE_SETTING_PARAMS[t];
-        return Math.min(Math.max(this.settings.premises, p.minNumOfPremises), p.maxNumOfPremises);
-    }
+    /** The fewest premises a mode can be built with. */
+    minFor(t: EnumQuestionType) { return QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises; }
+    /** A ticked mode that sits out at this premise count, because it needs more. */
+    sitsOut(t: EnumQuestionType) { return this.isOn(t) && this.minFor(t) > this.settings.premises; }
+    /** The ticked modes that sit out, for the note under the list. */
+    sittingOut() { return this.settings.types.filter(t => this.sitsOut(t)); }
 
     /* ---------- the session ---------- */
 
@@ -190,6 +191,9 @@ export class ListenComponent implements OnDestroy {
         try {
             if (!this.clips) this.clips = await this.decodeVoice();
             if (this.stopped) return;
+            if (!listenTypesAt(this.settings.types, this.settings.premises).length) {
+                throw new Error(`None of the ticked modes can be built with ${this.settings.premises} premises.`);
+            }
             const first = this.render();
             if (!first) throw new Error("No item could be built from these settings.");
             this.current = first;
@@ -360,7 +364,7 @@ export class ListenComponent implements OnDestroy {
     private draw(): SpokenItem | null {
         const clips = this.clips!;
         const s = this.settings;
-        return drawListenItem(s.types, t => this.premisesFor(t),
+        return drawListenItem(listenTypesAt(s.types, s.premises), t => listenPremisesFor(t, s.premises),
             { meta: s.meta, sayTruth: s.sayTruth, series: s.series, distances: s.distances }, k => clips.has(k));
     }
 

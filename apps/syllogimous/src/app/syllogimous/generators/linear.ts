@@ -228,11 +228,14 @@ export function createLinear(ctx: GeneratorContext, numOfPremises: number, type:
      * The premise budget is shared: transformation premises come out of the
      * object count rather than being added on top, so claiming a rung never
      * smuggles in a premise increase — that is the one step the ladder is
-     * supposed to ration. Four objects is the floor; below that a chain
-     * states every pair outright and there is nothing left to infer.
+     * supposed to ration. Four objects is the floor where the premises
+     * allow it: below that only one pair is left to infer, which is one
+     * claim and not a series. At two premises that one pair is the item —
+     * the floor of four made every two-premise item a three-premise one
+     * whenever several claims were on, which is by default.
      */
     const transformCount = Math.min(feat.transforms, Math.max(0, numOfPremises - 3));
-    const objectCount = Math.max(4, numOfPremises + 1 - transformCount);
+    const objectCount = Math.max(Math.min(4, numOfPremises + 1), numOfPremises + 1 - transformCount);
 
     for (let attempt = 0; attempt < 300; attempt++) {
         const words = getRandomSymbols(settings, objectCount);
@@ -541,7 +544,8 @@ export function fillLinearConclusion(ctx: GeneratorContext,
         return true;
     }
 
-    if (feat.multiConclusion) {
+    /* Three objects leave a single pair to infer: one claim, asked plainly. */
+    if (feat.multiConclusion && final.words.length >= 4) {
         /*
          * Each claim drawn on its own coin, not one false among true.
          *

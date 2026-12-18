@@ -22,7 +22,7 @@ import {
     hiddenByHub, GAPS,
 } from "../src/app/syllogimous/utils/listen.utils";
 import { renderSteps, trimSilence, wavBytes } from "../src/app/syllogimous/utils/listen-render.utils";
-import { LISTEN_BUILD, listenContext, buildListenItem, drawListenItem } from "../src/app/syllogimous/generators/listen";
+import { LISTEN_BUILD, listenContext, buildListenItem, drawListenItem, listenPremisesFor, listenTypesAt } from "../src/app/syllogimous/generators/listen";
 import { BELIEF_TAXONOMY } from "../src/app/syllogimous/generators/syllogism";
 import { areGraphsIsomorphic } from "../src/app/syllogimous/utils/question.utils";
 
@@ -209,6 +209,38 @@ test("listen: one question a puzzle unless several are asked for", () => {
         if (drawn.some(i => i && i.claims.length > 1)) several.push(type);
     }
     assert(several.length >= 12, `asked for several, only ${several.length} modes ask more than one: ${several.join(", ")}`);
+});
+
+test("listen: no item is read with more premises than asked for, and a mode that needs more sits out", () => {
+    /* Measured on what is drawn, through the page's own path. Graph Matching
+       needs four and was built with four at three; Binary's halves were
+       raised to their own floors; and Direction and Comparison never built
+       fewer than four objects, so two premises came out as three. */
+    const gm = EnumQuestionType.GraphMatching;
+    const over: string[] = [];
+    const seen = new Set<string>();
+    for (let s = 2; s <= 8; s++) {
+        const types = listenTypesAt(LISTEN_TYPES, s);
+        equal(types.includes(gm), s >= QUESTION_TYPE_SETTING_PARAMS[gm].minNumOfPremises, `Graph Matching drawn at ${s}`);
+        for (const t of types) assert(QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises <= s, `${t} drawn at ${s}`);
+        for (let k = 0; k < 120; k++) {
+            const opts = { meta: k % 2 === 1, series: k % 3 === 0, distances: k % 4 === 0 };
+            const item = drawListenItem(types, t => listenPremisesFor(t, s), opts, () => true, 5);
+            if (!item) { over.push(`nothing drawn at ${s}`); continue; }
+            seen.add(item.type);
+            if (item.premises.length > s) over.push(`${item.type}: ${item.premises.length} at ${s}`);
+            if (item.type === gm) equal(item.premises.length, s, `Graph Matching's first network at ${s}`);
+        }
+    }
+    equal([...new Set(over)].slice(0, 6).join("; "), "", "read with more premises than asked for");
+    assert(seen.has(gm) && seen.has(EnumQuestionType.Binary), "Graph Matching or Binary never drawn at all");
+    /* Two premises is one pair to infer: built, and asked once, with several
+       questions on as with them off. */
+    for (const t of [EnumQuestionType.Direction, EnumQuestionType.ComparisonNumerical]) for (let k = 0; k < 15; k++) {
+        const item = buildListenItem(t, 2, { meta: false, series: true });
+        assert(!!item, `${t} could not be built with two premises`);
+        equal(item!.premises.length, 2, `${t} at two premises`);
+    }
 });
 
 test("listen: the pause after each premise lasts its seconds at every voice speed, and a question still stands apart", () => {

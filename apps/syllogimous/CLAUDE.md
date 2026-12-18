@@ -115,6 +115,9 @@ mode and assert on the output.
   wide claim count steps ("two steps west, same latitude") and lie by one step
   half the time; the counted clauses are listed outright in
   `tools/listen-phrases.mjs`, since sampling rarely meets a seven or an eight.
+  A mode whose floor is above Listen's premise count sits out (`listenTypesAt`)
+  rather than being built at its floor: Graph Matching, which needs four, used
+  to be read with four links to someone who had asked for three.
 - **A false claim carries `truth`** — the same pair, worded as the claim, in
   the relation it does stand in — written by the generator where the claim is
   drawn (linear, nd-space, 3D direction, arrangement, distinction, hierarchy;

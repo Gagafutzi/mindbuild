@@ -338,7 +338,15 @@ export function createNdSpace(ctx: GeneratorContext, numOfPremises: number, type
     // out of the objects as edits do.
     const couplingPremises = wantRanked ? 2
         : wantBridge || (wantClocks && dateLine) || (wantWalk && !walkNearest) ? 1 : 0;
-    const objectCount = Math.max(4, numOfPremises + 1 - editCount - transformCount - couplingPremises);
+    /*
+     * Four objects at least, so operations have something to eat — but not
+     * more than the premises can join. At two premises none can be claimed
+     * (both counts above are zero there), and the floor of four turned every
+     * two-premise item into a three-premise one: Direction, which allows two,
+     * never once delivered it.
+     */
+    const objectCount = Math.max(Math.min(4, numOfPremises + 1),
+        numOfPremises + 1 - editCount - transformCount - couplingPremises);
     const vocab = ndTransformVocab(axes);
 
     for (let attempt = 0; attempt < 300; attempt++) {

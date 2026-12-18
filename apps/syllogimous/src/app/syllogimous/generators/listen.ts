@@ -97,13 +97,40 @@ export function listenContext(opts: ListenBuildOptions): GeneratorContext {
         hasRung: noRung,
         dialFor: () => 0,
         mergeTarget: () => null,
-        /* Binary joins two basic items; they come from a mode Listen can say. */
+        /*
+         * Binary joins two basic items; they come from a mode Listen can say,
+         * and one that can be built with the premises Binary gives it. Any
+         * half used to do, raised to its own minimum: a four-premise Binary
+         * drew two halves of two, and a half of Vertical Order or Space 3D,
+         * which need three, made it five or six.
+         */
         random: (n?: number) => {
-            const t = halves[Math.floor(Math.random() * halves.length)];
-            return LISTEN_BUILD[t]!(ctx, Math.max(n ?? 2, QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises));
+            const want = n ?? 2;
+            const fit = halves.filter(t => QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises <= want);
+            const from = fit.length ? fit : halves;
+            const t = from[Math.floor(Math.random() * from.length)];
+            return LISTEN_BUILD[t]!(ctx, Math.max(want, QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises));
         },
     };
     return ctx;
+}
+
+/**
+ * The modes among `types` that can be built with `premises` premises.
+ *
+ * Listen has one premise count for every mode, and a mode whose floor is
+ * above it was built at its floor instead: Graph Matching, which needs four,
+ * read four links to someone who had asked for three — and then four more for
+ * its second network. Such a mode is left out of the draw rather than
+ * stretched, and the page says which ones and why.
+ */
+export function listenTypesAt(types: EnumQuestionType[], premises: number): EnumQuestionType[] {
+    return types.filter(t => QUESTION_TYPE_SETTING_PARAMS[t].minNumOfPremises <= premises);
+}
+
+/** The premise count a mode is built with: the setting, within the mode's ceiling. */
+export function listenPremisesFor(type: EnumQuestionType, premises: number): number {
+    return Math.min(premises, QUESTION_TYPE_SETTING_PARAMS[type].maxNumOfPremises);
 }
 
 /**
