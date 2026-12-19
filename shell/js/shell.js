@@ -25,48 +25,53 @@
      it: a POST to 127.0.0.1, and a quota no installed program is enforcing. */
   var GATE_ON = document.body.dataset.gate !== "off";
 
-  /* Colour is per source and used twice: the segment in the day's bar and the
-     dot on the card. Chosen to stay apart on a dark ground and to survive the
-     common colour-blindness — the trainers include a grapheme-colour synaesthesia
-     trainer, and a dashboard that miscodes colour in front of that would be a
-     poor joke. */
+  /* Colour is per source, and nothing draws it at the moment: the hub went to
+     one colour, its rows lost their dots and its bar is the accent. The
+     colours stay because they were chosen with care for the next chart that
+     has to tell trainers apart — to stay apart and to survive the common
+     colour-blindness. The trainers include a grapheme-colour synaesthesia
+     trainer, and a dashboard that miscodes colour in front of that would be
+     a poor joke.
+
+     `group` is the heading a trainer is listed under on the hub: what it
+     trains, so the list reads as a choice rather than as an inventory. */
   var TRAINERS = [
-    { id: "syllogimous", name: "Syllogimous", path: "syllogimous/", colour: "#6cb6ff",
+    { id: "syllogimous", name: "Syllogimous", path: "syllogimous/", colour: "#6cb6ff", group: "reasoning",
       what: "Relational and syllogistic reasoning" },
     /* Syllogimous's engine, opened pinned to Composed World (apps/world), and
        counted as its own source from 2026-11-01. Silver: achromatic, so it
        stays apart from every hue here under any colour-blindness. */
-    { id: "world", name: "Composed World", path: "world/", colour: "#d0d7de",
+    { id: "world", name: "Composed World", path: "world/", colour: "#d0d7de", group: "reasoning",
       what: "Knights and knaves, then a world in stages: analogies to finish, verdicts on what was announced" },
-    { id: "rnb", name: "Relational N-back", path: "rnb/", colour: "#3fb950",
+    { id: "rnb", name: "Relational N-back", path: "rnb/", colour: "#3fb950", group: "memory",
       what: "N-back over relations, with a ladder" },
-    { id: "precision", name: "Precision N-back", path: "precision/", colour: "#d29922",
+    { id: "precision", name: "Precision N-back", path: "precision/", colour: "#d29922", group: "memory",
       what: "N-back with a tighter response window" },
-    { id: "rotation", name: "3D Rotation", path: "rotation/", colour: "#db6d9d",
+    { id: "rotation", name: "3D Rotation", path: "rotation/", colour: "#db6d9d", group: "perception",
       what: "Mental rotation of molecules" },
-    { id: "cct", name: "CCT", path: "cct/", colour: "#a371f7", more: true,
+    { id: "cct", name: "CCT", path: "cct/", colour: "#a371f7", group: "memory",
       what: "Spoken arithmetic against the clock" },
-    { id: "ewmt", name: "eWMT", path: "ewmt/", colour: "#ff7b72",
+    { id: "ewmt", name: "eWMT", path: "ewmt/", colour: "#ff7b72", group: "memory",
       what: "Attentional shield n-back" },
-    { id: "rrt", name: "Running Order", path: "rrt/", colour: "#ffa657",
+    { id: "rrt", name: "Running Order", path: "rrt/", colour: "#ffa657", group: "reasoning",
       what: "Relational updating — a running order of symbols" },
-    { id: "synth", name: "Synaesthesia colours", path: "synth/", colour: "#56d4dd",
+    { id: "synth", name: "Synaesthesia colours", path: "synth/", colour: "#56d4dd", group: "perception",
       what: "Grapheme–colour association" },
     /* From Chimera Hub, where both were written. They keep the Chimera record
        format, which the archive reads by key pattern, so the meter counts them
        with no adapter of their own. */
-    { id: "relations", name: "Relation Algebra", path: "relations/", colour: "#d2a8ff",
+    { id: "relations", name: "Relation Algebra", path: "relations/", colour: "#d2a8ff", group: "reasoning",
       what: "Nested relations in space, numbers, notes, days, headings, orientations and poses; routes on a cube; glued spaces" },
-    { id: "listening", name: "Listening Integration", path: "listening/", colour: "#7ee787", more: true,
+    { id: "listening", name: "Listening Integration", path: "listening/", colour: "#7ee787", group: "perception",
       what: "Relations between spoken numbers, places and pitches, by ear, no input" },
     /* Written as a single page elsewhere and brought in here. It writes the
        Chimera record too, so it is counted the same way as the two above. */
-    { id: "aposner", name: "aPOSNER", path: "aposner/", colour: "#e3b341",
+    { id: "aposner", name: "aPOSNER", path: "aposner/", colour: "#e3b341", group: "memory",
       what: "Paced spoken arithmetic, n back, on a four-way cross" },
-    { id: "vmt", name: "Veridical Mapping", path: "vmt/", colour: "#7c83f5", more: true,
+    { id: "vmt", name: "Veridical Mapping", path: "vmt/", colour: "#7c83f5", group: "perception",
       what: "Mapping one perceptual scale onto another, by eye and ear" },
     /* Written here, on the Chimera record, so counted with no adapter. */
-    { id: "loci", name: "Loci Span", path: "loci/", colour: "#b6e35a",
+    { id: "loci", name: "Loci Span", path: "loci/", colour: "#b6e35a", group: "memory",
       what: "Word span by the method of loci, from words that picture themselves to ones that leave nothing to see" },
   ];
 
@@ -84,15 +89,19 @@
   var ARCHIVE = { id: "archive", name: "Training archive", path: "archive/",
                   colour: "var(--dim)", what: "The record. Not training." };
 
+  /* The headings the hub lists TRAINERS under, in order. */
+  var GROUPS = [
+    { id: "reasoning", label: "Reasoning" },
+    { id: "memory", label: "Memory" },
+    { id: "perception", label: "Perception" },
+  ];
+
   /* Openable and on the menu, but kept out of TRAINERS for the archive's
    * reason: TRAINERS is what the meter sums, and none of these has an
-   * adapter yet, so the day cannot see them. They sit in their own box on the
-   * hub and their own directory in the repository, apps/more/. Giving one an
-   * adapter is what moves it up into the list above. */
-  /* `more: true` on an entry above is the other half of that box: shown
-   * among the other trainers, but still in TRAINERS, so still summed. Where a
-   * card sits and whether its minutes count are separate questions, and each
-   * card says which answer it has. */
+   * adapter yet, so the day cannot see them. They sit in their own folded
+   * list at the foot of the hub, "not counted toward today", and their own
+   * directory in the repository, apps/more/. Giving one an adapter is what
+   * moves it up into a group above. */
   var MORE = [
     { id: "dorsalflow", name: "DorsalFlow", path: "more/dorsalflow/", colour: "#6e9bff",
       what: "Motion in noise, by eye, by ear (AudioFlow), or both at once — same way or opposite" },
@@ -232,7 +241,6 @@
       var seg = document.createElement("div");
       seg.className = "bar__seg";
       seg.style.width = (m / scale * 100) + "%";
-      seg.style.background = t.colour;
       seg.title = t.name + ": " + fmt(m) + " min";
       bar.appendChild(seg);
     });
@@ -266,17 +274,20 @@
       el.appendChild(span);
     }
 
-    /* Cards carry their own share, so the grid answers "what have I neglected"
+    /* Rows carry their own share, so the list answers "what have I neglected"
        without a second pass over the page. */
     TRAINERS.forEach(function (t) {
       var el = document.getElementById("today-" + t.id);
       if (!el) return;
       var m = q.counted[t.id] || 0, was = q.raw[t.id] || 0;
-      el.innerHTML = was <= 0 ? "—"
+      el.innerHTML = was <= 0 ? ""
         : m < was - 0.5
-          ? "<b>" + fmt(m) + " min</b> counted of " + fmt(was)
-          : "<b>" + fmt(m) + " min</b> today";
+          ? "<b>" + fmt(m) + "</b> of " + fmt(was) + " min"
+          : "<b>" + fmt(m) + "</b> min";
+      el.title = was <= 0 ? "" : m < was - 0.5
+        ? fmt(m) + " of " + fmt(was) + " min counted today" : fmt(m) + " min today";
     });
+    renderContinue(q);
   }
 
   /* The field, its buttons and the sentence under them. Rendered rather than
@@ -314,34 +325,84 @@
     setGoal(Math.min(1440, n));
   }
 
-  function card(t, counted) {
+  var CHEVRON = '<svg class="row__chev" aria-hidden="true" viewBox="0 0 8 14" fill="none" '
+    + 'stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 1l6 6-6 6"></path></svg>';
+
+  /* One trainer as a row: its name and its minutes today, the whole row the
+     link. What it trains is the row's tooltip rather than a second line, so
+     the list reads as names. */
+  function row(t, counted) {
+    var li = document.createElement("li");
     var a = document.createElement("a");
-    a.className = "card";
+    a.className = "row";
     a.href = "#/" + t.id;
     a.innerHTML =
-      '<span class="card__name"><span class="card__dot"></span>' + t.name + "</span>" +
-      '<div class="card__what"></div>' +
-      (counted
-        ? '<div class="card__today" id="today-' + t.id + '">—</div>'
-        : '<div class="card__today">Not counted</div>') +
-      '<span class="card__enter">Enter →</span>';
-    a.querySelector(".card__dot").style.background = t.colour;
-    a.querySelector(".card__what").textContent = t.what;
-    return a;
+      '<span class="row__name"></span>' +
+      (counted ? '<span class="row__today" id="today-' + t.id + '"></span>' : "") +
+      CHEVRON;
+    a.querySelector(".row__name").textContent = t.name;
+    a.title = t.what;
+    li.appendChild(a);
+    return li;
   }
 
-  function renderGrid() {
-    var grid = $("grid");
-    grid.textContent = "";
-    TRAINERS.forEach(function (t) { if (!t.more) grid.appendChild(card(t, true)); });
+  function renderGroups() {
+    var host = $("groups");
+    host.textContent = "";
+    GROUPS.forEach(function (g) {
+      var members = TRAINERS.filter(function (t) { return t.group === g.id; });
+      if (!members.length) return;
+      var section = document.createElement("section");
+      section.className = "group";
+      var h = document.createElement("h2");
+      h.className = "mb-label group__label";
+      h.textContent = g.label;
+      var list = document.createElement("ul");
+      list.className = "list";
+      members.forEach(function (t) { list.appendChild(row(t, true)); });
+      section.appendChild(h);
+      section.appendChild(list);
+      host.appendChild(section);
+    });
+    /* A trainer added without a group still gets a row rather than vanishing
+       from the menu while the meter goes on counting it. */
+    var stray = TRAINERS.filter(function (t) {
+      return !GROUPS.some(function (g) { return g.id === t.group; });
+    });
+    if (stray.length) {
+      var list = host.lastElementChild && host.lastElementChild.querySelector(".list");
+      stray.forEach(function (t) { list.appendChild(row(t, true)); });
+    }
 
     var more = $("grid-more");
     if (!more) return;
     more.textContent = "";
-    var boxed = TRAINERS.filter(function (t) { return t.more; });
-    boxed.forEach(function (t) { more.appendChild(card(t, true)); });
-    MORE.forEach(function (t) { more.appendChild(card(t, false)); });
-    $("more-count").textContent = String(boxed.length + MORE.length);
+    MORE.forEach(function (t) { more.appendChild(row(t, false)); });
+    $("more-count").textContent = String(MORE.length);
+  }
+
+  /* ---- the trainer last opened ---- *
+   *
+   * Most days are the same trainer as yesterday, and the hub's first screen
+   * should be one tap from it rather than a scroll through fifteen. */
+  var LAST_KEY = "mindbuild.last";
+
+  function lastTrainer() {
+    try {
+      var id = localStorage.getItem(LAST_KEY);
+      return id && byId[id] && id !== "archive" ? byId[id] : null;
+    } catch (e) { return null; }
+  }
+
+  function renderContinue(q) {
+    var el = $("continue");
+    var t = lastTrainer();
+    if (!t) { el.hidden = true; return; }
+    el.hidden = false;
+    el.href = "#/" + t.id;
+    $("continue-name").textContent = t.name;
+    var m = q && q.counted[t.id] || 0;
+    $("continue-today").textContent = m > 0 ? fmt(m) + " min today" : "";
   }
 
   /* ---------------------------------------------------------------- *
@@ -380,6 +441,10 @@
     $("standalone").href = BASE + t.path;
     $("stage").hidden = false;
     $("hub").hidden = true;
+    $("settings").hidden = true;
+    if (id !== "archive") {
+      try { localStorage.setItem(LAST_KEY, id); } catch (e) { /* storage off: no Continue */ }
+    }
     document.title = t.name + " — mindbuild";
     /* Hand the frame back to the browser. Unconditional rather than only on the
        re-open path: a trainer opened fresh has a visible document already, and
@@ -398,6 +463,7 @@
     wallTick();
     wallSave();
     $("stage").hidden = true;
+    $("settings").hidden = true;
     $("hub").hidden = false;
     document.title = "mindbuild";
     /* Recount here rather than on a timer: returning to the hub is both the
@@ -437,8 +503,19 @@
 
   function route() {
     var m = /^#\/([a-z0-9-]+)$/.exec(location.hash || "");
-    if (m && byId[m[1]]) show(m[1]);
+    if (m && m[1] === "settings") settings();
+    else if (m && byId[m[1]]) show(m[1]);
     else home();
+  }
+
+  /* Settings is a page of the hub, not a trainer: the frame is covered and
+     paused exactly as it is by the hub itself. */
+  function settings() {
+    home();
+    $("hub").hidden = true;
+    $("settings").hidden = false;
+    document.title = "Settings — mindbuild";
+    window.scrollTo(0, 0);
   }
 
   /* ---------------------------------------------------------------- *
@@ -490,15 +567,14 @@
     var el = $("wall");
     if (!el) return;
     var mins = wallToday().ms / 60000;
-    el.textContent = fmt(mins) + " min total";
+    el.textContent = mins >= 1 ? fmt(mins) + " min with any page open today" : "";
   }
 
   function tick() {
     wallTick();
     if ($("stage").hidden || !openedAt) return;
     var s = Math.floor((Date.now() - openedAt) / 1000);
-    $("clock").textContent =
-      Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " in this session";
+    $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
 
   /* ---------------------------------------------------------------- *
@@ -635,155 +711,34 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * The background                                                   *
+   * The look: light, dark or the phone's, and an accent               *
    * ---------------------------------------------------------------- */
 
-  /* Kept in IndexedDB rather than in localStorage, and the reason is the whole
-     point of this origin: every trainer's history is in localStorage and the
-     quota there is shared between all of them. A background photograph is the
-     least important thing on this page, and a couple of megabytes of it is
-     exactly what would push a Syllogimous history of a thousand items over the
-     edge. IndexedDB has its own, far larger budget. Nothing decorative gets to
-     compete with a record. */
-
-  var BG_DB = "mindbuild.shell", BG_STORE = "bg", BG_KEY = "background";
-
-  /* Revoked before it is replaced: an object URL holds its blob in memory until
-     it is let go, and choosing four pictures in a row should not keep four. */
-  var bgUrl = null;
-
-  function bgNote(msg) {
-    var el = $("bg-note");
-    if (el) el.textContent = msg || "";
-  }
-
-  function withStore(mode, fn) {
-    var rq;
-    try {
-      rq = indexedDB.open(BG_DB, 1);
-    } catch (e) {
-      bgNote("This browser will not keep a background.");
-      return;
-    }
-    rq.onupgradeneeded = function () { rq.result.createObjectStore(BG_STORE); };
-    rq.onerror = function () { bgNote("This browser will not keep a background."); };
-    rq.onsuccess = function () {
-      var db = rq.result;
-      try {
-        var tx = db.transaction(BG_STORE, mode);
-        fn(tx.objectStore(BG_STORE));
-        tx.oncomplete = function () { db.close(); };
-        tx.onerror = function () { db.close(); bgNote("That could not be saved."); };
-      } catch (e) {
-        db.close();
-        bgNote("That could not be saved.");
-      }
-    };
-  }
-
-  /* The picture rides on <html> and the darkening on <body>, so setting this
-     one property swaps the background without taking the overlay that keeps
-     text readable on it with it. Removing the property falls back to the drawn
-     forest in the stylesheet. */
-  function applyBg(blob) {
-    if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
-    if (!blob) {
-      document.documentElement.style.removeProperty("--bg-image");
-      return;
-    }
-    bgUrl = URL.createObjectURL(blob);
-    document.documentElement.style.setProperty("--bg-image", 'url("' + bgUrl + '")');
-    applyTheme();
-  }
-
-  /* Downscaled before it is stored. A phone photograph is 4000px across and
-     several megabytes; behind text, at cover size, it is indistinguishable from
-     the same picture at 2560 — and the smaller one is what gets written to disk
-     and decoded on every visit from now on. */
-  var BG_MAX = 2560;
-
-  function bgChoose(file) {
-    if (!file) return;
-    bgNote("Reading…");
-    var src = URL.createObjectURL(file);
-    var img = new Image();
-    img.onerror = function () {
-      URL.revokeObjectURL(src);
-      bgNote("That is not an image this browser can read.");
-    };
-    img.onload = function () {
-      URL.revokeObjectURL(src);
-      var scale = Math.min(1, BG_MAX / Math.max(img.width, img.height));
-      var c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(img.width * scale));
-      c.height = Math.max(1, Math.round(img.height * scale));
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(function (blob) {
-        if (!blob) { bgNote("That image could not be converted."); return; }
-        applyBg(blob);
-        withStore("readwrite", function (st) { st.put(blob, BG_KEY); });
-        bgNote("Set. It stays in this browser, on this machine.");
-      }, "image/jpeg", 0.86);
-    };
-    img.src = src;
-  }
-
-  /* ---------------------------------------------------------------- *
-   * The colour                                                       *
-   * ---------------------------------------------------------------- */
-
-  /* One hue for the whole page, through shared/theme.js. Every token the
-     stylesheet colours with moves by the same angle; saturation and lightness
-     stay, so the contrast the theme was checked at does not change. The drawn
-     forest turns with it through a filter; a chosen photograph does not. */
-  function themeVars(p, shift) {
-    var T = window.HubTheme;
-    return {
-      "--bg": T.hex(p.bg),
-      "--bg-2": T.hex(p.bg2),
-      "--panel": T.rgba(p.panel, .62),
-      "--panel-hi": T.rgba(p.panelHi, .76),
-      "--ink": T.hex(p.ink),
-      "--ink-strong": T.hex(p.inkStrong),
-      "--dim": T.hex(p.dim),
-      "--accent": T.hex(p.accent),
-      "--accent-2": T.hex(p.accent2),
-      "--accent-rgb": T.triple(p.accent),
-      "--ok": T.hex(p.ok),
-      "--shade-rgb": T.triple(p.bg),
-      "--bg-hue": (bgUrl ? 0 : shift) + "deg",
-    };
-  }
-
-  function applyTheme() {
+  /* Through shared/theme.js, which every page that wears the minimal look
+     also follows, so a choice made here repaints an open trainer at once. The
+     sage theme's background photograph went with the sage theme: on a white
+     page a picture is either the page or a smudge on it. */
+  function renderLook() {
     if (!window.HubTheme) return;
-    var h = HubTheme.apply(document.documentElement, themeVars);
-    var input = $("hue");
-    if (input && document.activeElement !== input) input.value = h === null ? HubTheme.BASE : h;
-    var note = $("hue-note");
-    if (note) note.textContent = h === null ? "Sage, the default." : "Kept in this browser.";
-    var reset = $("hue-reset");
-    if (reset) reset.disabled = h === null;
-  }
-
-  function bgClear() {
-    applyBg(null);
-    withStore("readwrite", function (st) { st["delete"](BG_KEY); });
-    bgNote("Back to the default.");
-  }
-
-  function bgLoad() {
-    withStore("readonly", function (st) {
-      var g = st.get(BG_KEY);
-      g.onsuccess = function () { if (g.result) applyBg(g.result); };
+    var m = HubTheme.mode();
+    Array.prototype.forEach.call(document.querySelectorAll('#mode input'), function (r) {
+      r.checked = r.value === m;
     });
+    var h = HubTheme.hue();
+    var input = $("hue");
+    if (input && document.activeElement !== input) input.value = h === null ? 210 : h;
+    $("hue-reset").disabled = h === null;
+    $("hue-note").textContent = h === null
+      ? "No accent: buttons and progress are " + (HubTheme.resolved() === "dark" ? "white" : "black")
+        + ". Move the slider to choose one."
+      : "Kept in this browser. Every hue is set to stay readable in both themes.";
   }
 
   /* ---------------------------------------------------------------- *
    * Wiring                                                           *
    * ---------------------------------------------------------------- */
 
-  renderGrid();
+  renderGroups();
   route();
   $("archive-link").href = "#/archive";
   $("back").addEventListener("click", function () { location.hash = ""; });
@@ -866,28 +821,24 @@
   });
   $("goal-clear").addEventListener("click", function () { setGoal(0); });
 
-  $("bg-pick").addEventListener("click", function () { $("bg-file").click(); });
-  $("bg-file").addEventListener("change", function (e) {
-    bgChoose(e.target.files && e.target.files[0]);
-    /* Cleared so that picking the same file twice still fires a change. */
-    e.target.value = "";
-  });
-  $("bg-clear").addEventListener("click", function () { bgClear(); applyTheme(); });
-  if ($("hue")) {
+  if (window.HubTheme) {
+    HubTheme.watch(document.documentElement, renderLook);
+    $("mode").addEventListener("change", function (e) {
+      HubTheme.setMode(e.target.value);
+      HubTheme.paint(document.documentElement);
+      renderLook();
+    });
     $("hue").addEventListener("input", function (e) {
       HubTheme.setHue(Number(e.target.value));
-      applyTheme();
+      HubTheme.paint(document.documentElement);
+      renderLook();
     });
     $("hue-reset").addEventListener("click", function () {
       HubTheme.setHue(null);
-      applyTheme();
-    });
-    window.addEventListener("storage", function (e) {
-      if (e.key === HubTheme.KEY) applyTheme();
+      HubTheme.paint(document.documentElement);
+      renderLook();
     });
   }
-  applyTheme();
-  bgLoad();
 
   /* The only thing on this page that speaks to the machine it is displayed on.
      A website POSTing to 127.0.0.1 is what a port scan looks like, and the

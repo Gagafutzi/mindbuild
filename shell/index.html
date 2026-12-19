@@ -2,128 +2,160 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>mindbuild</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/shell.css?v=11">
+<link rel="stylesheet" href="shared/minimal.css?v=2">
+<link rel="stylesheet" href="css/shell.css?v=15">
+<!-- In the head, so a stored light or dark choice is on the page before its
+     first paint rather than flashing the other one. -->
+<script src="shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.paint(document.documentElement);</script>
 </head>
 <body data-base="%BASE%" data-gate="on">
-
 <main id="hub">
-
-  <div class="masthead">
-    <h1>mindbuild</h1>
-    <a class="btn ghost discord" href="https://discord.gg/brain" target="_blank" rel="noopener">Discord ↗</a>
-  </div>
-  <p class="dim">Eight trainers, one record, one day's total.</p>
+  <header class="top">
+    <span class="wordmark">mindbuild</span>
+    <nav class="top__actions" aria-label="Hub">
+      <a class="mb-icon-btn" href="https://discord.gg/brain" target="_blank" rel="noopener" aria-label="Discord community (opens in a new tab)">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+      </a>
+      <a class="mb-icon-btn" href="#/settings" aria-label="Settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </a>
+    </nav>
+  </header>
 
   <section class="today" aria-labelledby="today-h">
+    <h1 id="today-h" class="mb-sr-only">Today</h1>
     <div class="today__head">
-      <div>
-        <div class="today__figure" id="fig">—<small> min today</small></div>
-        <!-- Every minute in any page here, nothing taken off. Shown, never
-             read: the quota and the bar stay on the figure above. -->
-        <div class="today__wall" id="wall"
-             title="All time with a trainer or the archive open today, nothing deducted. For reference only — the quota uses the figure beside it."></div>
-      </div>
-      <div class="dim" id="streak"></div>
+      <div class="today__figure" id="fig">—<small> min today</small></div>
+      <div class="today__streak" id="streak"></div>
     </div>
     <div class="bar" id="bar" role="img" aria-label="Today's minutes by trainer"></div>
     <div class="quota" id="quota"></div>
+    <!-- Every minute in any page here, nothing taken off. Shown, never read:
+         the quota and the bar stay on the figure above. -->
+    <div class="today__wall" id="wall"
+         title="All time with a trainer or the archive open today, nothing deducted. For reference only — the quota uses the figure above."></div>
   </section>
 
-  <h2 id="today-h">Trainers</h2>
-  <div class="grid" id="grid"></div>
+  <!-- The trainer last opened, one tap away. Filled in by shell.js. -->
+  <a class="continue" id="continue" href="#" hidden>
+    <span class="continue__label">Continue</span>
+    <span class="continue__name" id="continue-name"></span>
+    <span class="continue__today" id="continue-today"></span>
+    <svg class="row__chev" aria-hidden="true" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 1l6 6-6 6"></path></svg>
+  </a>
 
-  <!-- Other trainers. Two kinds share this box: ones marked `more: true` in
-       shell.js, which count like any trainer and are only shown here, and
-       ones that are not counted toward the day: no adapter reads their
-       storage yet, so the meter cannot see them. Boxed apart from
-       the counted ones rather than mixed in, for the same reason the archive
-       is — the rule the gate enforces should be visible in the layout. -->
-  <details class="more" id="more" open>
+  <!-- The trainers, by what they train. Filled in by shell.js from TRAINERS. -->
+  <div id="groups"></div>
+
+  <!-- Not counted toward the day: no adapter reads their storage yet, so the
+       meter cannot see them. Kept apart rather than mixed in, so the rule the
+       gate enforces is visible in the layout. -->
+  <details class="more" id="more">
     <summary class="more__head">
-      <span class="more__title">Other trainers</span>
+      <span>Not counted toward today</span>
       <span class="more__count" id="more-count"></span>
     </summary>
-    <p class="more__note">
-      These run here like the ones above. A card that says <b>Not counted</b>
-      is not added to today or the quota — nothing reads its records yet; the
-      others count like any trainer above.
-    </p>
-    <div class="grid" id="grid-more"></div>
+    <ul class="list" id="grid-more"></ul>
   </details>
+</main>
 
-  <h2>The record</h2>
-  <div class="aside-card">
-    <p>
-      The archive is the file, and this page is not it. Nothing here is kept
-      anywhere that survives clearing site data — sort the record, write notes,
-      and <b>download the file</b>. Time spent in here is not training and does
-      not count toward the quota.
-    </p>
-    <a class="btn" id="archive-link" href="archive/">Open archive</a>
-  </div>
-
-  <!-- Built and saved here, uploaded by the player. The hub sends nothing
-       itself; see js/share.js for what the file holds and what it leaves out. -->
-  <h2>Share your data</h2>
-  <div class="aside-card share">
-    <p>
-      Optional, and it helps tune the trainers — what the carousel costs, how
-      each mode's difficulty grows. The file holds, per Syllogimous answer,
-      <b>the mode, its difficulty, how it was shown, whether it was right and
-      how long it took</b>, the day, and a random participant id.
-      No premises, no settings, no time of day. Quote the id in an issue on the
-      repository to have your files deleted.
-    </p>
-    <label class="share__ok"><input type="checkbox" id="share-ok">
-      I agree to share this file for research on these trainers.</label>
-    <button class="btn" type="button" id="share-make" disabled>Create my data file</button>
-    <a class="btn" href="https://mega.nz/filerequest/F-2QAaKjCMY" target="_blank" rel="noopener">Upload ↗</a>
-    <span class="settings__note" id="share-note"></span>
-  </div>
-
-  <!-- gate:begin --><!-- Dropped wholesale by the gate-free build; see
-       tools/build-site.mjs. The markers are what it cuts between, so the card
-       and the heartbeat that fills it leave together or not at all. -->
-  <h2>Gate</h2>
-  <div class="aside-card">
-    <p id="gate-state" class="dim">Checking for the gate…</p>
-  </div>
-  <!-- gate:end -->
+<!-- Settings: what used to sit under the trainers, on a page of its own. -->
+<main id="settings" hidden>
+  <header class="top top--page">
+    <a class="back" href="#">
+      <svg aria-hidden="true" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"></path></svg>mindbuild</a>
+    <h1 class="page-title">Settings</h1>
+  </header>
 
   <!-- Outside the gate markers on purpose: this is the one setting the
        gate-free builds — the open hub and the APK — need most, because there
        is no gate on either to say what the day is supposed to be. -->
-  <h2>Today's goal</h2>
-  <div class="settings">
-    <span class="settings__label">Minutes a day</span>
-    <input class="settings__num" id="goal" type="number" min="1" max="1440" step="5"
-           inputmode="numeric" aria-label="Minutes of training a day">
-    <button class="btn" type="button" id="goal-set">Set</button>
-    <button class="btn ghost" type="button" id="goal-clear">Clear</button>
-    <span class="settings__note" id="goal-note"></span>
-  </div>
+  <section class="group" aria-labelledby="goal-h">
+    <h2 class="mb-label group__label" id="goal-h">Daily goal</h2>
+    <div class="panel">
+      <div class="field">
+        <label for="goal">Minutes a day</label>
+        <input class="mb-input field__num" id="goal" type="number" min="1" max="1440" step="5" inputmode="numeric">
+        <button class="mb-btn" type="button" id="goal-set">Set</button>
+        <button class="mb-btn mb-btn--quiet" type="button" id="goal-clear">Clear</button>
+      </div>
+      <p class="note" id="goal-note"></p>
+    </div>
+  </section>
 
-  <h2>Appearance</h2>
-  <div class="settings">
-    <span class="settings__label">Background</span>
-    <!-- A button rather than a styled <label for>, because a label is not
-         keyboard-operable: it takes a click but not Enter or Space. -->
-    <button class="btn" type="button" id="bg-pick">Choose image</button>
-    <input id="bg-file" type="file" accept="image/*" hidden>
-    <button class="btn ghost" type="button" id="bg-clear">Clear</button>
-    <span class="settings__note" id="bg-note"></span>
-  </div>
-  <div class="settings">
-    <span class="settings__label">Colour</span>
-    <input class="settings__hue" id="hue" type="range" min="0" max="359" step="1"
-           aria-label="Theme colour">
-    <button class="btn ghost" type="button" id="hue-reset">Reset</button>
-    <span class="settings__note" id="hue-note"></span>
-  </div>
+  <section class="group" aria-labelledby="look-h">
+    <h2 class="mb-label group__label" id="look-h">Appearance</h2>
+    <div class="panel">
+      <fieldset class="field field--stack">
+        <legend>Theme</legend>
+        <div class="mb-segmented" id="mode">
+          <label><input type="radio" name="mode" value="light"><span>Light</span></label>
+          <label><input type="radio" name="mode" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="mode" value="auto"><span>Match phone</span></label>
+        </div>
+      </fieldset>
+      <div class="field field--stack">
+        <label for="hue">Accent colour</label>
+        <div class="hue">
+          <input class="hue__range" id="hue" type="range" min="0" max="359" step="1">
+          <span class="hue__swatch" id="hue-swatch" aria-hidden="true"></span>
+          <button class="mb-btn mb-btn--quiet" type="button" id="hue-reset">None</button>
+        </div>
+      </div>
+      <p class="note" id="hue-note"></p>
+    </div>
+  </section>
 
+  <section class="group" aria-labelledby="record-h">
+    <h2 class="mb-label group__label" id="record-h">Your record</h2>
+    <div class="panel">
+      <p class="note note--top">
+        The archive is the file, and this page is not it. Nothing here is kept
+        anywhere that survives clearing site data — sort the record, write notes,
+        and <b>download the file</b>. Time in the archive is not training and does
+        not count toward the quota.
+      </p>
+      <a class="mb-btn mb-btn--primary" id="archive-link" href="archive/">Open the archive</a>
+    </div>
+  </section>
+
+  <!-- Built and saved here, uploaded by the player. The hub sends nothing
+       itself; see js/share.js for what the file holds and what it leaves out. -->
+  <section class="group" aria-labelledby="share-h">
+    <h2 class="mb-label group__label" id="share-h">Share your data</h2>
+    <div class="panel share">
+      <p class="note note--top">
+        Optional, and it helps tune the trainers — what the carousel costs, how
+        each mode's difficulty grows. The file holds, per Syllogimous answer,
+        <b>the mode, its difficulty, how it was shown, whether it was right and
+        how long it took</b>, the day, and a random participant id.
+        No premises, no settings, no time of day. Quote the id in an issue on the
+        repository to have your files deleted.
+      </p>
+      <label class="check"><input type="checkbox" id="share-ok">
+        I agree to share this file for research on these trainers.</label>
+      <div class="actions">
+        <button class="mb-btn" type="button" id="share-make" disabled>Create my data file</button>
+        <a class="mb-btn mb-btn--quiet" href="https://mega.nz/filerequest/F-2QAaKjCMY" target="_blank" rel="noopener">Upload ↗</a>
+      </div>
+      <p class="note" id="share-note"></p>
+    </div>
+  </section>
+
+  <!-- gate:begin --><!-- Dropped wholesale by the gate-free build; see
+       tools/build-site.mjs. The markers are what it cuts between, so the card
+       and the heartbeat that fills it leave together or not at all. -->
+  <section class="group" aria-labelledby="gate-h">
+    <h2 class="mb-label group__label" id="gate-h">Gate</h2>
+    <div class="panel">
+      <p id="gate-state" class="note">Checking for the gate…</p>
+    </div>
+  </section>
+  <!-- gate:end -->
 </main>
 
 <!-- Built once and reused. Reloading the shell to leave a trainer would throw
@@ -136,15 +168,21 @@
        started training — which is exactly when they would need it. The way out
        has to be something visible and clickable, so it is. -->
   <button class="stagetab" type="button" id="stage-show" hidden
-          title="Show the bar" aria-label="Show the trainer bar">⌄</button>
+          title="Show the bar" aria-label="Show the trainer bar">
+    <svg aria-hidden="true" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 1l6 6 6-6"></path></svg>
+  </button>
   <div class="stagebar">
-    <button class="btn" type="button" id="back">← Hub</button>
+    <button class="back" type="button" id="back">
+      <svg aria-hidden="true" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"></path></svg>mindbuild</button>
     <span class="stagebar__name" id="stage-name"></span>
-    <span class="stagebar__spacer"></span>
-    <span class="stagebar__clock" id="clock"></span>
-    <a class="btn" id="standalone" href="#" target="_blank" rel="noopener">Open on its own ↗</a>
-    <button class="btn btn--icon" type="button" id="stage-hide"
-            title="Minimize the bar" aria-label="Minimize the trainer bar">⌃</button>
+    <span class="stagebar__clock" id="clock" title="Time in this session"></span>
+    <a class="mb-icon-btn" id="standalone" href="#" target="_blank" rel="noopener" aria-label="Open on its own, in a new tab">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+    </a>
+    <button class="mb-icon-btn" type="button" id="stage-hide"
+            title="Hide the bar" aria-label="Hide the trainer bar">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"></path></svg>
+    </button>
   </div>
   <iframe id="frame" title="Trainer" allow="autoplay; fullscreen"></iframe>
 </section>
@@ -154,11 +192,10 @@
 <script src="shared/record.js?v=3"></script>
 <script src="shared/adapters.js?v=5"></script>
 <script src="shared/quota.js?v=3"></script>
-<script src="shared/theme.js?v=1"></script>
 <script src="js/today.js?v=5"></script>
 <script src="shared/share-kit/share-kit.js?v=1"></script>
 <script src="js/share.js?v=3"></script>
 <script src="js/pause.js?v=1"></script>
-<script src="js/shell.js?v=13"></script>
+<script src="js/shell.js?v=16"></script>
 </body>
 </html>

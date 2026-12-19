@@ -765,38 +765,33 @@ test("precision pauses its transport and discounts the time it was hidden", () =
 });
 
 /* ------------------------------------------------------------------ *
- * The archive wears the hub's theme, and the copy cannot drift         *
+ * One look: the shared sheet, the hub on it, and the archive's copy    *
  * ------------------------------------------------------------------ *
  *
- * The archive is published as its own repository and has no build step, so it
- * cannot import the hub's stylesheet — the theme is a *copy*, including the
- * 24 kB drawing of the forest. A copy nobody checks is how two pages one click
- * apart end up looking like two applications, which is the thing the shared
- * look exists to prevent.
- *
- * So the values are not asserted against a third list kept here. They are read
- * out of both stylesheets and compared, which is the only arrangement where
- * "they agree" cannot rot. The names differ on purpose: the archive keeps the
- * tracker's vocabulary (`--bg-card`) because every rule in its file is written
- * against it, and only the values moved. The mapping is written out below, so
- * a rename on either side fails here rather than silently stopping the check.
+ * shared/minimal.css holds every colour, the type and the corners, for light
+ * and for dark. The hub's own stylesheet names none of them, so the hub cannot
+ * drift from the sheet. The archive uses the sheet's names too, but it is also
+ * its own repository, meant to open from a folder with nothing beside it, so
+ * each of its names carries the sheet's light value as a fallback: a copy.
+ * A copy nobody checks is how two pages one click apart end up looking like
+ * two applications, so the copy is read out of both files and compared here,
+ * not against a third list kept in this test.
  */
 
+const MINIMAL_CSS = path.join(__dirname, "..", "shared", "minimal.css");
 const SHELL_CSS = path.join(__dirname, "..", "shell", "css", "shell.css");
 const ARCHIVE_CSS = path.join(__dirname, "..", "apps", "archive", "css", "base.css");
 
 /**
- * The custom properties a stylesheet's `:root` sets.
- *
- * Read to the matching `}` rather than to the first one: `--bg-image` is an
- * SVG data URI with braces nowhere in it but semicolons everywhere, and the
- * naive split takes the picture apart.
+ * The custom properties set by the first block that opens with `head` (by
+ * default the stylesheet's `:root`), read to that block's own closing brace.
  */
-function rootTokens(file) {
+function rootTokens(file, head = ":root {") {
   const src = readFileSync(file, "utf8");
-  const at = src.indexOf(":root {");
-  assert.ok(at >= 0, `${path.basename(file)} has no :root block`);
-  const body = src.slice(at + ":root {".length, src.indexOf("\n}", at));
+  const at = src.indexOf(head);
+  assert.ok(at >= 0, `${path.basename(file)} has no ${head} block`);
+  const close = src.indexOf("}", at + head.length);
+  const body = src.slice(at + head.length, close);
 
   const out = {};
   for (const m of body.matchAll(/(--[\w-]+)\s*:\s*([\s\S]*?);\s*(?=\n|$)/g)) {
@@ -805,54 +800,86 @@ function rootTokens(file) {
   return out;
 }
 
-/* Same name on both sides, and the same value. */
-const SHARED = [
-  "--bg", "--accent", "--accent-2", "--accent-rgb", "--ok", "--bad",
-  "--radius", "--shadow", "--font-display", "--font-body", "--bg-image",
-];
+test("the shared look has a dark twin for every colour, and its two dark blocks agree", () => {
+  const light = rootTokens(MINIMAL_CSS);
+  /* Dark arrives two ways: the phone's setting, unless the person chose
+     light, and the person's choice of dark. Two blocks, one palette. */
+  const phone = rootTokens(MINIMAL_CSS, ':root:not([data-theme="light"]) {');
+  const chosen = rootTokens(MINIMAL_CSS, ':root[data-theme="dark"] {');
+  assert.deepStrictEqual(phone, chosen,
+    "dark by the phone and dark by choice are different palettes");
 
-/* Different name, same value: the archive's own vocabulary over the hub's. */
-const RENAMED = {
-  "--bg-card": "--panel",
-  "--bg-hover": "--panel-hi",
-  "--text-primary": "--ink-strong",
-  "--text-secondary": "--ink",
-  "--text-muted": "--dim",
-};
+  const colours = Object.keys(light).filter(k =>
+    /^#[0-9a-f]{3,8}$/i.test(light[k]) || /^\d+, \d+, \d+$/.test(light[k]));
+  assert.ok(colours.length >= 10, `only ${colours.length} colours found in the light block`);
+  for (const k of colours) {
+    assert.ok(k in chosen, `${k} has no dark value, so dark mode keeps the light one`);
+    assert.notStrictEqual(chosen[k], light[k], `${k} is the same in light and dark`);
+  }
+  for (const k of Object.keys(chosen)) {
+    assert.ok(k in light, `dark sets ${k}, which light never does`);
+  }
+});
 
-test("the archive's theme is the hub's, value for value", () => {
-  const hub = rootTokens(SHELL_CSS);
+test("the hub draws in the shared look's colours and names none of its own", () => {
+  const css = readFileSync(SHELL_CSS, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const own = css.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) || [];
+  assert.deepStrictEqual(own, [],
+    `shell.css names a colour of its own (${own.join(", ")}), which the dark theme will not change`);
+
+  const html = readFileSync(path.join(__dirname, "..", "shell", "index.html"), "utf8");
+  const sheet = html.indexOf('href="shared/minimal.css');
+  const shell = html.indexOf('href="css/shell.css');
+  assert.ok(sheet >= 0 && shell > sheet,
+    "the hub must load shared/minimal.css, and before its own stylesheet");
+});
+
+test("the archive's look is the hub's, by name, and its fallbacks are the hub's light values", () => {
+  const light = rootTokens(MINIMAL_CSS);
   const archive = rootTokens(ARCHIVE_CSS);
 
-  for (const name of SHARED) {
-    assert.ok(name in hub, `the hub no longer defines ${name}`);
-    assert.ok(name in archive, `the archive no longer defines ${name}`);
-    assert.strictEqual(archive[name], hub[name],
-      `${name} differs between the hub and the archive, so the two pages read`
-      + " as two applications one click apart");
+  /* Sizes that are the archive's own business, and a shadow it has none of. */
+  const OWN = new Set(["--sidebar-w", "--shadow"]);
+  const names = Object.keys(archive).filter(k => !OWN.has(k));
+  assert.ok(names.length >= 20, `only ${names.length} tokens in the archive's :root`);
+
+  for (const k of names) {
+    const m = /^var\((--mb-[\w-]+), (.+)\)$/.exec(archive[k]);
+    assert.ok(m, `the archive's ${k} is ${archive[k]}, not one of the hub's names with a fallback`);
+    assert.ok(m[1] in light, `the archive's ${k} names ${m[1]}, which the shared sheet does not set`);
+    assert.strictEqual(m[2], light[m[1]],
+      `the archive's ${k} falls back to ${m[2]}, but the hub's ${m[1]} is ${light[m[1]]}`);
   }
 
-  for (const [here, there] of Object.entries(RENAMED)) {
-    assert.ok(here in archive, `the archive no longer defines ${here}`);
-    assert.ok(there in hub, `the hub no longer defines ${there}`);
-    assert.strictEqual(archive[here], hub[there],
-      `the archive's ${here} is no longer the hub's ${there}`);
+  /* The pairs that decide whether it reads as the same page, written out so
+     that remapping one to the wrong name fails here. */
+  const MEANS = {
+    "--bg": "--mb-bg", "--bg-card": "--mb-surface", "--text-primary": "--mb-ink",
+    "--text-muted": "--mb-ink-2", "--border": "--mb-line", "--accent": "--mb-accent",
+    "--ok": "--mb-ok", "--bad": "--mb-bad", "--radius": "--mb-radius", "--font-body": "--mb-font",
+  };
+  for (const [k, v] of Object.entries(MEANS)) {
+    assert.ok(archive[k] && archive[k].startsWith(`var(${v},`), `the archive's ${k} is not the hub's ${v}`);
   }
 
-  /* The picture is the expensive half of the copy, and the one a careless edit
-     would truncate rather than change — so it is checked for being there at
-     full length as well as for matching. */
-  assert.ok(archive["--bg-image"].length > 20000,
-    "the archive's forest is a fraction of its size — the copy was truncated");
+  const html = readFileSync(path.join(__dirname, "..", "apps", "archive", "index.html"), "utf8");
+  const sheet = html.indexOf('href="../shared/minimal.css');
+  const own = html.indexOf('href="css/base.css');
+  assert.ok(sheet >= 0 && own > sheet,
+    "the archive must load the hub's sheet, and before its own stylesheet");
+  /* On a stick with nothing beside it there is no theme.js, and an unguarded
+     call would stop the page's first script. */
+  assert.ok(/if \(window\.HubTheme\) HubTheme\.watch\(/.test(html),
+    "the archive calls the hub's theme script without checking it is there");
 });
 
 /**
  * And the shapes came over with the colours.
  *
- * The theme's own rule is that nothing is rounded, and a stylesheet keeps a
- * `--radius: 0` token so the rules that used it still read as shape decisions.
- * A rule that hard-codes its own radius slips straight past that, which is how
- * the tracker's 10px cards would come back one panel at a time.
+ * Corners are the shared sheet's: one radius for panels and buttons, a
+ * smaller one for chips. A rule that hard-codes its own radius slips straight
+ * past that, which is how the tracker's 10px cards would come back one panel
+ * at a time.
  */
 test("nothing in the archive rounds a corner behind the token's back", () => {
   const src = readFileSync(ARCHIVE_CSS, "utf8");
