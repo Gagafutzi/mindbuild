@@ -45,10 +45,17 @@ a { color: inherit; }
   margin: 0 -6px 12px 0;
 }
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 20px;
   font-weight: 650;
   letter-spacing: -.02em;
 }
+/* The spiral, drawn in the ink so it follows light and dark. Its line sits a
+   little left of the box's centre (the tail runs right), so it is pulled
+   back by a pixel to sit square against the word. */
+.wordmark__mark { width: 26px; height: 26px; margin-left: -3px; }
 .top__actions { display: flex; gap: 4px; }
 
 .top--page {
