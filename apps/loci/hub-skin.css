@@ -20,13 +20,13 @@
   --half-soft: color-mix(in srgb, var(--mb-warn, #8a5a00) 14%, transparent);
   --line: var(--mb-line-strong, #c9c9c9);
   --line-soft: var(--mb-line, #e6e6e6);
-  --mono: var(--mb-font, "Inter", system-ui, sans-serif);
+  --mono: var(--mb-font, "Geist", system-ui, sans-serif);
 }
 
 html { background: var(--mb-bg, #ffffff); }
 body {
   background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111);
-  font: 15px/1.5 var(--mb-font, "Inter", system-ui, sans-serif);
+  font: 15px/1.5 var(--mb-font, "Geist", system-ui, sans-serif);
 }
 .wrap { padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
 h1 { font-size: 28px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.15; }
@@ -36,8 +36,8 @@ b { color: inherit; font-weight: 600; }
 .muted { color: var(--mb-ink-2, #636363); }
 .small { font-size: 13px; }
 
-section { border: 0; border-radius: var(--mb-radius-lg, 16px); background: var(--mb-surface, #f6f6f4); padding: 16px; margin-top: 16px; }
-#setup { background: transparent; padding: 0; margin-top: 8px; }
+section { border: 0; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; background: transparent; padding: 16px 0 0; margin-top: 16px; }
+#setup { border-top: 0; padding: 0; margin-top: 8px; }
 
 details > summary {
   list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px;
@@ -77,13 +77,13 @@ details.more { margin-top: 12px; border-top: 1px solid var(--mb-line, #e6e6e6); 
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px; background: var(--mb-bg, #ffffff); overflow: hidden; }
 .stepper button {
   width: 48px; height: 44px; border: 0; background: transparent; color: var(--mb-ink, #111111);
-  font: 500 22px/1 var(--mb-font, "Inter", system-ui, sans-serif); cursor: pointer;
+  font: 500 22px/1 var(--mb-font, "Geist", system-ui, sans-serif); cursor: pointer;
 }
 .stepper button:hover { background: var(--mb-surface, #f6f6f4); }
 .stepper button:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: -3px; }
 .stepper input {
   width: 64px; height: 44px; padding: 0; border: 0; border-radius: 0; text-align: center;
-  background: transparent; color: var(--mb-ink, #111111); font: 600 17px/1 var(--mb-font, "Inter", system-ui, sans-serif);
+  background: transparent; color: var(--mb-ink, #111111); font: 600 17px/1 var(--mb-font, "Geist", system-ui, sans-serif);
   font-variant-numeric: tabular-nums; -moz-appearance: textfield;
 }
 .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -101,7 +101,7 @@ label.f select:focus-visible, #answer:focus-visible { outline: 2px solid var(--m
 .btn {
   min-height: 52px; padding: 0 20px; border: 1.5px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px;
   background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111);
-  font: 600 16px/1.2 var(--mb-font, "Inter", system-ui, sans-serif); letter-spacing: 0; text-transform: none;
+  font: 600 16px/1.2 var(--mb-font, "Geist", system-ui, sans-serif); letter-spacing: 0; text-transform: none;
 }
 .btn:hover { background: var(--mb-surface, #f6f6f4); border-color: var(--mb-ink, #111111); color: var(--mb-ink, #111111); }
 .btn.primary { background: var(--mb-accent, #111111); border-color: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff); }
@@ -126,7 +126,7 @@ label.f select:focus-visible, #answer:focus-visible { outline: 2px solid var(--m
 .ready { font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }
 
 .slots { gap: 8px; }
-.slot { background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 10px; min-height: 40px; padding: 8px 10px; }
+.slot { background: transparent; border: 1px solid var(--mb-line, #e6e6e6); border-radius: 10px; min-height: 40px; padding: 8px 10px; }
 .slot i { font-size: 13px; }
 .slot.next { border-color: var(--mb-ink, #111111); }
 
@@ -134,6 +134,6 @@ th { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500;
 td, th { padding: 8px 8px; }
 td.mark { width: 3ch; }
 .kpis { gap: 8px; }
-.kpi { background: var(--mb-bg, #ffffff); border: 0; border-radius: 12px; padding: 12px 14px; }
+.kpi { background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 12px; padding: 12px 14px; }
 .kpi .val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kpi .lab { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }

@@ -28,10 +28,10 @@
   --center: var(--mb-accent, #111111);
   --center-ink: var(--mb-on-accent, #ffffff);
   --dot: var(--mb-line-strong, #c9c9c9);
-  --mono: var(--mb-font, "Inter", system-ui, sans-serif);
+  --mono: var(--mb-font, "Geist", system-ui, sans-serif);
 }
 
-body { background: var(--mb-bg, #fff); font: 400 15px/1.5 var(--mb-font, "Inter", system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+body { background: var(--mb-bg, #fff); font: 400 15px/1.5 var(--mb-font, "Geist", system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 560px; padding: 20px 16px 40px; }
 h1 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; text-transform: none; }
 h2 { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; margin-bottom: 10px; }
@@ -112,10 +112,17 @@ label.f input:focus, label.f select:focus { border-color: var(--mb-ink, #111); }
 /* Results */
 .kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .kpi { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 12px; padding: 12px 14px; }
-#chart text { font-size: 10px; font-family: var(--mb-font, "Inter", sans-serif); }
+#chart text { font-size: 10px; font-family: var(--mb-font, "Geist", sans-serif); }
 #chart .isi { stroke: var(--mb-ink, #111); stroke-linejoin: round; }
 #chart .thr { stroke: var(--mb-ink-2, #636363); }
 .legend { font-size: 13px; }
 .legend i { border-radius: 50%; }
 .legend i[style*="dashed"] { border-radius: 0; }
-#settingsCard .mb-checklist { background: var(--mb-bg, #fff); }
+
+/* ---- Open: sections on the page, hairlines between, one grey panel (the figures) ---- */
+.card { background: transparent; border-radius: 0; border-top: 1px solid var(--mb-line, #e6e6e6); padding: 12px 0; margin-bottom: 0; }
+.card.history, #results .card { padding: 16px 0; }
+#pmSet > .mb-check { background: transparent; border: 0; border-radius: 0; }
+.kpis { background: var(--mb-surface, #f6f6f4); border-radius: 16px; padding: 8px; gap: 0; }
+.kpi { background: transparent; padding: 8px 10px; }
+.start-row { margin: 12px 0 16px; }

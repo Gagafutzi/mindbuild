@@ -56,7 +56,7 @@ html { background: var(--mb-bg, #ffffff); }
 body {
   background: var(--mb-bg, #ffffff);
   color: var(--mb-ink, #111111);
-  font-family: var(--mb-font, "Inter", system-ui, sans-serif);
+  font-family: var(--mb-font, "Geist", system-ui, sans-serif);
   font-size: 15px;
 }
 button, select, input { font-family: inherit; }
@@ -164,7 +164,7 @@ body.running .hud-more { display: none; }
   background: color-mix(in srgb, var(--btn-color, transparent) var(--rk-fill), var(--mb-bg, #ffffff));
   border: 1.5px solid var(--btn-color, var(--mb-line-strong, #c9c9c9));
   border-color: color-mix(in srgb, var(--btn-color, var(--mb-line-strong, #c9c9c9)) 80%, var(--mb-ink, #111111));
-  box-shadow: none; font-family: var(--mb-font, "Inter", system-ui, sans-serif);
+  box-shadow: none; font-family: var(--mb-font, "Geist", system-ui, sans-serif);
   transition: transform .08s, background .12s, border-color .12s;
 }
 .rbtn:not([style*="--btn-color"]) { background: var(--mb-bg, #ffffff); border-color: var(--mb-line-strong, #c9c9c9); }
@@ -173,7 +173,7 @@ body.running .hud-more { display: none; }
 .rbtn .glyph { color: var(--mb-ink, #111111); font-size: 20px; font-weight: 700; }
 .rbtn .kbd {
   bottom: 3px; padding: 0 4px; border-radius: 4px; background: none;
-  font: 500 11px/1.3 var(--mb-font, "Inter", system-ui, sans-serif); letter-spacing: 0;
+  font: 500 11px/1.3 var(--mb-font, "Geist", system-ui, sans-serif); letter-spacing: 0;
   color: var(--mb-ink, #111111);
 }
 .rbtn.hit { background: color-mix(in srgb, var(--mb-ok, #1f7a3e) 40%, var(--mb-bg, #ffffff)); border-color: var(--mb-ok, #1f7a3e); box-shadow: none; }
@@ -215,7 +215,7 @@ body.running .hud-more { display: none; }
 }
 .controls button {
   flex: 1; min-height: 52px; padding: 0 16px; border-radius: var(--mb-radius, 12px);
-  font: 600 16px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+  font: 600 16px/1.2 var(--mb-font, "Geist", system-ui, sans-serif);
   color: var(--mb-ink, #111111); background: var(--mb-bg, #ffffff);
   border: 1.5px solid var(--mb-line-strong, #c9c9c9);
 }
@@ -258,11 +258,12 @@ body.running .mini-run { color: var(--mb-on-accent, #ffffff); }
   font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mb-ink, #111111);
 }
 .mode-head { font-size: 13px; color: var(--mb-ink-2, #636363); }
-.sect { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: var(--mb-radius-lg, 16px); }
-.sect > summary { min-height: 48px; padding: 0 16px; }
-.sect > summary:hover { background: var(--mb-surface-2, #ececea); }
-.sect[open] > summary { border-bottom: 1px solid var(--mb-line, #e6e6e6); }
-.sect-body { padding: 14px 16px 16px; }
+.sect { background: transparent; border: 0; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; margin-bottom: 0; overflow: visible; }
+.sect:last-of-type { border-bottom: 1px solid var(--mb-line, #e6e6e6); }
+.sect > summary { min-height: 48px; padding: 0; }
+.sect > summary:hover { background: transparent; color: var(--mb-ink-2, #636363); }
+.sect[open] > summary { border-bottom: 0; }
+.sect-body { padding: 4px 0 16px; }
 .sect-tag {
   font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 10px;
   color: var(--mb-ink-2, #636363); border: 1px solid var(--mb-line-strong, #c9c9c9); background: transparent;
@@ -283,25 +284,25 @@ input[type=color] { background: var(--mb-bg, #ffffff); border-color: var(--mb-li
 .hint { font-size: 13px; color: var(--mb-ink-2, #636363); line-height: 1.5; }
 .hint-more { font-size: 13px; color: var(--mb-ink, #111111); }
 .settings .rbtn {
-  min-height: 44px; padding: 8px 12px; font: 500 14px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+  min-height: 44px; padding: 8px 12px; font: 500 14px/1.2 var(--mb-font, "Geist", system-ui, sans-serif);
   background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line-strong, #c9c9c9); color: var(--mb-ink, #111111);
 }
 .settings .rbtn:hover { border-color: var(--mb-ink, #111111); }
 .mode-toggle { gap: 2px; padding: 2px; border-radius: 10px; background: var(--mb-surface-2, #ececea); }
 .mode-toggle button {
   min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--mb-ink-2, #636363);
-  font: 500 14px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+  font: 500 14px/1.2 var(--mb-font, "Geist", system-ui, sans-serif);
 }
 .mode-toggle button:hover { color: var(--mb-ink, #111111); }
 .mode-toggle button.on { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 .theme-swatch.on { border-color: var(--mb-ink, #111111); }
-.next-up { background: var(--mb-bg, #ffffff); border-color: var(--mb-line, #e6e6e6); font-size: 13px; }
+.next-up { background: transparent; border-color: var(--mb-line, #e6e6e6); font-size: 13px; }
 .next-up b { color: var(--mb-ink, #111111); }
 .ladder { font-size: 13px; }
 .stream-row .nm { font-size: 15px; }
 .kb-stream { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; }
 .kb-key {
-  min-height: 36px; width: 80px; font: 500 13px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+  min-height: 36px; width: 80px; font: 500 13px/1.2 var(--mb-font, "Geist", system-ui, sans-serif);
   background: var(--mb-bg, #ffffff); border-color: var(--mb-line-strong, #c9c9c9); color: var(--mb-ink, #111111);
 }
 .kb-key.custom, .kb-key.capturing { border-color: var(--mb-ink, #111111); color: var(--mb-ink, #111111); }
@@ -316,12 +317,12 @@ input[type=color] { background: var(--mb-bg, #ffffff); border-color: var(--mb-li
 .modal-box h2 { font-size: 22px; font-weight: 600; }
 .modal-box p { font-size: 15px; }
 .modal-box .cta {
-  min-height: 52px; font: 600 16px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+  min-height: 52px; font: 600 16px/1.2 var(--mb-font, "Geist", system-ui, sans-serif);
   background: var(--mb-accent, #111111); border-color: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff);
   border-radius: var(--mb-radius, 12px);
 }
-.modal-box .rbtn { min-height: 48px; padding: 8px 14px; font: 500 15px/1.2 var(--mb-font, "Inter", system-ui, sans-serif); background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line-strong, #c9c9c9); color: var(--mb-ink, #111111); }
-.glyph-map .gm-cell, .prog-summary > div { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: var(--mb-radius, 12px); }
+.modal-box .rbtn { min-height: 48px; padding: 8px 14px; font: 500 15px/1.2 var(--mb-font, "Geist", system-ui, sans-serif); background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line-strong, #c9c9c9); color: var(--mb-ink, #111111); }
+.glyph-map .gm-cell, .prog-summary > div { background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: var(--mb-radius, 12px); }
 .glyph-map .gm-cell .items { font-size: 13px; }
 .bar-row { font-size: 13px; }
 .bar-row .track { background: var(--mb-surface-2, #ececea); }
@@ -381,10 +382,7 @@ input[type=color] { background: var(--mb-bg, #ffffff); border-color: var(--mb-li
 }
 
 /* ---------- check rows and chips inside the settings panel ----------
-   `.settings label` (block, 13px, grey) outranks the shared classes, so the
-   rows say what they are here; the list sits on white because the section
-   behind it is already the surface grey. */
-.settings .mb-checklist { background: var(--mb-bg, #ffffff); margin: 0 0 10px; }
+   `.settings label` outranks the shared classes, so the rows say what they are here. */
 .settings .mb-check {
   display: flex; margin: 0; font-size: 15px; font-weight: 400; opacity: 1;
   color: var(--mb-ink-2, #636363);

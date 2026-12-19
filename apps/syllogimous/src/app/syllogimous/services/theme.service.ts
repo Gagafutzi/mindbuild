@@ -114,7 +114,7 @@ const MINIMAL_LIGHT: Theme = {
     answerShape: "none", answerFill: 8,
     radius: 12, gap: 12, borderWidth: 1, panelAlpha: 1, blur: 0, glow: 0,
     fontSize: 16, look: "minimal",
-    font: `"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
+    font: `"Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
     wallpaper: "none",
 };
 

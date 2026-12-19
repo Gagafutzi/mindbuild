@@ -25,7 +25,7 @@
   --shadow-lift: none;
 }
 
-body { font-family: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); font-size: 15px; background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
+body { font-family: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); font-size: 15px; background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
 button, input, select, textarea { font-family: inherit; }
 
 /* ---- header: title and level; the session button only while one runs ---- */
@@ -48,7 +48,7 @@ body.is-running .stat-box { display: flex; }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 52px; padding: 0 24px; border-radius: 12px; border: 1px solid var(--mb-accent, #111111);
   background: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff);
-  font: 600 16px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+  font: 600 16px/1.2 var(--mb-font, "Geist", system-ui, sans-serif);
 }
 .btn:hover { background: var(--mb-accent, #111111); opacity: .88; transform: none; box-shadow: none; }
 .btn-secondary, .session-button, .settings-toggle {
@@ -104,7 +104,6 @@ details.how summary { cursor: pointer; min-height: 44px; display: flex; align-it
 .group-chip, .group-chip.is-on { padding: 0; border: 0; background: none; border-radius: 0; gap: 0; font-family: inherit; }
 .group-chip input { display: block; }
 .group-chip .swatch { box-shadow: 0 0 0 1px rgba(128, 128, 128, .6); }
-.settings-panel .mb-checklist { margin-bottom: 10px; }
 .settings-panel .mb-check { font-size: 14px; color: var(--mb-ink, #111111); }
 
 @media (max-width: 900px) {
@@ -127,3 +126,7 @@ details.how summary { cursor: pointer; min-height: 44px; display: flex; align-it
   h1 { min-width: 0; font-size: 16px; }
   .stat-label { display: none; }
 }
+
+/* OPEN: the task line sits on the page, no grey pill */
+.instruction-bar, .rs-feedback { background: none; border-radius: 0; }
+.settings-section { padding-left: 0; padding-right: 0; }

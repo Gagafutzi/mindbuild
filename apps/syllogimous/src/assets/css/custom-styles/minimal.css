@@ -11,13 +11,13 @@
  * at its 8 kB budget, and these are overrides of global rules anyway.
  */
 
-/* Inter, bundled: the app works offline, in the APK and on a plane. */
+/* Geist, the hub's face, bundled: the app works offline, in the APK and on a plane. */
 @font-face {
-    font-family: "Inter";
+    font-family: "Geist";
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url("../../fonts/inter-latin-wght-normal.woff2") format("woff2");
+    src: url("../../fonts/geist-latin-wght-normal.woff2") format("woff2");
 }
 
 /* ---- ground and type ---- */
@@ -341,4 +341,39 @@ html[data-th-look="minimal"] .form-check:has(> input:focus-visible) {
     outline: 2px solid var(--th-text);
     outline-offset: 2px;
     border-radius: 4px;
+}
+
+/* ---- open: sections on the page, split by hairlines ----
+ *
+ * The hub's shape. Panels that group settings or lists lose their box and
+ * sit on the page under a hairline; what you touch (buttons, fields,
+ * chips, the segmented controls) keeps its soft corner. The game card is
+ * the exception: it is the one surface the screen is about. */
+html[data-th-look="minimal"] .card:not(.playcard),
+html[data-th-look="minimal"] .list-group-item,
+html[data-th-look="minimal"] .accordion-item {
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(var(--th-accent-rgb), 0.12) !important;
+    border-radius: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+html[data-th-look="minimal"] .list-group { gap: 0; }
+html[data-th-look="minimal"] .card:not(.playcard) > .card-header,
+html[data-th-look="minimal"] .card:not(.playcard) > .card-body {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+/* The card's foot: a hairline, like every other line on the page. */
+html[data-th-look="minimal"] .playcard-footer {
+    border-top: 1px solid rgba(var(--th-accent-rgb), 0.12) !important;
+}
+/* On a phone the card is the screen, so it has no outline or corners of
+   its own (theme.css's .card border outranked the component's). */
+@media (max-width: 768px) {
+    html[data-th-look="minimal"] .playcard {
+        border: 0 !important;
+        border-radius: 0 !important;
+    }
 }

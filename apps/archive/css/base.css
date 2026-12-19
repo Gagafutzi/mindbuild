@@ -71,8 +71,8 @@
 
   --sidebar-w: 240px;
 
-  --font-display: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-  --font-body: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --font-display: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --font-body: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --font-mono: var(--mb-mono, ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace);
 }
 
@@ -331,11 +331,12 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
  * ------------------------------------------------------------------ */
 
 .panel {
-  margin-bottom: 20px;
-  padding: 20px 22px;
-  border: 1px solid var(--border);
+  margin-bottom: 0;
+  padding: 24px 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg-card);
+  background: none;
   /* Anchors land with a little air above them rather than flush on the edge,
      and below the top bar on a phone. */
   scroll-margin-top: 20px;
@@ -365,7 +366,7 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
   align-items: start;
 }
 
-.grid-2 > .panel { margin-bottom: 20px; }
+.grid-2 > .panel { margin-bottom: 0; }
 
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 
@@ -469,6 +470,8 @@ label { color: var(--text-secondary); font-size: 13px; }
 
 .drop {
   padding: 28px 24px;
+  margin-block: 8px 16px;
+  border-radius: var(--radius);
   border: 1.5px dashed var(--border-strong);
   text-align: center;
   transition: border-color .15s, background .15s;
@@ -521,7 +524,7 @@ label { color: var(--text-secondary); font-size: 13px; }
   padding: 12px 14px 12px 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: transparent;
   overflow: hidden;
   scroll-margin-top: 20px;
   transition: border-color .14s, background .14s;
@@ -536,7 +539,7 @@ label { color: var(--text-secondary); font-size: 13px; }
   background: var(--c, var(--text-muted));
 }
 
-.category-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+.category-card:hover { border-color: var(--border-strong); }
 
 .cat-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .cat-abbr { font-size: 13px; font-weight: 600; color: var(--text-primary); }
@@ -569,7 +572,7 @@ label { color: var(--text-secondary); font-size: 13px; }
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: transparent;
   transition: border-color .14s;
 }
 
@@ -612,7 +615,7 @@ tr:last-child td { border-block-end: 0; }
 #daysTable th {
   position: sticky;
   inset-block-start: 0;
-  background: var(--bg-card);
+  background: var(--bg);
   border-block-end-color: var(--border-strong);
   z-index: 1;
 }
@@ -983,7 +986,7 @@ button.tag:hover { color: var(--text-primary); border-color: var(--accent); }
 
   .main-content { margin: 0; padding: 72px 16px calc(88px + env(safe-area-inset-bottom)); }
   .page-header h2 { font-size: 22px; }
-  .panel { padding: 16px; scroll-margin-top: 64px; }
+  .panel { padding: 20px 0; scroll-margin-top: 64px; }
   .category-card, .chart { scroll-margin-top: 64px; }
 }
 

@@ -70,7 +70,7 @@
   --color-rose-300: var(--mb-bad, #b3261e);   --color-rose-400: var(--mb-bad, #b3261e);
   --color-amber-300: var(--mb-warn, #8a5a00); --color-amber-400: var(--mb-warn, #8a5a00);
 
-  --font-sans: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --font-sans: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --font-mono: var(--font-sans);
   --default-font-family: var(--font-sans);
 

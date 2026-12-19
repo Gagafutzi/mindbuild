@@ -85,7 +85,7 @@ const ChartRenderer = {
     const w = rect.width, h = rect.height;
     ctx.clearRect(0,0,w,h);
     if (!data || data.length < 2) {
-      ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '12px Inter, system-ui, sans-serif';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '12px Geist, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.fillText('No data yet', w/2, h/2);
       return;
     }
@@ -102,7 +102,7 @@ const ChartRenderer = {
     for (let i=0; i<=4; i++) {
       const y = pad.t + (h - pad.t - pad.b) * i / 4;
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w-pad.r, y); ctx.stroke();
-      ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '10px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '10px Geist, system-ui, sans-serif'; ctx.textAlign = 'right';
       ctx.fillText((maxY - range * i / 4).toFixed(1), pad.l - 6, y + 3);
     }
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
@@ -117,7 +117,7 @@ const ChartRenderer = {
     }
     ctx.fillStyle = color;
     data.forEach((d,i) => { ctx.beginPath(); ctx.arc(getX(i), getY(d.y), 3, 0, Math.PI*2); ctx.fill(); });
-    ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '10px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '10px Geist, system-ui, sans-serif'; ctx.textAlign = 'center';
     const step = Math.ceil(data.length / 6);
     data.forEach((d,i) => { if (i % step === 0) ctx.fillText(d.x, getX(i), h - 8); });
   },
@@ -145,7 +145,7 @@ const ChartRenderer = {
 
     if (!safeValues.length) {
       ctx.fillStyle = chartToken('--mb-ink-2', '#636363');
-      ctx.font = '12px Inter, system-ui, sans-serif';
+      ctx.font = '12px Geist, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('No data yet', w / 2, h / 2);
@@ -170,7 +170,7 @@ const ChartRenderer = {
     // Baseline/grid.
     ctx.strokeStyle = chartToken('--mb-line', '#e6e6e6');
     ctx.lineWidth = 1;
-    ctx.font = '9px Inter, system-ui, sans-serif';
+    ctx.font = '9px Geist, system-ui, sans-serif';
 
     for (let tick = 0; tick <= 4; tick++) {
       const y = pad.t + chartH * tick / 4;
@@ -196,13 +196,13 @@ const ChartRenderer = {
       ctx.fillRect(x, y, barW, barH);
 
       ctx.fillStyle = chartToken('--mb-ink', '#111111');
-      ctx.font = '10px Inter, system-ui, sans-serif';
+      ctx.font = '10px Geist, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
       ctx.fillText(value.toFixed(1), x + barW / 2, Math.max(pad.t + 10, y - 4));
 
       ctx.fillStyle = chartToken('--mb-ink-2', '#636363');
-      ctx.font = '9px Inter, system-ui, sans-serif';
+      ctx.font = '9px Geist, system-ui, sans-serif';
       ctx.textBaseline = 'top';
       const label = String(safeLabels[i] ?? '');
       ctx.fillText(label.length > 10 ? label.slice(0, 9) + '…' : label, x + barW / 2, h - pad.b + 8);

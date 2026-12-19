@@ -29,7 +29,7 @@
   --info-dim: rgba(var(--mb-ink-rgb, 17, 17, 17), .06);
   --ok: var(--mb-ok, #1f7a3e);
   --on-accent: var(--mb-on-accent, #ffffff);
-  --mono: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+  --mono: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
   --sans: var(--mono);
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -39,7 +39,7 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ict: #c4a1ff; } }
 :root[data-theme="dark"] { --ict: #c4a1ff; }
 
-body { font-family: var(--mb-font, "Inter", system-ui, sans-serif); font-variant-numeric: tabular-nums; background: var(--bg); color: var(--text); }
+body { font-family: var(--mb-font, "Geist", system-ui, sans-serif); font-variant-numeric: tabular-nums; background: var(--bg); color: var(--text); }
 input, select, textarea, button { font-family: inherit; }
 
 /* No status dots, no glows, no tracked capitals. */
@@ -302,10 +302,7 @@ hr.div { border-top-color: var(--border); }
 .c3-label span { font-family: inherit; color: var(--mb-ink, #111111); font-weight: 600; }
 .c3-tag span { color: var(--ax-3); }
 
-/* Check rows and chips (shared/minimal.css) inside this trainer's cards. The
-   card is the surface colour, so the list takes the ground colour and a hairline. */
-.card .mb-checklist, .sub-opts .mb-checklist { background: var(--mb-bg, #ffffff); border: 1px solid var(--border); }
-.mb-checklist { margin: 0; }
+/* Check rows: the shared open style stands; nothing is added around them. */
 .mb-checklist + .hint, .mb-checklist + p { margin-top: .5rem !important; }
 .mb-check strong { font-weight: 600; color: var(--text); }
 #beepTypeList > div + div, #switchOpList > div + div { border-top: 1px solid var(--border); }
@@ -316,3 +313,32 @@ hr.div { border-top-color: var(--border); }
 .standard-note { margin: .25rem 0 .5rem; }
 .sub-opts .mb-check small, .card .mb-check small { color: var(--text-dim); }
 .tab-panel:empty { display: none !important; }
+
+
+/* ============================================================
+   "Open" (round 3): no grey boxes around sections, hairlines between them,
+   soft corners only on controls. One soft panel per screen: the stimulus box
+   in a session, the summary strip on the results.
+   ============================================================ */
+.card { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; margin-bottom: 0; overflow: visible; padding: 4px 0 8px; }
+.card-head { background: transparent; border: 0; padding: 12px 0 4px; }
+.card-body { padding: 8px 0 12px; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--text-dim); }
+.sub-opts { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 12px 0 0; }
+.data-card { border-top: 1px solid var(--border); }
+.settings-fold > summary { background: transparent; }
+.settings-fold[open] > summary { margin-bottom: 0; }
+.callout { background: transparent; border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; padding: 10px 0; }
+#firstRun { background: transparent; border: 1px solid var(--border2); border-radius: 12px; padding: 12px 14px; }
+.experimental { border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 14px 0 0; }
+.profiles-panel { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.profile-row { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
+.stat-tile, .stat-block { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+.eq-stream { background: transparent; border-top: 1px solid var(--border); border-radius: 0; }
+.strip-box { background: transparent; border: 1px solid var(--border); }
+.trial-entry { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.pill, .pill-danger, .pill-info, .pill-warn, .pill-ict, #targetAccPill { background: transparent !important; border: 1px solid var(--border2) !important; }
+.modal-box { background: var(--surface); border: 0; border-radius: 16px; }
+.pm-cue span { background: transparent; }
+.pm-key { background: transparent; }
+#rrtPrompt { background: transparent !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; }

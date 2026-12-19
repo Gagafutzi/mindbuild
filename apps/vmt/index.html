@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Veridical Mapping Training Engine — Experimental</title>
-<link rel="stylesheet" href="../shared/minimal.css?v=3">
+<link rel="stylesheet" href="../shared/minimal.css?v=4">
 <style>
 :root{
   --bg:#080c14;--bg1:#0d1220;--bg2:#111827;--bg3:#1a2234;
@@ -239,7 +239,7 @@ tr.clickable{cursor:pointer}
 @media(max-width:900px){.two{grid-template-columns:1fr}.pick{grid-template-columns:1fr}.pick .arrow{display:none}}
 </style>
 <style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style><!-- The hub's look over this page's own, loaded last so it wins. -->
-<link href="hub-skin.css?v=6" rel="stylesheet">
+<link href="hub-skin.css?v=8" rel="stylesheet">
 </head>
 <body>
 <div id="app-wrapper">
@@ -2375,7 +2375,7 @@ const Dash = {
   },
   curve(){
     const cv=$('curve-canvas'), w=Math.max(300,cv.parentElement.clientWidth-36), h=200, c=setupCanvas(cv,w,h), ss=Store.sessions().filter(s=>s.fam===this.fam);
-    c.fillStyle=tok('--mb-surface','#f6f6f4'); c.fillRect(0,0,w,h); c.font='11px Inter, system-ui'; c.fillStyle=tok('--mb-ink-2','#636363');
+    c.fillStyle=tok('--mb-surface','#f6f6f4'); c.fillRect(0,0,w,h); c.font='11px Geist, system-ui'; c.fillStyle=tok('--mb-ink-2','#636363');
     if(!ss.length){ c.fillText('No session in this family yet.',12,h/2); return; }
     const pad={l:44,r:12,t:12,b:22}, n=ss.length, X=i=>pad.l+(n===1?0.5:i/(n-1))*(w-pad.l-pad.r);
     const mt=Math.max(...ss.map(s=>s.trials)), ym=Math.max(0.1,...ss.map(s=>s.med||0))*1.1, Y=v=>h-pad.b-v/ym*(h-pad.t-pad.b);

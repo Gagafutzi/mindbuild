@@ -7,9 +7,9 @@
    heavier selector. Every var(--mb-…) has its light value as a fallback.
    ============================================================ */
 
-html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-family: var(--mb-font, "Inter", system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-family: var(--mb-font, "Geist", system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
 body { font-size: 15px; }
-.font-mono, code, pre, kbd { font-family: var(--mb-font, "Inter", system-ui, sans-serif) !important; font-variant-numeric: tabular-nums; }
+.font-mono, code, pre, kbd { font-family: var(--mb-font, "Geist", system-ui, sans-serif) !important; font-variant-numeric: tabular-nums; }
 .text-primary { color: var(--mb-ink, #111111) !important; }
 .shadow-lg, .shadow-2xl, .shadow-inner, .shadow-md, .shadow-xl { box-shadow: none !important; }
 .uppercase { text-transform: none !important; }
@@ -56,3 +56,12 @@ select, input[type="number"], input[type="text"] { background: var(--mb-bg, #fff
 
 /* The board: a quiet panel with a hairline grid */
 .pn-board { background-color: var(--mb-surface, #f6f6f4); border: 1px solid var(--mb-line, #e6e6e6); }
+
+/* ---- Open: sections sit on the page, hairlines between, one grey panel ---- */
+.bg-gray-800 { background-color: transparent !important; border-radius: 0; box-shadow: none; }
+.pn-panel { background-color: var(--mb-surface, #f6f6f4) !important; border-radius: 16px; }
+.pn-list { border-top: 1px solid var(--mb-line, #e6e6e6); border-bottom: 1px solid var(--mb-line, #e6e6e6); }
+.pn-list > .pn-row + .pn-row { border-top: 1px solid var(--mb-line, #e6e6e6); }
+.bg-gray-900.rounded-lg:not(.pn-board) { background-color: transparent !important; border-radius: 0; padding-left: 0; padding-right: 0; border-top: 1px solid var(--mb-line, #e6e6e6); }
+.pn-board { border-radius: 12px; }
+.border-gray-700 { border-color: var(--mb-line, #e6e6e6) !important; }

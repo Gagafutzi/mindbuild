@@ -29,8 +29,8 @@ html body[data-theme="dark"] {
   --amber-dim: color-mix(in srgb, var(--mb-warn, #8a5a00) 14%, transparent);
   --red: var(--mb-bad, #b3261e);
   --red-dim: color-mix(in srgb, var(--mb-bad, #b3261e) 14%, transparent);
-  --font-mono: var(--mb-font, "Inter", system-ui, sans-serif);
-  --font-sans: var(--mb-font, "Inter", system-ui, sans-serif);
+  --font-mono: var(--mb-font, "Geist", system-ui, sans-serif);
+  --font-sans: var(--mb-font, "Geist", system-ui, sans-serif);
   --shell: 560px;
   color-scheme: light dark;
 }
@@ -38,7 +38,7 @@ html body[data-theme="dark"] {
 /* The hub bar carries the theme control; the trainer's own toggle is redundant. */
 #theme-toggle { display: none !important; }
 
-html, body { font-family: var(--mb-font, "Inter", system-ui, sans-serif); }
+html, body { font-family: var(--mb-font, "Geist", system-ui, sans-serif); }
 body { font-size: 15px; -webkit-font-smoothing: antialiased; }
 button, input, select { font-family: inherit; }
 ::-webkit-scrollbar-thumb { border-radius: 3px; }
@@ -47,8 +47,8 @@ button, input, select { font-family: inherit; }
 .setup-wrap { padding: 16px 16px 0; align-items: center; }
 .setup-wrap > * { flex-shrink: 0; }
 .setup-header { padding: 8px 0 14px; text-align: left; width: 100%; max-width: var(--shell); }
-.setup-header h1 { font-family: var(--mb-font, "Inter", sans-serif); font-size: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--mb-ink, #111); text-transform: none; }
-.setup-header .subtitle { font-family: var(--mb-font, "Inter", sans-serif); font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); margin-top: 2px; }
+.setup-header h1 { font-family: var(--mb-font, "Geist", sans-serif); font-size: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--mb-ink, #111); text-transform: none; }
+.setup-header .subtitle { font-family: var(--mb-font, "Geist", sans-serif); font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); margin-top: 2px; }
 
 .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 12px 8px; background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 16px; margin-bottom: 12px; }
 .stat-chip .val { font-family: var(--mb-font, sans-serif); font-size: 22px; font-weight: 600; color: var(--mb-ink, #111); font-variant-numeric: tabular-nums; }
@@ -221,4 +221,23 @@ select:focus, input:focus { border-color: var(--mb-ink, #111); outline: none; }
 .modality-breakdown .break-row .mod-name { gap: 6px; }
 .control-row input[type="range"] { width: 120px !important; }
 .accordion-body { transition: none; }
-.accordion-inner .mb-checklist { background: var(--mb-bg, #fff); }
+
+/* ---- Open: sections on the page, hairlines between, one grey panel (the stats strip) ---- */
+.primary-panel, .accordion-header, .accordion-inner { background: transparent; border-radius: 0; }
+.primary-panel { border-top: 1px solid var(--mb-line, #e6e6e6); padding: 16px 0; margin-bottom: 0; }
+.accordion { margin-bottom: 0; border-top: 1px solid var(--mb-line, #e6e6e6); }
+.accordion-header { padding: 0; }
+.accordion-header:hover { background: transparent; }
+.accordion-inner { padding: 0 0 16px; }
+.accordion.open .accordion-header { border-radius: 0; }
+.mode-cards, .stimulus-primary-grid { background: transparent; border-radius: 0; border-top: 1px solid var(--mb-line, #e6e6e6); border-bottom: 1px solid var(--mb-line, #e6e6e6); }
+.mode-card, .stimulus-feature-card { padding-left: 0; }
+.custom-panel, .anime-submode-panel { background: transparent; border: 0; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; padding: 12px 0; }
+.control-row:last-child { border-bottom: 0; }
+.results-panel { background: transparent; padding: 0; }
+.results-grid { background: var(--mb-surface, #f6f6f4); border-radius: 16px; padding: 12px; margin-bottom: 16px; }
+.result-card { background: transparent; padding: 6px 8px; }
+.modality-breakdown { background: transparent; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; }
+.modality-breakdown .break-row { padding-left: 0; padding-right: 0; }
+.chart-container { background: transparent; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; }
+.stats-bar { margin-bottom: 8px; }

@@ -187,7 +187,7 @@ const App: React.FC = () => {
             <p className="mb-5 text-base text-gray-400">
               High-fidelity sensory buffering and working memory.
             </p>
-            <div className="grid grid-cols-3 gap-2 mb-4 p-3 bg-gray-800 rounded-2xl text-center" aria-label="Your numbers">
+            <div className="grid grid-cols-3 gap-2 mb-4 p-3 pn-panel text-center" aria-label="Your numbers">
               <div><div className="text-2xl font-semibold tabular-nums">{performanceHistory.length}</div><div className="text-xs text-gray-400">Sessions</div></div>
               <div><div className="text-2xl font-semibold tabular-nums">{bestN || '–'}</div><div className="text-xs text-gray-400">Best N</div></div>
               <div><div className="text-2xl font-semibold tabular-nums">{last && last.accuracy !== undefined ? `${Math.round(last.accuracy * 100)}%` : '–'}</div><div className="text-xs text-gray-400">Last accuracy</div></div>
@@ -199,7 +199,7 @@ const App: React.FC = () => {
             >
               Start
             </button>
-            <div className="bg-gray-800 rounded-2xl overflow-hidden divide-y divide-gray-700">
+            <div className="pn-list">
               <button onClick={handleStartCalibration} className="pn-row">Calibrate<span aria-hidden="true">›</span></button>
               <button onClick={() => setGameState(GameState.Settings)} className="pn-row">Settings<span aria-hidden="true">›</span></button>
               <button onClick={() => setGameState(GameState.Performance)} className="pn-row">Performance<span aria-hidden="true">›</span></button>
@@ -222,7 +222,7 @@ const App: React.FC = () => {
           <div className="w-full max-w-md">
             <h2 className="text-3xl font-semibold mb-4 text-ink">Session complete</h2>
             {lastSessionStats ? (
-                <div className="p-5 bg-gray-800 rounded-2xl mx-auto mb-6 text-left">
+                <div className="p-5 pn-panel mx-auto mb-6 text-left">
                     <h3 className="text-lg font-semibold mb-4">Round summary</h3>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-base">
                         <span className="font-semibold text-gray-400">Accuracy:</span>

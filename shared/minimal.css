@@ -22,25 +22,28 @@
    The Archive keeps a copy of these values in apps/archive/css/base.css (it
    ships on its own too, without this file); test/run.js checks the copy. */
 
+/* Geist, bundled: picked over Inter for a crisper, slightly narrower face
+   that reads as precise, and over the system font because the app runs
+   offline in the APK and has to look the same on every phone. */
 @font-face {
-  font-family: "Inter";
+  font-family: "Geist";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("fonts/geist-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
                  U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
                  U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Inter";
+  font-family: "Geist";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  src: url("fonts/geist-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
                  U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-                 U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+                 U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
@@ -68,7 +71,7 @@
   --mb-radius-sm: 8px;
   --mb-radius: 12px;
   --mb-radius-lg: 16px;
-  --mb-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mb-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mb-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
@@ -218,6 +221,26 @@
   outline-offset: 2px;
 }
 
+/* ---- the page's shape: open ---- *
+ *
+ * Lists and sections sit on the page itself, split by hairlines, with no
+ * boxes round them. Only what you touch keeps a soft corner: buttons,
+ * fields, segmented controls, chips, a Continue-style row. A screen may keep
+ * ONE soft grey panel for the thing it is about (the hub's Today, a
+ * trainer's stats or its question), so the eye has somewhere to land.
+ *
+ *   <section class="mb-section">…</section>   a hairline above, room below
+ *   <div class="mb-panel">…</div>            the one highlight            */
+.mb-section {
+  border-top: 1px solid var(--mb-line);
+  padding: 16px 0;
+}
+.mb-panel {
+  background: var(--mb-surface);
+  border-radius: var(--mb-radius-lg);
+  padding: 16px;
+}
+
 /* ---- choosing: check rows, and chips for short labels ---- *
  *
  * The native box is gone; the whole row (or chip) is the control, and the
@@ -240,9 +263,8 @@
 .mb-checklist {
   margin: 0;
   padding: 0;
-  background: var(--mb-surface);
-  border-radius: var(--mb-radius-lg);
-  overflow: hidden;
+  border-top: 1px solid var(--mb-line);
+  border-bottom: 1px solid var(--mb-line);
 }
 .mb-check {
   box-sizing: border-box;
@@ -251,7 +273,7 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 10px 0;
   font: 400 15px/1.35 var(--mb-font);
   color: var(--mb-ink-2);
   cursor: pointer;
@@ -261,7 +283,7 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 16px;
+  left: 0;
   right: 0;
   border-top: 1px solid var(--mb-line);
 }
@@ -293,7 +315,7 @@
 .mb-check:has(input:checked)::after { visibility: visible; }
 .mb-check:has(input:focus-visible) { outline: 2px solid var(--mb-ink); outline-offset: -2px; }
 .mb-check:has(input:disabled) { opacity: .45; cursor: default; }
-@media (hover: hover) { .mb-check:hover { background: var(--mb-surface-2); } }
+@media (hover: hover) { .mb-check:hover { background: var(--mb-surface); } }
 
 .mb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .mb-chip { position: relative; display: inline-flex; }

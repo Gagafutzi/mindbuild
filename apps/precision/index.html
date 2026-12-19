@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Precision N-Back</title>
-    <link rel="stylesheet" href="../shared/minimal.css?v=3" />
+    <link rel="stylesheet" href="../shared/minimal.css?v=4" />
     <!-- Vendored, not fetched. Everything below is a Tailwind utility class
          and this script is what turns them into CSS at run time, so without it
          the page is not "missing a stylesheet" — it is unstyled boxes. Pinned
@@ -29,7 +29,7 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['var(--mb-font, "Inter")', 'Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+              sans: ['var(--mb-font, "Geist")', 'Geist', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
             },
             colors: {
               ink: 'var(--mb-ink, #111111)',
@@ -112,7 +112,7 @@
        entries resolved nothing and were never requested — but they are the
        first thing anyone auditing this page for network calls would find, and
        a dead pointer at a CDN is worse than no pointer at all. -->
-  <link rel="stylesheet" href="./hub-skin.css?v=1" />
+  <link rel="stylesheet" href="./hub-skin.css?v=2" />
   <script src="../shared/theme.js?v=2"></script>
   <script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>

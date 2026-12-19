@@ -21,7 +21,7 @@
   --h-bad: var(--mb-bad, #b3261e);
   --h-line: var(--mb-line-strong, #c9c9c9);
   --h-line-soft: var(--mb-line, #e6e6e6);
-  --h-font: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --h-font: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 }
 
 /* The harness declares itself dark; the tokens decide here. */

@@ -17,7 +17,7 @@
   --gold-2: var(--mb-ink, #111111);
   --button: var(--mb-accent, #111111);
   --line: var(--mb-line, #e6e6e6);
-  --font: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --font: var(--mb-font, "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   color-scheme: light dark;
 }
 html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font: 400 15px/1.55 var(--font); }
@@ -26,7 +26,7 @@ html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); f
 h1 { margin: 0 0 .3rem; font-size: 28px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.15; color: var(--mb-ink, #111111); }
 .sub { margin: 0 0 1rem; color: var(--mb-ink-2, #636363); font-size: 15px; }
 
-.panel { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 16px; padding: 1rem; }
+.panel { background: transparent; border: 0; border-radius: 0; padding: 0; }
 
 /* Start above the fold: summary, Start, then everything else folded. */
 .summary-line { margin: 0 0 .8rem; }
@@ -35,8 +35,9 @@ h1 { margin: 0 0 .3rem; font-size: 28px; font-weight: 600; letter-spacing: 0; te
 .note { margin: .8rem 0 0; font-size: 13px; color: var(--mb-ink-2, #636363); }
 .tip { margin: .8rem 0 0; font-size: 13px; color: var(--mb-ink-2, #636363); }
 
-.how, .settings { margin: 0 0 .8rem; background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 12px; padding: 0 .9rem; }
-.settings { margin: .8rem 0 0; }
+.how, .settings { margin: 0; background: transparent; border: 0; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; padding: 0; }
+.settings { margin: .8rem 0 0; border-bottom: 1px solid var(--mb-line, #e6e6e6); }
+.how { margin-bottom: 1rem; }
 .how summary, .settings summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; color: var(--mb-ink, #111111); font-weight: 500; font-size: 15px; list-style: none; }
 .how summary::-webkit-details-marker, .settings summary::-webkit-details-marker { display: none; }
 .how summary::after, .settings summary::after { content: "+"; margin-left: auto; color: var(--mb-ink-2, #636363); font-size: 20px; }
