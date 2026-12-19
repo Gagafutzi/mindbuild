@@ -1,0 +1,344 @@
+/* ------------------------------------------------------------------ *
+ * The minimal look: the hub's, worn by the presets that say so        *
+ * ------------------------------------------------------------------ *
+ *
+ * Colours come from the theme variables like every other theme's. What is
+ * here is the part a variable cannot carry — capitals, tracking, glows,
+ * weights — scoped to html[data-th-look="minimal"], which ThemeService sets
+ * from the theme's `look`, so the other presets keep their own character.
+ *
+ * Global rather than in the components on purpose: game.component.css sits
+ * at its 8 kB budget, and these are overrides of global rules anyway.
+ */
+
+/* Inter, bundled: the app works offline, in the APK and on a plane. */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../../fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+/* ---- ground and type ---- */
+
+html[data-th-look="minimal"] {
+    /* thickstrap's hard offset shadow under buttons and panels, sized to nought. */
+    --shadow-size-xs: 0px;
+    --shadow-size-sm: 0px;
+    --shadow-size-md: 0px;
+    --shadow-size-lg: 0px;
+    /* Hairlines rather than a tinted accent border. */
+    --th-border: var(--th-border-width) solid rgba(var(--th-accent-rgb), 0.14);
+    --th-bloom: none;
+}
+
+html[data-th-look="minimal"] body {
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+}
+
+html[data-th-look="minimal"] h1,
+html[data-th-look="minimal"] h2,
+html[data-th-look="minimal"] h3 { font-weight: 600; letter-spacing: -0.015em; }
+
+/* Labels in sentence case, untracked: capitals spaced out read as decoration,
+   and every label here is something to read. */
+html[data-th-look="minimal"] .mode-tag,
+html[data-th-look="minimal"] .review__title,
+html[data-th-look="minimal"] .great-title,
+html[data-th-look="minimal"] .brand,
+html[data-th-look="minimal"] .dash__head,
+html[data-th-look="minimal"] .dash__table th,
+html[data-th-look="minimal"] .settings__group,
+html[data-th-look="minimal"] .adv__group,
+html[data-th-look="minimal"] .wiz__title,
+html[data-th-look="minimal"] .verdict-box,
+html[data-th-look="minimal"] .verdict-box__note {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* ---- panels: flat, hairline, no glow ---- */
+
+html[data-th-look="minimal"] .card,
+html[data-th-look="minimal"] .modal-content,
+html[data-th-look="minimal"] .dropdown-menu,
+html[data-th-look="minimal"] .list-group-item,
+html[data-th-look="minimal"] .accordion-item,
+html[data-th-look="minimal"] .toast {
+    box-shadow: none !important;
+}
+
+/* ---- buttons ---- */
+
+html[data-th-look="minimal"] .btn {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    box-shadow: none !important;
+    transform: none !important;
+    border-color: rgba(var(--th-accent-rgb), 0.22);
+    background: transparent;
+}
+
+html[data-th-look="minimal"] .btn:hover {
+    background: rgba(var(--th-accent-rgb), 0.06);
+    border-color: rgba(var(--th-accent-rgb), 0.4);
+}
+
+/* One filled button per screen, in the accent with the ground for ink: the
+   accent is near-black or a hue kept at 4.6:1 on white (and the mirror in
+   dark), so the ground reads on it either way. */
+html[data-th-look="minimal"] .btn-primary {
+    background: var(--th-accent) !important;
+    border-color: var(--th-accent) !important;
+    color: var(--th-bg) !important;
+    font-weight: 600;
+}
+html[data-th-look="minimal"] .btn-primary:hover { opacity: 0.88; }
+
+/* ---- fields ---- */
+
+html[data-th-look="minimal"] .form-control,
+html[data-th-look="minimal"] .form-select,
+html[data-th-look="minimal"] textarea,
+html[data-th-look="minimal"] select,
+html[data-th-look="minimal"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) {
+    background: var(--th-panel) !important;
+    border: 1px solid rgba(var(--th-accent-rgb), 0.22) !important;
+    border-radius: calc(var(--th-radius) * 0.75) !important;
+    min-height: 44px;
+}
+
+html[data-th-look="minimal"] input[type="checkbox"]:not(:checked),
+html[data-th-look="minimal"] input[type="radio"]:not(:checked) {
+    background: var(--th-panel) !important;
+    border-color: rgba(var(--th-accent-rgb), 0.4) !important;
+}
+
+/* ---- the answer pair ---- */
+
+/* Two equal halves of the width, tall enough for a thumb under a countdown,
+   in sentence case. Green and red stay as the border and the word, with the
+   lightest fill, so neither is louder than the other. */
+html[data-th-look="minimal"] .playcard-footer .answer {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 16rem;
+}
+html[data-th-look="minimal"] .answer__face {
+    min-height: 3.5rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 1.05rem;
+    border-width: 1.5px;
+}
+
+/* ---- verdict: a quiet strip, not a glowing banner ---- */
+
+html[data-th-look="minimal"] .verdict-box {
+    box-shadow: none !important;
+    border-block-end-width: 1px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* ---- the two corner buttons ---- */
+
+/* Flat discs on the ground, a hairline round them, no blur behind. */
+html[data-th-look="minimal"] .nav-toggle,
+html[data-th-look="minimal"] .fs-toggle {
+    background: var(--th-bg) !important;
+    border-color: rgba(var(--th-accent-rgb), 0.16) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* ---- the card ---- */
+
+/* No accent sheen: on white it was a grey veil over the question. */
+html[data-th-look="minimal"] .playcard-body { background-image: none; }
+
+html[data-th-look="minimal"] .mode-tag { font-size: 13px; color: var(--th-text-dim); }
+
+/* On a phone the card is the whole screen, and the two corner buttons sit
+   over its first line; the body starts below them instead. */
+@media (max-width: 768px) {
+    html[data-th-look="minimal"] .playcard-body { padding-top: 60px; }
+}
+
+/* ---- choosing several: check rows ----
+ *
+ * The same rows as shared/minimal.css's .mb-check, drawn from the markup
+ * this app already has: a label holding its input. The box is gone, the
+ * input covers the row (still focusable, still what Angular listens to), and
+ * a tick on the right says what is on; what is off is greyed. */
+html[data-th-look="minimal"] label:has(> input[type="checkbox"]),
+html[data-th-look="minimal"] label:has(> input[type="radio"]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 0;
+    color: var(--th-text-dim);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+html[data-th-look="minimal"] label:has(> input[type="checkbox"]) + label:has(> input[type="checkbox"]),
+html[data-th-look="minimal"] label:has(> input[type="radio"]) + label:has(> input[type="radio"]) {
+    border-top: 1px solid rgba(var(--th-accent-rgb), 0.1);
+}
+html[data-th-look="minimal"] label > input[type="checkbox"],
+html[data-th-look="minimal"] label > input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+}
+html[data-th-look="minimal"] label:has(> input[type="checkbox"]) > :not(input),
+html[data-th-look="minimal"] label:has(> input[type="radio"]) > :not(input) { flex: 1; min-width: 0; }
+html[data-th-look="minimal"] label:has(> input[type="checkbox"])::after,
+html[data-th-look="minimal"] label:has(> input[type="radio"])::after {
+    content: "";
+    flex: none;
+    inline-size: 12px;
+    block-size: 7px;
+    margin-inline-end: 4px;
+    border-left: 2px solid var(--th-accent);
+    border-bottom: 2px solid var(--th-accent);
+    transform: rotate(-45deg) translateY(-2px);
+    visibility: hidden;
+}
+html[data-th-look="minimal"] label:has(> input:checked) { color: var(--th-text); }
+html[data-th-look="minimal"] label:has(> input:checked)::after { visibility: visible; }
+html[data-th-look="minimal"] label:has(> input:focus-visible) {
+    outline: 2px solid var(--th-text);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+html[data-th-look="minimal"] label:has(> input:disabled) { opacity: 0.45; cursor: default; }
+html[data-th-look="minimal"] label.form-check { padding-left: 0; }
+
+/* The Listen page's modes: one column of rows, not two of wrapped boxes. */
+html[data-th-look="minimal"] .listen__modes { display: block; columns: auto; }
+
+/* ---- choosing one of a few short options: chips ----
+ *
+ * Game mode, carousel advancement and the timer are three short words each,
+ * and the input sits beside its label there rather than inside it, so the
+ * label (for=) is the chip. */
+html[data-th-look="minimal"] .game-mode-choices,
+html[data-th-look="minimal"] .timer-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+html[data-th-look="minimal"] .game-mode-choice,
+html[data-th-look="minimal"] .timer-choice { position: relative; margin: 0; padding: 0; }
+html[data-th-look="minimal"] .game-mode-choice > input,
+html[data-th-look="minimal"] .timer-choice > input {
+    position: absolute;
+    opacity: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    pointer-events: none;
+}
+html[data-th-look="minimal"] .game-mode-choice > label,
+html[data-th-look="minimal"] .timer-choice > label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid rgba(var(--th-accent-rgb), 0.28);
+    border-radius: 999px;
+    background: var(--th-bg);
+    color: var(--th-text);
+    font-weight: 500;
+    cursor: pointer;
+}
+/* !important to outrank theme.css, which paints any checked input's label in
+   the accent — on a chip filled with the accent, that is ink on ink. */
+html[data-th-look="minimal"] .game-mode-choice > input:checked + label,
+html[data-th-look="minimal"] .timer-choice > input:checked + label {
+    background: var(--th-accent);
+    border-color: var(--th-accent);
+    color: var(--th-bg) !important;
+    font-weight: 500;
+}
+html[data-th-look="minimal"] .game-mode-choice > input:checked + label::before,
+html[data-th-look="minimal"] .timer-choice > input:checked + label::before {
+    content: "";
+    inline-size: 9px;
+    block-size: 5px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg) translateY(-1px);
+}
+html[data-th-look="minimal"] .game-mode-choice > input:focus-visible + label,
+html[data-th-look="minimal"] .timer-choice > input:focus-visible + label {
+    outline: 2px solid var(--th-text);
+    outline-offset: 2px;
+}
+
+/* Bootstrap's own pairing, a .form-check holding an input and then its
+   label (the intro's and the tutorial's two options): the same row, with the
+   box laid over the whole of it. */
+html[data-th-look="minimal"] .form-check:has(> input[type="checkbox"] + label),
+html[data-th-look="minimal"] .form-check:has(> input[type="radio"] + label) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 0;
+}
+html[data-th-look="minimal"] .form-check + .form-check:has(> input + label) {
+    border-top: 1px solid rgba(var(--th-accent-rgb), 0.1);
+}
+html[data-th-look="minimal"] .form-check > input[type="checkbox"],
+html[data-th-look="minimal"] .form-check > input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    float: none;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    cursor: pointer;
+}
+html[data-th-look="minimal"] .form-check > input + label {
+    flex: 1;
+    min-width: 0;
+    color: var(--th-text-dim);
+    font-weight: 400;
+}
+html[data-th-look="minimal"] .form-check > input:checked + label { color: var(--th-text) !important; font-weight: 400; }
+html[data-th-look="minimal"] .form-check:has(> input + label)::after {
+    content: "";
+    flex: none;
+    inline-size: 12px;
+    block-size: 7px;
+    margin-inline-end: 4px;
+    border-left: 2px solid var(--th-accent);
+    border-bottom: 2px solid var(--th-accent);
+    transform: rotate(-45deg) translateY(-2px);
+    visibility: hidden;
+}
+html[data-th-look="minimal"] .form-check:has(> input:checked + label)::after { visibility: visible; }
+html[data-th-look="minimal"] .form-check:has(> input:focus-visible) {
+    outline: 2px solid var(--th-text);
+    outline-offset: 2px;
+    border-radius: 4px;
+}

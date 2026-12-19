@@ -156,6 +156,10 @@ export class ListenComponent implements OnDestroy {
         if (this.audio) this.audio.playbackRate = this.settings.speed;
     }
     isOn(t: EnumQuestionType) { return this.settings.types.includes(t); }
+    /* All, or back to the defaults. Not "none": the list is never empty (see
+       toggle), so the second shortcut is the starting set instead. */
+    allTypes() { this.settings.types = [...LISTEN_TYPES]; this.save(); }
+    defaultTypes() { this.settings.types = [...DEFAULTS.types]; this.save(); }
     toggle(t: EnumQuestionType, e?: Event) {
         const on = this.isOn(t);
         if (on && this.settings.types.length === 1) {

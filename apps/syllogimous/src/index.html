@@ -26,11 +26,16 @@
         for (var name in themeVars) {
           document.documentElement.style.setProperty(name, themeVars[name]);
         }
+        if (themeVars['--th-look']) document.documentElement.setAttribute('data-th-look', themeVars['--th-look']);
       }
     } catch (e) { /* corrupt or unavailable storage: fall back to the defaults */ }
   </script>
   <title>Loosh Syllogimous</title>
   <base href="/">
+  <!-- The hub's theme script, for its accent and its light or dark: inside
+       mindbuild it sits at ../shared/. Standalone it is not there, and the
+       default theme follows the phone with no accent instead. -->
+  <script src="../shared/theme.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="mobile-web-app-capable" content="yes">
   <!-- SVG first: browsers that understand it prefer it, and it is the only

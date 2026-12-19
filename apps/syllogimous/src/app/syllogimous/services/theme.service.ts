@@ -12,7 +12,7 @@ export type ThemeKey =
     | "bg" | "bg2" | "panel" | "accent" | "accent2" | "text" | "textDim"
     | "ok" | "bad" | "okInk" | "badInk" | "answerShape" | "answerFill"
     | "radius" | "gap" | "borderWidth" | "panelAlpha" | "blur" | "glow" | "dimStrength"
-    | "font" | "fontSize" | "wallpaper";
+    | "font" | "fontSize" | "wallpaper" | "look";
 
 export interface ThemeControl {
     key: ThemeKey;
@@ -84,16 +84,63 @@ const MOONLIT: Theme = {
     answerShape: "none", answerFill: 12, dimStrength: 100,
     radius: 14, gap: 14, borderWidth: 1, panelAlpha: 0.55, blur: 14, glow: 10,
     fontSize: 15,
+    /*
+     * Which family of rules in the global stylesheets this theme wears, as a
+     * data-th-look attribute on <html>. Not a knob: some of a look is shape
+     * rather than colour — whether labels are capitals, whether a button
+     * glows — and a variable cannot switch a rule off. "classic" is every
+     * theme this app had before the minimal one.
+     */
+    look: "classic",
     font: `"JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace`,
     wallpaper:
         "radial-gradient(1200px 700px at 70% -10%, #0e2c3f 0%, transparent 60%), " +
         "radial-gradient(900px 600px at 10% 110%, #0a1e30 0%, transparent 55%)",
 };
 
+/*
+ * The hub's look: white ground, near-black ink, one grey, hairlines, Inter.
+ * Every value is shared/minimal.css's, so the game reads as the same
+ * application as the hub around it. True and false keep green and red —
+ * they are also the verdict's colours — but at the lightest fill, so the
+ * two buttons are equal outlined faces rather than two loud blocks.
+ */
+const MINIMAL_LIGHT: Theme = {
+    ...MOONLIT,
+    bg: "#ffffff", bg2: "#f6f6f4", panel: "#ffffff",
+    accent: "#111111", accent2: "#3a3a3a",
+    text: "#111111", textDim: "#636363",
+    ok: "#1f7a3e", bad: "#b3261e", okInk: "#1f7a3e", badInk: "#b3261e",
+    answerShape: "none", answerFill: 8,
+    radius: 12, gap: 12, borderWidth: 1, panelAlpha: 1, blur: 0, glow: 0,
+    fontSize: 16, look: "minimal",
+    font: `"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
+    wallpaper: "none",
+};
+
+/* Its twin, the hub's dark values: black, not grey, so a phone's OLED is off. */
+const MINIMAL_DARK: Theme = {
+    ...MINIMAL_LIGHT,
+    bg: "#000000", bg2: "#161618", panel: "#161618",
+    accent: "#f2f2f2", accent2: "#d0d0d0",
+    text: "#f2f2f2", textDim: "#9e9ea4",
+    ok: "#4ade80", bad: "#ff6b60", okInk: "#4ade80", badInk: "#ff6b60",
+};
+
 /** Presets are plain data — each is just a partial override of the default. */
 export const THEME_PRESETS: Record<string, Theme> = {
     /*
-     * The hub's look, for anyone who reaches this app through mindbuild.
+     * Not one palette but the hub's choice: minimal light or minimal dark,
+     * whichever mindbuild is set to (or the phone, if it is set to follow
+     * it), with the hub's accent when one is chosen. ThemeService resolves it
+     * on every apply; the entry here is the light half, which is what it is
+     * outside the hub with nothing chosen.
+     */
+    "Mindbuild (default)": MINIMAL_LIGHT,
+    "Minimal light": MINIMAL_LIGHT,
+    "Minimal dark": MINIMAL_DARK,
+    /*
+     * The hub's look until it went light: kept for anyone who liked it.
      *
      * Syllogimous is framed by that page, and two different dark schemes
      * either side of an iframe border read as two applications rather than
@@ -114,7 +161,7 @@ export const THEME_PRESETS: Record<string, Theme> = {
      * the palette and is held apart from the sage on hue and on lightness, so
      * the pair survives a glance under time pressure.
      */
-    "Mindbuild (default)": {
+    "Sage": {
         ...MOONLIT,
         bg: "#080d0b", bg2: "#0d1512", panel: "#0f1713",
         accent: "#8fbda4", accent2: "#b7d8c5",
@@ -284,6 +331,9 @@ export const DEFAULT_PRESET = "Mindbuild (default)";
 const DEFAULT_THEME = THEME_PRESETS[DEFAULT_PRESET];
 
 const LS_THEME = "syllogimous-theme";
+/* The hub's own keys, read so the default can follow it (shared/theme.js). */
+const HUB_MODE = "mindbuild.theme.mode";
+const HUB_HUE = "mindbuild.theme.hue";
 /** Resolved CSS declarations, replayed by the boot script in index.html. */
 const LS_THEME_VARS = "syllogimous-theme-vars";
 
@@ -297,9 +347,58 @@ export class ThemeService {
      */
     theme: Theme = { ...DEFAULT_THEME };
 
+    /*
+     * True while the default is in force. It is not a palette but the hub's
+     * choice of light or dark, so it is resolved again whenever the hub's
+     * mode or accent changes or the phone switches, and it is never saved:
+     * nothing in storage is what "follow the hub" looks like there.
+     */
+    following = true;
+
     constructor() {
         this.load();
         this.apply();
+        this.listen();
+    }
+
+    /** The hub's light or dark: its stored choice, or else the phone's. */
+    private hubMode(): "light" | "dark" {
+        const hub = (globalThis as any).HubTheme;
+        if (hub && typeof hub.resolved === "function") return hub.resolved();
+        let stored: string | null = null;
+        try { stored = localStorage.getItem(HUB_MODE); } catch { /* private mode */ }
+        if (stored === "light" || stored === "dark") return stored;
+        const mm = typeof window !== "undefined" && window.matchMedia
+            ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+        return mm && mm.matches ? "dark" : "light";
+    }
+
+    /**
+     * The default, resolved: minimal light or dark, with the hub's accent.
+     *
+     * The accent comes from shared/theme.js when the hub has loaded it, which
+     * it does wherever this runs inside mindbuild; it searches each hue's
+     * lightness for contrast in each mode, and a second copy of that search
+     * here would be a second answer to drift from. Standalone there is no hub
+     * and no accent, and the near-black or near-white stands.
+     */
+    private followed(): Theme {
+        const mode = this.hubMode();
+        const base = mode === "dark" ? MINIMAL_DARK : MINIMAL_LIGHT;
+        const hub = (globalThis as any).HubTheme;
+        const a = hub && typeof hub.accent === "function" ? hub.accent(hub.hue(), mode) : null;
+        return a ? { ...base, accent: a.accent, accent2: a.accent } : { ...base };
+    }
+
+    /** Repaint the default when the hub's mode or accent, or the phone, moves. */
+    private listen() {
+        if (typeof window === "undefined" || !window.addEventListener) return;
+        const again = () => { if (this.following) { this.theme = this.followed(); this.apply(); } };
+        window.addEventListener("storage", e => {
+            if (e.key === HUB_MODE || e.key === HUB_HUE || e.key === null) again();
+        });
+        const mm = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+        if (mm && mm.addEventListener) mm.addEventListener("change", again);
     }
 
     /**
@@ -438,7 +537,14 @@ export class ThemeService {
                 : this.mix(color, String(theme.text), strength);
         });
 
+        /*
+         * The look switches whole rules on and off, so it is an attribute,
+         * not a variable. It rides in the variables blob as well, so the boot
+         * script in index.html can set the attribute before Angular has.
+         */
+        vars["--th-look"] = String(theme.look ?? "classic");
         for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+        if (root.setAttribute) root.setAttribute("data-th-look", vars["--th-look"]);
 
         /*
          * Stash the resolved declarations for the boot script in index.html.
@@ -452,7 +558,9 @@ export class ThemeService {
         try { localStorage.setItem(LS_THEME_VARS, JSON.stringify(vars)); } catch { /* private mode */ }
     }
 
+    /* Editing a knob makes the theme somebody's own: it stops following. */
     set(key: ThemeKey, value: string | number) {
+        this.following = false;
         this.theme = { ...this.theme, [key]: value };
         this.apply();
         this.save();
@@ -461,7 +569,8 @@ export class ThemeService {
     usePreset(name: string) {
         const preset = THEME_PRESETS[name];
         if (!preset) return;
-        this.theme = { ...preset };
+        this.following = name === DEFAULT_PRESET;
+        this.theme = this.following ? this.followed() : { ...preset };
         this.apply();
         this.save();
     }
@@ -469,24 +578,41 @@ export class ThemeService {
     reset() { this.usePreset(DEFAULT_PRESET); }
 
     save() {
-        try { localStorage.setItem(LS_THEME, JSON.stringify(this.theme)); } catch { /* private mode */ }
+        try {
+            if (this.following) localStorage.removeItem(LS_THEME);
+            else localStorage.setItem(LS_THEME, JSON.stringify(this.theme));
+        } catch { /* private mode */ }
     }
 
     load() {
+        this.following = true;
+        this.theme = this.followed();
         try {
             const raw = localStorage.getItem(LS_THEME);
+            if (!raw) return;
             // Merge onto Moonlit so themes saved before a new knob existed
             // still pick up a sane value for it. Moonlit, not the default:
             // it is what every saved theme was edited from until Mindbuild
             // became the default, and a missing key should not repaint it.
-            if (raw) this.theme = { ...MOONLIT, ...JSON.parse(raw) };
-        } catch { this.theme = { ...DEFAULT_THEME }; }
+            const saved: Theme = { ...MOONLIT, ...JSON.parse(raw) };
+            /*
+             * The old default, saved by picking it: sage on near-black was
+             * "the hub's look" when it was chosen, and the hub's look has
+             * moved on. Whoever picked it asked for the hub, so they get the
+             * hub. Sage is still a preset for anyone who wants it back.
+             */
+            if (String(saved.bg).toLowerCase() === "#080d0b"
+                && String(saved.accent).toLowerCase() === "#8fbda4") return;
+            this.following = false;
+            this.theme = saved;
+        } catch { /* unreadable: the default stands */ }
     }
 
     exportJson() { return JSON.stringify(this.theme, null, 2); }
 
     importJson(text: string) {
         const parsed = JSON.parse(text);
+        this.following = false;
         this.theme = { ...MOONLIT, ...parsed };
         this.apply();
         this.save();

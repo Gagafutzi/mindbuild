@@ -15,7 +15,11 @@
     <div class="card p-3 mb-3" *ngIf="state === 'idle' || state === 'done'">
         <p class="mb-3" *ngIf="state === 'done'">That was {{ served }} {{ served === 1 ? 'puzzle' : 'puzzles' }}.</p>
 
-        <h6 class="mb-2">Modes</h6>
+        <div class="select-head mb-1">
+            <h6 class="mb-0">Modes <small class="text-muted fw-normal">{{ settings.types.length }} of {{ types.length }}</small></h6>
+            <button type="button" class="select-head__btn" (click)="allTypes()">All</button>
+            <button type="button" class="select-head__btn" (click)="defaultTypes()">Defaults</button>
+        </div>
         <div class="listen__modes mb-2">
             <label class="form-check" *ngFor="let t of types">
                 <input class="form-check-input" type="checkbox" [checked]="isOn(t)" (change)="toggle(t, $event)">

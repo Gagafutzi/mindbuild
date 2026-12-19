@@ -6,3 +6,11 @@
 .listen__modes { columns: 2; column-gap: 1.5rem; }
 .listen__modes .form-check { break-inside: avoid; }
 .listen__text p { margin-bottom: .3rem; }
+
+/* The list's name, how many are on, and the two shortcuts. */
+.select-head { display: flex; align-items: baseline; gap: .75rem; }
+.select-head h6 { flex: 1; }
+.select-head__btn {
+    min-height: 32px; padding: 0 .25rem; border: 0; background: none; color: inherit;
+    font-size: .85rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+}

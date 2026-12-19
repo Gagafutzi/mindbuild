@@ -40,6 +40,7 @@
               "src/assets/css/custom-styles/module.css",
               "src/assets/css/custom-styles/util.css",
               "src/assets/css/custom-styles/theme.css",
+              "src/assets/css/custom-styles/minimal.css",
               "src/styles.css"
             ],
             "scripts": [

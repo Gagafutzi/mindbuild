@@ -15,7 +15,7 @@ import { ladderFor } from "../src/app/syllogimous/utils/progression.utils";
 import { allStorageKeys } from "../src/app/syllogimous/constants/local-storage.constants";
 import { ORDERED_QUESTION_TYPES } from "../src/app/syllogimous/constants/game.constants";
 import { EnumQuestionType } from "../src/app/syllogimous/constants/question.constants";
-import { ThemeService } from "../src/app/syllogimous/services/theme.service";
+import { THEME_PRESETS, ThemeService } from "../src/app/syllogimous/services/theme.service";
 import { GUIDES } from "../src/app/syllogimous/constants/guides.constants";
 
 function fresh() {
@@ -168,22 +168,83 @@ test("half strength lands between the palette and the text", () => {
 
 test("a fresh install wears the hub's look, and a saved theme keeps its own", () => {
     /*
-     * Syllogimous is one of the hub's trainers, and the rest wear sage on
-     * near-black with square corners. Nothing saved means the Mindbuild
-     * preset; something saved is somebody's choice and must survive.
+     * Syllogimous is one of the hub's trainers, and the hub is light minimal
+     * with a dark twin. Nothing saved means following the hub; something
+     * saved is somebody's choice and must survive.
      */
     localStorage.clear();
     const fresh = new ThemeService();
-    equal(String(fresh.theme.accent).toLowerCase(), "#8fbda4", "a fresh theme should be the hub's sage");
-    equal(Number(fresh.theme.radius), 0, "a fresh theme should be square");
+    equal(fresh.following, true, "a fresh theme should follow the hub");
+    equal(String(fresh.theme.accent).toLowerCase(), "#111111", "a fresh theme should be the hub's near-black accent");
+    equal(String(fresh.theme.bg).toLowerCase(), "#ffffff", "a fresh theme should be light when nothing says dark");
+    equal(String(fresh.theme.look), "minimal", "a fresh theme should wear the minimal look");
 
     fresh.usePreset("Moonlit");
     const reloaded = new ThemeService();
     equal(String(reloaded.theme.accent).toLowerCase(), "#22d3ee", "a saved Moonlit was repainted");
+    equal(reloaded.following, false, "a saved Moonlit was taken for the default");
 
     reloaded.reset();
-    equal(String(reloaded.theme.accent).toLowerCase(), "#8fbda4", "reset should return to the default");
+    equal(reloaded.following, true, "reset should return to following the hub");
+    equal(localStorage.getItem("syllogimous-theme"), null, "following is saved as nothing, so the next load follows too");
+    equal(String(reloaded.theme.accent).toLowerCase(), "#111111", "reset should return to the default");
     localStorage.clear();
+});
+
+test("the default follows the hub's light or dark, read from the hub's own key", () => {
+    localStorage.clear();
+    localStorage.setItem("mindbuild.theme.mode", "dark");
+    const dark = new ThemeService();
+    equal(String(dark.theme.bg).toLowerCase(), "#000000", "the hub is set to dark and the game came out light");
+    equal(String(dark.theme.text).toLowerCase(), "#f2f2f2", "dark ground with dark ink");
+    localStorage.setItem("mindbuild.theme.mode", "light");
+    const light = new ThemeService();
+    equal(String(light.theme.bg).toLowerCase(), "#ffffff", "the hub is set to light and the game came out dark");
+    localStorage.clear();
+});
+
+test("the old sage default, saved by picking it, follows the hub now; a theme somebody edited does not", () => {
+    /*
+     * Picking "Mindbuild (default)" used to save the sage palette. That was a
+     * request for the hub's look, and the hub's look has moved on.
+     */
+    localStorage.clear();
+    localStorage.setItem("syllogimous-theme", JSON.stringify({ ...THEME_PRESETS["Sage"] }));
+    const migrated = new ThemeService();
+    equal(migrated.following, true, "a saved sage default stayed sage");
+    equal(String(migrated.theme.bg).toLowerCase(), "#ffffff", "a saved sage default was not repainted");
+
+    migrated.set("radius", 4);
+    equal(migrated.following, false, "editing a knob left the theme following");
+    localStorage.setItem("mindbuild.theme.mode", "dark");
+    const kept = new ThemeService();
+    equal(Number(kept.theme.radius), 4, "an edited theme lost its edit on reload");
+    equal(String(kept.theme.bg).toLowerCase(), "#ffffff", "an edited theme was repainted by the hub's mode");
+    localStorage.clear();
+});
+
+test("the look reaches the page: written with the variables, replayed by the boot script, read by the stylesheet", () => {
+    /*
+     * The look crosses three files: ThemeService writes it, index.html's boot
+     * script sets it on <html> before Angular runs, and minimal.css keys its
+     * rules to it. Each side is checked, so a rename on one stops here.
+     */
+    localStorage.clear();
+    const t = new ThemeService();
+    let vars = JSON.parse(localStorage.getItem("syllogimous-theme-vars") ?? "{}");
+    equal(vars["--th-look"], "minimal", "the default did not write its look");
+    t.usePreset("Moonlit");
+    vars = JSON.parse(localStorage.getItem("syllogimous-theme-vars") ?? "{}");
+    equal(vars["--th-look"], "classic", "Moonlit kept the minimal look");
+    localStorage.clear();
+
+    const boot = readFileSync("src/index.html", "utf8");
+    assert(/setAttribute\('data-th-look', themeVars\['--th-look'\]\)/.test(boot),
+        "the boot script does not set the look before Angular runs");
+    const css = readFileSync("src/assets/css/custom-styles/minimal.css", "utf8");
+    assert(css.includes('html[data-th-look="minimal"]'), "minimal.css is not keyed to the look");
+    const ng = readFileSync("angular.json", "utf8");
+    assert(ng.includes("src/assets/css/custom-styles/minimal.css"), "minimal.css is not in the build");
 });
 
 test("pills follow the corner-radius knob, so a square theme has none", () => {
