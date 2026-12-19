@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Synesthesia Training 2.5</title>
+<link rel="stylesheet" href="../shared/minimal.css?v=3">
 <style>
 /* ============================================================
    1. DESIGN TOKENS
@@ -467,6 +468,9 @@ body.no-motion *,
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; transition-duration:.01ms !important}}
 body.no-motion *{animation:none !important; transition:none !important}
 </style>
+<link rel="stylesheet" href="hub-skin.css?v=2">
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 
@@ -475,23 +479,23 @@ body.no-motion *{animation:none !important; transition:none !important}
     <div class="brand">Synth<span class="dot">.</span><span class="ver">2.5</span></div>
     <div id="hud">
       <div class="pill" title="Rank and progress to the next one">
-        <span class="ico">🏆</span><span id="user-rank" class="val rank-0">Novice</span>
+        <span class="k">Rank</span><span id="user-rank" class="val rank-0">Novice</span>
         <div id="lvl-prog"><div id="lvl-bar"></div></div>
       </div>
-      <div class="pill" title="Consecutive days trained"><span class="ico">🔥</span><span id="day-streak" class="val">0</span></div>
-      <div class="pill" title="Total experience"><span class="ico">⚡</span><span id="total-xp" class="val">0</span></div>
+      <div class="pill" title="Consecutive days trained"><span class="k">Streak</span><span id="day-streak" class="val">0</span></div>
+      <div class="pill" title="Total experience"><span class="k">XP</span><span id="total-xp" class="val">0</span></div>
     </div>
-    <button id="sound-toggle" class="icon-btn" title="Toggle sound (M)">🔊</button>
+    <button id="sound-toggle" class="icon-btn" title="Toggle sound (M)" aria-label="Toggle sound"></button>
   </div>
 </header>
 
 <nav id="tabs">
   <div class="bar">
-    <button data-tab="home" class="active">Home</button>
-    <button data-tab="train">Train</button>
-    <button data-tab="progress">Progress</button>
-    <button data-tab="tools">Tools</button>
-    <button data-tab="guide">Guide</button>
+    <button data-tab="home" class="active"><svg class="ti" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button data-tab="train"><svg class="ti" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Train</span></button>
+    <button data-tab="progress"><svg class="ti" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Progress</span></button>
+    <button data-tab="tools"><svg class="ti" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--mb-bg,#fff)"/><circle cx="15" cy="12" r="2" fill="var(--mb-bg,#fff)"/><circle cx="8" cy="18" r="2" fill="var(--mb-bg,#fff)"/></svg><span>Tools</span></button>
+    <button data-tab="guide"><svg class="ti" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 20a4 4 0 0 1-4-4"/></svg><span>Guide</span></button>
   </div>
 </nav>
 
@@ -503,24 +507,8 @@ body.no-motion *{animation:none !important; transition:none !important}
     <h2 id="home-greet">Welcome back</h2>
     <div class="sub" id="home-sub">Loading your training plan…</div>
     <div class="row">
-      <button class="btn btn-primary btn-lg" id="home-cta">▶ Start training</button>
+      <button class="btn btn-primary btn-lg" id="home-cta">Start training</button>
       <button class="btn" data-goto="train">All modes</button>
-    </div>
-  </div>
-
-  <div class="grid grid-2" style="margin-bottom:14px">
-    <div class="card" id="chal-card">
-      <div class="card-title">🎯 Daily challenge</div>
-      <div id="chal-text" style="margin-bottom:10px">Loading…</div>
-      <div class="row">
-        <div class="pbar"><div class="pfill" id="chal-prog" style="width:0%"></div></div>
-        <div class="tiny muted" id="chal-ptxt" style="min-width:48px; text-align:right">0/0</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">🔥 Last 14 days</div>
-      <div class="daydots" id="daydots"></div>
-      <div class="tiny muted" style="margin-top:12px" id="daydots-note"></div>
     </div>
   </div>
 
@@ -531,8 +519,24 @@ body.no-motion *{animation:none !important; transition:none !important}
     <div class="metric"><div class="v" id="m-today">0</div><div class="k">Correct today</div></div>
   </div>
 
+  <div class="grid grid-2" style="margin-bottom:14px">
+    <div class="card" id="chal-card">
+      <div class="card-title">Daily challenge</div>
+      <div id="chal-text" style="margin-bottom:10px">Loading…</div>
+      <div class="row">
+        <div class="pbar"><div class="pfill" id="chal-prog" style="width:0%"></div></div>
+        <div class="tiny muted" id="chal-ptxt" style="min-width:48px; text-align:right">0/0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Last 14 days</div>
+      <div class="daydots" id="daydots"></div>
+      <div class="tiny muted" style="margin-top:12px" id="daydots-note"></div>
+    </div>
+  </div>
+
   <div class="card">
-    <div class="card-title">🩹 Weakest symbols — click to drill</div>
+    <div class="card-title">Weakest symbols — tap to drill</div>
     <div class="chips" id="weak-chips"><span class="muted small">No data yet. Play a round and this fills in.</span></div>
   </div>
 </section>
@@ -568,16 +572,17 @@ body.no-motion *{animation:none !important; transition:none !important}
 
     <div id="drill-start" class="center" style="padding:30px 0">
       <p class="muted" id="drill-desc"></p>
+      <button class="btn btn-primary btn-lg" id="start-btn">Start</button>
       <!-- Decode only: which symbols to ask, and how to answer them. -->
       <div id="decode-setup" class="decode-setup hidden">
         <div class="ds-head">Practice set</div>
         <div class="ds-groups" id="ds-groups"></div>
-        <div class="ds-keys" id="ds-keys"></div>
+        <div class="mb-select-head"><span>Symbols <small id="ds-count"></small></span><button type="button" id="ds-all">All</button><button type="button" id="ds-none">None</button></div>
+        <div class="ds-keys mb-chips" id="ds-keys"></div>
         <div class="ds-line"><span class="ds-k">Case</span><div class="seg" id="ds-case"></div></div>
         <div class="ds-line"><span class="ds-k">Answer</span><div class="seg" id="ds-answer"></div></div>
         <div class="tiny muted" id="ds-summary" style="margin-top:10px"></div>
       </div>
-      <button class="btn btn-primary btn-lg" id="start-btn">▶ Start</button>
       <div class="tiny muted" id="start-hint" style="margin-top:14px">Press <b>Space</b> to start · <b>1–4</b> to answer · <b>Esc</b> to leave</div>
     </div>
 
@@ -602,7 +607,7 @@ body.no-motion *{animation:none !important; transition:none !important}
   <div id="memory-panel" class="panel">
     <div class="drill-head">
       <button class="btn btn-ghost btn-sm" data-exit>← Modes</button>
-      <h2>💭 Memory</h2>
+      <h2>Memory</h2>
       <div class="mode-stats" style="margin-left:auto">
         <span><span class="sk">Level</span> <span id="mem-level" class="sv">1</span></span>
         <span><span class="sk">Streak</span> <span id="mem-streak" class="sv">0</span></span>
@@ -611,7 +616,7 @@ body.no-motion *{animation:none !important; transition:none !important}
     </div>
     <div class="center">
       <p class="muted" id="mem-info">Level 1 — 3 symbols</p>
-      <button id="mem-start" class="btn btn-primary btn-lg">▶ Start</button>
+      <button id="mem-start" class="btn btn-primary btn-lg">Start</button>
       <div id="mem-display" style="min-height:120px; display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin:26px auto"></div>
       <div id="mem-input-wrap" class="hidden"><input type="text" id="memory-input" placeholder="Sequence…" autocomplete="off" spellcheck="false" maxlength="20"></div>
       <div id="mem-feedback" style="margin-top:16px; font-size:1.1rem; min-height:60px"></div>
@@ -622,12 +627,12 @@ body.no-motion *{animation:none !important; transition:none !important}
   <div id="confusion-panel" class="panel">
     <div class="drill-head">
       <button class="btn btn-ghost btn-sm" data-exit>← Modes</button>
-      <h2>🔀 Confusions</h2>
+      <h2>Confusions</h2>
     </div>
     <div class="card" id="conf-info" style="max-width:600px; margin:0 auto 18px">
       <div class="card-title">Pairs you mix up most</div>
       <div id="conf-pairs" class="chips"></div>
-      <div class="center" style="margin-top:18px"><button id="conf-start" class="btn btn-primary hidden">▶ Drill these</button></div>
+      <div class="center" style="margin-top:18px"><button id="conf-start" class="btn btn-primary hidden">Drill these</button></div>
     </div>
     <div id="conf-game" class="center hidden">
       <div id="conf-question" style="min-height:130px; display:flex; align-items:center; justify-content:center"></div>
@@ -641,13 +646,13 @@ body.no-motion *{animation:none !important; transition:none !important}
   <div id="learn-panel" class="panel">
     <div class="drill-head">
       <button class="btn btn-ghost btn-sm" data-exit>← Modes</button>
-      <h2>🎓 Learn</h2>
+      <h2>Learn</h2>
       <span class="small muted" style="margin-left:auto">← → to browse · Space to hear it</span>
     </div>
     <div class="learn-card" id="learn-card"></div>
     <div class="row" style="justify-content:center; margin-bottom:22px">
       <button class="btn" id="learn-prev">← Previous</button>
-      <button class="btn" id="learn-play">🔊 Play tone</button>
+      <button class="btn" id="learn-play">Play tone</button>
       <button class="btn" id="learn-next">Next →</button>
     </div>
     <div class="learn-strip" id="learn-strip"></div>
@@ -667,7 +672,7 @@ body.no-motion *{animation:none !important; transition:none !important}
 
   <div class="grid grid-2">
     <div class="card">
-      <div class="card-title">🗺️ Mastery map</div>
+      <div class="card-title">Mastery map</div>
       <p class="tiny muted">Colour = accuracy (red → green). Click a symbol for detail.</p>
       <div id="heatmap"></div>
       <div id="sym-detail"></div>
@@ -675,27 +680,27 @@ body.no-motion *{animation:none !important; transition:none !important}
 
     <div class="stack">
       <div class="card">
-        <div class="card-title">📈 Activity (14 days)</div>
+        <div class="card-title">Activity (14 days)</div>
         <div class="chart" id="chart"></div>
         <div class="chart-x"><span>14 days ago</span><span>Today</span></div>
       </div>
       <div class="card">
-        <div class="card-title">🌡️ Automaticity check</div>
+        <div class="card-title">Automaticity check</div>
         <div id="stroop-report"></div>
       </div>
       <div class="card">
-        <div class="card-title">🔎 Search slope</div>
+        <div class="card-title">Search slope</div>
         <div id="search-report"></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">🔀 Top confusions</div>
+      <div class="card-title">Top confusions</div>
       <div id="top-conf" class="conf-list"><p class="muted small">No data yet.</p></div>
     </div>
 
     <div class="card">
-      <div class="card-title">📋 Recent sessions</div>
+      <div class="card-title">Recent sessions</div>
       <div id="session-log"><p class="muted small">No sessions recorded yet.</p></div>
     </div>
   </div>
@@ -712,17 +717,16 @@ body.no-motion *{animation:none !important; transition:none !important}
 
   <div id="tool-prefs" class="panel active">
     <div class="card" style="max-width:640px">
-      <div class="pref-row">
-        <div><div class="pl">Sound</div><div class="pd">Each symbol has its own pitch — a second channel for the association.</div></div>
-        <input type="checkbox" class="sw" id="p-sound">
+      <div class="mb-checklist" style="margin-bottom:8px">
+        <label class="mb-check"><input type="checkbox" id="p-sound"><span>Sound<small>Each symbol has its own pitch — a second channel for the association.</small></span></label>
+        <label class="mb-check"><input type="checkbox" id="p-timer"><span>Timed drills<small>Off = practise without countdown pressure. Speed is still measured.</small></span></label>
+        <label class="mb-check"><input type="checkbox" id="p-teach"><span>Teach card on mistakes<small>Show colour, shape, pitch and mnemonic after a wrong answer.</small></span></label>
+        <label class="mb-check"><input type="checkbox" id="p-outline"><span>Outline dark colours<small>Adds a faint white edge to near-black symbols so they stay visible. Turn off to see the palette exactly as authored — note that <b>0</b> is pure black and becomes invisible.</small></span></label>
+        <label class="mb-check"><input type="checkbox" id="p-motion"><span>Animations<small>Particles and transitions.</small></span></label>
       </div>
       <div class="pref-row">
         <div><div class="pl">Volume</div><div class="pd">Tone loudness.</div></div>
         <input type="range" id="p-vol" min="0" max="100" step="5">
-      </div>
-      <div class="pref-row">
-        <div><div class="pl">Timed drills</div><div class="pd">Off = practise without countdown pressure. Speed is still measured.</div></div>
-        <input type="checkbox" class="sw" id="p-timer">
       </div>
       <div class="pref-row">
         <div><div class="pl">Difficulty target</div><div class="pd">The time window self-adjusts until you sit at this accuracy. 80% is the sweet spot — hard enough to learn, not so hard you stall.</div></div>
@@ -735,7 +739,7 @@ body.no-motion *{animation:none !important; transition:none !important}
       </div>
       <div class="pref-row">
         <div><div class="pl">Reset timing calibration</div><div class="pd">Clears the learned window for every mode and starts over.</div></div>
-        <button class="btn btn-sm" id="reset-timing">↺ Reset</button>
+        <button class="btn btn-sm" id="reset-timing">Reset</button>
       </div>
       <div class="pref-row">
         <div><div class="pl">Language</div><div class="pd">German adds Ä Ö Ü — each its base letter's colour a shade off, with two dots — and draws words and phrases in German. The other 36 colours stay exactly as they are.</div></div>
@@ -753,25 +757,13 @@ body.no-motion *{animation:none !important; transition:none !important}
           <option value="0">Endless</option>
         </select>
       </div>
-      <div class="pref-row">
-        <div><div class="pl">Teach card on mistakes</div><div class="pd">Show colour, shape, pitch and mnemonic after a wrong answer.</div></div>
-        <input type="checkbox" class="sw" id="p-teach">
-      </div>
-      <div class="pref-row">
-        <div><div class="pl">Outline dark colours</div><div class="pd">Adds a faint white edge to near-black symbols so they stay visible. Turn off to see the palette exactly as authored — note that <b>0</b> is pure black and becomes invisible.</div></div>
-        <input type="checkbox" class="sw" id="p-outline">
-      </div>
-      <div class="pref-row">
-        <div><div class="pl">Animations</div><div class="pd">Particles and transitions.</div></div>
-        <input type="checkbox" class="sw" id="p-motion">
-      </div>
     </div>
   </div>
 
   <div id="tool-palette" class="panel">
     <div class="spread" style="margin-bottom:16px">
       <p class="muted small" style="margin:0; max-width:520px">Synesthesia is personal. Set the colours that feel right — lowercase inherits from uppercase. Near-black colours are drawn with a thin white outline so they stay visible; that is display only and never changes the stored value. Switch it off in Preferences → <b>Outline dark colours</b>.</p>
-      <button class="btn btn-danger btn-sm" id="reset-colors">↺ Restore defaults</button>
+      <button class="btn btn-danger btn-sm" id="reset-colors">Restore defaults</button>
     </div>
     <div id="color-config" class="color-config"></div>
   </div>
@@ -780,9 +772,9 @@ body.no-motion *{animation:none !important; transition:none !important}
     <h3>Text → colour</h3>
     <textarea id="escribir" placeholder="Type anything and watch it become symbols…"></textarea>
     <div class="row" style="margin-bottom:14px">
-      <label for="file-input" class="btn">📄 Load .txt</label>
+      <label for="file-input" class="btn">Load .txt</label>
       <input type="file" id="file-input" accept=".txt" class="hidden">
-      <button class="btn btn-sm" id="speak-text">🔊 Play as tones</button>
+      <button class="btn btn-sm" id="speak-text">Play as tones</button>
       <span class="tiny muted" id="trans-count"></span>
     </div>
     <div id="output"></div>
@@ -793,8 +785,8 @@ body.no-motion *{animation:none !important; transition:none !important}
       <h3>Backup &amp; restore</h3>
       <p class="muted small">Everything lives in this browser's local storage. Clearing browser data — or switching device — wipes it. Export a file to keep it.</p>
       <div class="row" style="margin:16px 0">
-        <button class="btn btn-primary" id="export-btn">⬇ Export progress</button>
-        <label for="import-input" class="btn">⬆ Import progress</label>
+        <button class="btn btn-primary" id="export-btn">Export progress</button>
+        <label for="import-input" class="btn">Import progress</label>
         <input type="file" id="import-input" accept=".json" class="hidden">
       </div>
       <div class="kv" style="margin-top:20px; padding-top:18px; border-top:1px solid var(--line-soft)">
@@ -804,7 +796,7 @@ body.no-motion *{animation:none !important; transition:none !important}
         <div class="k">First recorded day</div><div class="v" id="d-since">—</div>
       </div>
       <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--line-soft)">
-        <button class="btn btn-danger btn-sm" id="reset-stats">🗑 Erase all progress</button>
+        <button class="btn btn-danger btn-sm" id="reset-stats">Erase all progress</button>
       </div>
     </div>
   </div>
@@ -812,12 +804,12 @@ body.no-motion *{animation:none !important; transition:none !important}
 
 <!-- ============================ GUIDE ============================ -->
 <section id="tab-guide" class="tab-page">
-  <h2>📖 Grapheme–colour synesthesia trainer</h2>
+  <h2>Grapheme–colour synesthesia trainer</h2>
   <p>Every letter and digit gets a <b>colour</b> (its identity) and a <b>shape</b> (its type). The goal is to move from
   <i>conscious decoding</i> — "square, red, that must be A" — to <i>automatic recognition</i>, where the colour arrives before the reasoning does.</p>
 
   <div class="note">
-    <b>🧠 What the research actually says</b><br>
+    <b>What the research actually says</b><br>
     <a href="https://www.nature.com/articles/srep07089" target="_blank" rel="noopener">Bor, Rothen, Schwartzman, Clayton &amp; Seth (2014)</a>,
     <i>Scientific Reports</i>, trained 14 adults on letter–colour associations for 9 weeks. The trained group showed
     synesthesia-like Stroop interference, and a mean IQ gain of about 12 points versus controls.
@@ -828,19 +820,19 @@ body.no-motion *{animation:none !important; transition:none !important}
     <b>the associations become automatic</b>, which is what the Automaticity check measures.
   </div>
 
-  <h3>🎨 Shapes</h3>
+  <h3>Shapes</h3>
   <p>Shape encodes the character type; colour encodes which character it is.</p>
   <div class="shape-examples" id="guide-shapes"></div>
 
-  <h3>🌈 Your palette</h3>
+  <h3>Your palette</h3>
   <p>This table reflects <i>your</i> current colours, including any edits made in Tools → Palette.</p>
   <details class="acc" open><summary>Letters</summary><div id="guide-letters"></div></details>
   <details class="acc"><summary>Digits</summary><div id="guide-digits"></div></details>
 
-  <h3>🎮 Modes</h3>
+  <h3>Modes</h3>
   <ul id="guide-modes"></ul>
 
-  <h3>🔎 Pop-out search — the second automaticity measure</h3>
+  <h3>Pop-out search — the second automaticity measure</h3>
   <p>The Stroop asks whether the colour intrudes when you want to ignore it. Pop-out asks the
   opposite question: whether the colour <i>helps</i> when you want to use it. A target is hidden in a
   field of 6, 12 or 20 symbols, and the app records how long you take at each size.</p>
@@ -849,7 +841,7 @@ body.no-motion *{animation:none !important; transition:none !important}
   with set size. The fitted <b>slope in milliseconds per item</b> is the measurement, and it is
   reported in Progress. A slope near zero is the result worth chasing.</p>
 
-  <h3>🎧 Tone ID, and how a symbol sounds</h3>
+  <h3>Tone ID, and how a symbol sounds</h3>
   <p>Until recently every symbol sat somewhere on one continuous pitch scale — 110&nbsp;Hz up to
   6.2&nbsp;kHz, a whole tone apart, with nothing but frequency separating them. Naming a tone out of
   that set is an <b>absolute pitch</b> task. Absolute pitch is rare, and without it people can label
@@ -878,13 +870,13 @@ body.no-motion *{animation:none !important; transition:none !important}
     which was correct.
   </div>
 
-  <h3>⚖️ Match check</h3>
+  <h3>Match check</h3>
   <p>Symbols on top, a spelling underneath: same or different? Two keys, no typing, so it isolates
   reading speed from motor speed. When the two differ, the substituted letter is drawn from
   <i>your own</i> confusion pairs wherever there is data — so the decision is hard for exactly the
   reason the training cares about.</p>
 
-  <h3>🎯 How the scheduler picks symbols</h3>
+  <h3>How the scheduler picks symbols</h3>
   <p>Symbols are not drawn uniformly. Each one carries a priority built from four things:</p>
   <ul>
     <li><b>Accuracy</b> — the more often you miss it, the more often it returns.</li>
@@ -894,7 +886,7 @@ body.no-motion *{animation:none !important; transition:none !important}
   </ul>
   <p>This priority is <b>saved between sessions</b>, so closing the tab no longer resets what the app knows about you.</p>
 
-  <h3>⏱️ Adaptive timer</h3>
+  <h3>Adaptive timer</h3>
   <p>Two separate questions, handled separately.</p>
   <p><b>How long a question deserves.</b> Decoding effort scales with the number of
   <i>distinct</i> symbols you have to look up, not with word length. <code>sees</code> is two
@@ -924,7 +916,7 @@ body.no-motion *{animation:none !important; transition:none !important}
         with <b>Timed drills</b>. Speed is still recorded either way.</li>
   </ul>
 
-  <h3>📚 Where the words come from</h3>
+  <h3>Where the words come from</h3>
   <p>Word and Flash draw from about <b>6,800 common English words</b> (3–7 letters), every one
   checked against a system dictionary and filtered against a common-usage list, so no
   <i>abaft</i> or <i>zyzzyva</i>. Words are drawn <b>without replacement</b> — the bag empties
@@ -933,14 +925,14 @@ body.no-motion *{animation:none !important; transition:none !important}
   word banks, which yields tens of thousands of distinct, grammatical sentences. The 22 fixed
   phrases of earlier versions are gone; the originals you liked survive as idioms in the mix.</p>
 
-  <h3>🌡️ The automaticity check (Stroop)</h3>
+  <h3>The automaticity check (Stroop)</h3>
   <p>A letter is printed in a colour that either <b>matches</b> its trained colour or <b>clashes</b> with it. You name the
   ink colour and ignore the letter. If the association has become automatic you <i>cannot</i> ignore it —
   clashing trials get slower. That gap, in milliseconds, is your <b>interference score</b>, and watching it grow is the
   most honest evidence that the training is doing something.</p>
   <div class="note caution">Give it at least ~30 trials before reading anything into the number. Below that it is mostly noise.</div>
 
-  <h3>🏆 XP, ranks and streaks</h3>
+  <h3>XP, ranks and streaks</h3>
   <ul>
     <li><span class="rank-0">Novice</span> 0 · <span class="rank-1">Apprentice</span> 500 ·
         <span class="rank-2">Advanced</span> 2,000 · <span class="rank-3">Expert</span> 5,000 ·
@@ -949,13 +941,13 @@ body.no-motion *{animation:none !important; transition:none !important}
     <li>A new daily challenge appears each day; finishing it pays a bonus.</li>
   </ul>
 
-  <h3>⌨️ Keyboard</h3>
+  <h3>Keyboard</h3>
   <ul>
     <li><b>1–4</b> pick an option · <b>Enter</b> submit or continue · <b>Space</b> start a drill · <b>Esc</b> leave</li>
     <li><b>M</b> mute/unmute · <b>← →</b> browse cards in Learn</li>
   </ul>
 
-  <h3>💡 Practical advice</h3>
+  <h3>Practical advice</h3>
   <ul>
     <li>Short and daily beats long and occasional. Ten minutes a day is the whole method.</li>
     <li>Start in <b>Learn</b>, then <b>Decode</b>, and only add Word/Phrase once single symbols feel effortless.</li>
@@ -963,7 +955,7 @@ body.no-motion *{animation:none !important; transition:none !important}
     <li>Export your progress occasionally. Local storage is not a backup.</li>
   </ul>
 
-  <h3>👨‍💻 Credits</h3>
+  <h3>Credits</h3>
   <p>Original design by <a href="https://www.linkedin.com/in/alberto-fla%C3%B1o-lombardo-762618259/" target="_blank" rel="noopener">Alberto Flaño Lombardo</a>.</p>
 </section>
 
@@ -1958,9 +1950,17 @@ function lum(rgb){ const [r,g,b] = rgb.split(',').map(Number); return (0.2126*r 
    0 is pure black by default — so they get a faint white halo/outline.
    Purely presentational: it never alters the stored RGB. Off via Preferences
    for anyone who wants the palette rendered exactly as authored. */
-function needsHalo(col){ return data.prefs.outlineDark !== false && lum(col) < 0.2; }
+/* The same guard from the other side: the hub now has a light ground too, and
+   a near-white colour (Y, U, N, K...) washes out on it. Those get a thin dark
+   edge, always; the pref above only governs the near-black ones. */
+function isPale(col){ return lum(col) > 0.7; }
+function needsHalo(col){ return (data.prefs.outlineDark !== false && lum(col) < 0.2) || isPale(col); }
+function haloShadow(col, strength, a){
+  if(isPale(col)) return '1px 0 0 rgba(0,0,0,.4), -1px 0 0 rgba(0,0,0,.4), 0 1px 0 rgba(0,0,0,.4), 0 -1px 0 rgba(0,0,0,.4)';
+  return '0 0 ' + (strength || 3) + 'px rgba(255,255,255,' + (a || .85) + ')';
+}
 function halo(col, strength){
-  return needsHalo(col) ? ';text-shadow:0 0 ' + (strength || 3) + 'px rgba(255,255,255,.85)' : '';
+  return needsHalo(col) ? ';text-shadow:' + haloShadow(col, strength, .85) : '';
 }
 /* Inline style for a glyph rendered in its own colour. */
 function colStyle(k){
@@ -2029,7 +2029,7 @@ function makeShape(ch, size){
   }
   el.setAttribute('fill', 'rgb(' + col + ')');
   if(needsHalo(col)){
-    el.setAttribute('stroke', 'rgba(255,255,255,.5)');
+    el.setAttribute('stroke', isPale(col) ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.5)');
     el.setAttribute('stroke-width', '4');
   }
   svg.appendChild(el);
@@ -2139,7 +2139,7 @@ const audio = {
 function toggleSound(){
   data.prefs.sound = !data.prefs.sound;
   save(); applyPrefs();
-  toast('info', data.prefs.sound ? '🔊 Sound on' : '🔇 Sound off');
+  toast('info', data.prefs.sound ? 'Sound on' : 'Sound off');
 }
 
 /* ============================================================
@@ -2226,7 +2226,7 @@ function addXP(n){
   const before = getRank();
   data.xp += n;
   const after = getRank();
-  if(after.name !== before.name) toast('level', '⭐ Rank up — ' + after.name + '!');
+  if(after.name !== before.name) toast('level', 'Rank up — ' + after.name + '!');
   updateHeader(); save();
 }
 function updateHeader(){
@@ -2275,14 +2275,14 @@ function updateChallengeProgress(){
   if(p >= c.target){
     data.chalDone = true;
     addXP(c.xp);
-    toast('challenge', '🎯 Challenge complete — +' + c.xp + ' XP');
+    toast('challenge', 'Challenge complete — +' + c.xp + ' XP');
   }
   updateChallengeUI(); save();
 }
 function updateChallengeUI(){
   const c = data.challenge; if(!c) return;
   const p = Math.min(data.chalProg || 0, c.target);
-  $('chal-text').textContent = c.text + (data.chalDone ? ' ✅' : '  (+' + c.xp + ' XP)');
+  $('chal-text').textContent = c.text + (data.chalDone ? ' ✓ done' : '  (+' + c.xp + ' XP)');
   $('chal-prog').style.width = (p / c.target * 100) + '%';
   $('chal-ptxt').textContent = p + '/' + c.target;
   $('chal-card').classList.toggle('done', !!data.chalDone);
@@ -2354,7 +2354,7 @@ function openMode(id, opts){
   showPanel('drill');
   score = 0; streak = 0; drillLive = false; session = null;
   maxTime = calibratedUnit(id);
-  $('drill-title').textContent = modeCfg.i + ' ' + modeCfg.t;
+  $('drill-title').textContent = modeCfg.t;
   $('drill-desc').textContent = modeCfg.d;
   $('drill-start').classList.remove('hidden');
   $('drill-play').classList.add('hidden');
@@ -2595,8 +2595,6 @@ function renderDecodeSetup(){
 
   const avail = keys(), sel = new Set(decodeKeys());
   const groups = $('ds-groups'); groups.innerHTML = '';
-  const allOn = sel.size === avail.length;
-  groups.appendChild(setButton('All', allOn, () => setDecodeKeys(allOn ? [] : avail)));
   decodeGroups().forEach(g => {
     const members = g.keys.split(''), n = members.filter(k => sel.has(k)).length;
     const b = setButton(g.label, n === members.length, () => {
@@ -2610,16 +2608,26 @@ function renderDecodeSetup(){
 
   const box = $('ds-keys'); box.innerHTML = '';
   avail.forEach(k => {
-    const b = setButton(k, sel.has(k), () => {
+    const lab = document.createElement('label');
+    lab.className = 'mb-chip ds-key'; lab.title = (sel.has(k) ? 'Leave out ' : 'Add ') + k;
+    const inp = document.createElement('input');
+    inp.type = 'checkbox'; inp.checked = sel.has(k); inp.dataset.key = k;
+    const sp = document.createElement('span');
+    sp.textContent = k;
+    /* The grapheme keeps its own colour on the glyph. */
+    sp.style.color = 'rgb(' + colors[k] + ')';
+    if(needsHalo(colors[k])) sp.style.textShadow = haloShadow(colors[k], 2, .8);
+    inp.addEventListener('change', () => {
       const s = new Set(decodeKeys());
-      if(s.has(k)) s.delete(k); else s.add(k);
+      if(inp.checked) s.add(k); else s.delete(k);
       setDecodeKeys([...s]);
-    }, 'chip ds-key');
-    b.style.color = 'rgb(' + colors[k] + ')';
-    if(needsHalo(colors[k])) b.style.textShadow = '0 0 2px rgba(255,255,255,.8)';
-    b.title = (sel.has(k) ? 'Leave out ' : 'Add ') + k;
-    box.appendChild(b);
+    });
+    lab.append(inp, sp);
+    box.appendChild(lab);
   });
+  $('ds-count').textContent = sel.size + ' of ' + avail.length;
+  $('ds-all').onclick = () => setDecodeKeys(avail);
+  $('ds-none').onclick = () => setDecodeKeys([]);
 
   const cs = $('ds-case'); cs.innerHTML = '';
   [['both', 'Both'], ['upper', 'Uppercase ■'], ['lower', 'Lowercase ●']].forEach(([v, label]) => {
@@ -2749,7 +2757,7 @@ function qLogic(){
     const s = document.createElement('span');
     s.textContent = c;
     s.style.color = 'rgb(' + colors[c] + ')';
-    if(needsHalo(colors[c])) s.style.textShadow = '0 0 2px rgba(255,255,255,.7)';
+    if(needsHalo(colors[c])) s.style.textShadow = haloShadow(colors[c], 2, .7);
     row.appendChild(s);
   });
   const qm = document.createElement('span');
@@ -2776,7 +2784,7 @@ function qStroop(){
   g.className = 'stroop-glyph';
   g.textContent = c;
   g.style.color = 'rgb(' + ink + ')';
-  if(needsHalo(ink)) g.style.textShadow = '0 0 3px rgba(255,255,255,.8)';
+  if(needsHalo(ink)) g.style.textShadow = haloShadow(ink, 3, .8);
   const lbl = document.createElement('div');
   lbl.className = 'small muted';
   lbl.style.marginTop = '10px';
@@ -2834,14 +2842,14 @@ function qTone(){
     wrap.innerHTML = '<p class="wrong">Sound is off — this mode needs it.</p>' +
       '<p class="small muted">Turn it on with the speaker button, or press M.</p>';
   } else {
-    wrap.innerHTML = '<div style="font-size:3.4rem;line-height:1">🎧</div>' +
+    wrap.innerHTML = '<div style="color:var(--mb-ink-2,#636363);line-height:1">' + SPK.on.replace(/width="18" height="18"/, 'width="56" height="56"') + '</div>' +
       '<p class="small muted">Which symbol has this sound?</p>' +
       '<p class="tiny muted">Stage ' + tier + ' of 6 · ' + pool.length + ' symbols · ' +
       (tier === 1 ? 'one timbre, six pitches'
                   : tier + ' timbres × 6 pitches') + '</p>';
     const again = document.createElement('button');
     again.className = 'btn btn-sm';
-    again.textContent = '↻ Play again';
+    again.textContent = 'Play again';
     again.onclick = e => { e.stopPropagation(); audio.tone(c); };
     wrap.appendChild(again);
   }
@@ -2860,7 +2868,7 @@ function toneProgress(ok){
     data.toneMiss = 0;
     if(streak > 0 && streak % 8 === 0 && tier < 6){
       data.toneTier = tier + 1;
-      toast('level', '🎧 Stage ' + (tier + 1) + ' — ' + TIMBRES[tier].name.toLowerCase() +
+      toast('level', 'Stage ' + (tier + 1) + ' — ' + TIMBRES[tier].name.toLowerCase() +
         ' joins in (' + TIMBRES[tier].desc + ')');
     }
   } else {
@@ -2868,7 +2876,7 @@ function toneProgress(ok){
     if(data.toneMiss >= 3 && tier > 1){
       data.toneTier = tier - 1;
       data.toneMiss = 0;
-      toast('info', '🎧 Back to stage ' + (tier - 1) + ' for a bit');
+      toast('info', 'Back to stage ' + (tier - 1) + ' for a bit');
     }
   }
   save();
@@ -2917,7 +2925,7 @@ function qMatch(){
   [...w].forEach((ch, i) => audio.tone(ch, i * 0.09));
 
   const oc = $('options-container');
-  [['same', '✓ Same'], ['differ', '✗ Different']].forEach((o, i) => {
+  [['same', '✓ Same'], ['differ', '✕ Different']].forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'option-btn';
     b.dataset.val = o[0];
@@ -3009,7 +3017,7 @@ function buildOptions(correct, allPool, type){
       const s = document.createElement('span');
       s.textContent = o;
       s.style.cssText = 'color:rgb(' + (colors[o] || '255,255,255') + ');font-weight:750;font-size:1.6rem';
-      if(needsHalo(colors[o] || '255,255,255')) s.style.textShadow = '0 0 2px rgba(255,255,255,.8)';
+      if(needsHalo(colors[o] || '255,255,255')) s.style.textShadow = haloShadow(colors[o] || '255,255,255', 2, .8);
       b.appendChild(s);
     } else {
       b.appendChild(makeShape(o, 44));
@@ -3058,10 +3066,10 @@ function onCorrect(){
   if(streak > data.dailyMaxStreak) data.dailyMaxStreak = streak;
   if(streak > data.bestStreak) data.bestStreak = streak;
   const rec = data.records[statKey(mode)];
-  if(streak > (rec.streak || 0)){ rec.streak = streak; toast('streak', '🔥 Streak record — ' + streak); }
+  if(streak > (rec.streak || 0)){ rec.streak = streak; toast('streak', 'Streak record — ' + streak); }
   if(!isTyping && (rec.time == null || rt < rec.time)){
     rec.time = rt;
-    if(data.correct > 5) toast('speed', '⚡ Fastest yet — ' + (rt/1000).toFixed(2) + 's');
+    if(data.correct > 5) toast('speed', 'Fastest yet — ' + (rt/1000).toFixed(2) + 's');
   }
 
   const col = isStroop ? cur.answer
@@ -3098,7 +3106,7 @@ function onWrong(chosen, timedOut){
   $('word-guess').disabled = true;
 
   if(isStroop){
-    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? '⏱ ' : '') + 'The ink was</span>';
+    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? 'Time up · ' : '') + 'The ink was</span>';
     const sw = document.createElement('div');
     sw.className = 'teach';
     sw.innerHTML = '<div class="tglyph"><div class="swatch" style="width:52px;height:52px;background:rgb(' + cur.answer + ')"></div></div>' +
@@ -3113,7 +3121,7 @@ function onWrong(chosen, timedOut){
       if(w[i] !== cand[i]) diff += '<b style="' + colStyle(w[i] || '?') + '">' + (w[i] || '') + '</b>'
         + ' <span class="muted">not</span> <b>' + (cand[i] || '') + '</b>';
     }
-    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? '⏱ ' : '') +
+    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? 'Time up · ' : '') +
       (cur.answer === 'same' ? 'They matched' : 'They differed') + '</span>';
     const card = document.createElement('div');
     card.className = 'teach';
@@ -3121,13 +3129,13 @@ function onWrong(chosen, timedOut){
       '</b>' + (diff ? ' — ' + diff : ', which is exactly what was written') + '.</div>';
     $('teach-slot').appendChild(card);
   } else if(isTyping){
-    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? '⏱ ' : '') + 'It was: </span>' +
+    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? 'Time up · ' : '') + 'It was: </span>' +
       '<span style="font-weight:750">' + cur.answer + '</span>';
     const t = $('flash-target'); if(t) t.classList.remove('flash-hidden');
   } else {
     const ans = cur.answer;
     const col = colors[ans.toUpperCase()] || '255,255,255';
-    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? '⏱ ' : '') + 'It was </span>' +
+    $('feedback').innerHTML = '<span class="wrong">' + (timedOut ? 'Time up · ' : '') + 'It was </span>' +
       '<span style="color:rgb(' + col + ');font-weight:750' + halo(col) + '">' + ans + '</span>';
     if(mode === DECODE && chosen && chosen !== ans && String(chosen).toUpperCase() === ans.toUpperCase())
       $('feedback').innerHTML += '<div class="small muted" style="font-weight:500">Right letter, other case: ' +
@@ -3160,7 +3168,7 @@ function teachCard(ch){
   const c = document.createElement('span');
   c.className = 'tchar'; c.textContent = ch;
   c.style.color = 'rgb(' + col + ')';
-  if(needsHalo(col)) c.style.textShadow = '0 0 3px rgba(255,255,255,.8)';
+  if(needsHalo(col)) c.style.textShadow = haloShadow(col, 3, .8);
   g.appendChild(c);
   const info = document.createElement('div');
   info.className = 'tinfo';
@@ -3260,11 +3268,11 @@ function endSession(){
     (missed.length
       ? '<div class="card" style="text-align:left;margin-bottom:20px"><div class="card-title">Missed this session</div>' +
         '<div class="chips" id="sum-missed"></div>' +
-        '<button class="btn btn-sm" style="margin-top:14px" id="sum-drill">🎯 Drill these ' + missed.length + '</button></div>'
+        '<button class="btn btn-sm" style="margin-top:14px" id="sum-drill">Drill these ' + missed.length + '</button></div>'
       : '<p class="muted" style="margin-bottom:20px">Clean run — nothing missed.</p>') +
     '<div class="row" style="justify-content:center">' +
-      '<button class="btn btn-primary" id="sum-again">↻ Another session</button>' +
-      '<button class="btn" data-exit>← Back to modes</button>' +
+      '<button class="btn btn-primary" id="sum-again">Another session</button>' +
+      '<button class="btn" data-exit>Back to modes</button>' +
     '</div>';
 
   $('drill-play').classList.add('hidden');
@@ -3346,7 +3354,7 @@ function checkMemory(){
     addXP(10 + memLevel * 2);
     if(memLevel > data.records.memory.level){
       data.records.memory.level = memLevel;
-      toast('level', '💭 New memory record — level ' + memLevel);
+      toast('level', 'New memory record — level ' + memLevel);
     }
     if(memStreak > (data.records.memory.streak || 0)) data.records.memory.streak = memStreak;
     $('mem-feedback').innerHTML = '<span class="correct">Correct</span>';
@@ -3470,7 +3478,7 @@ function renderLearn(){
     b.textContent = k;
     const col = colors[k] || '255,255,255';
     b.style.color = 'rgb(' + col + ')';
-    if(needsHalo(col)) b.style.textShadow = '0 0 3px rgba(255,255,255,.9)';
+    if(needsHalo(col)) b.style.textShadow = haloShadow(col, 3, .9);
     b.onclick = () => { learnIdx = i; renderLearnCard(); };
     strip.appendChild(b);
   });
@@ -3490,7 +3498,7 @@ function renderLearnCard(){
   ch.className = 'lchar';
   ch.textContent = isDigit ? k : (k + ' ' + k.toLowerCase());
   ch.style.color = 'rgb(' + col + ')';
-  if(needsHalo(col)) ch.style.textShadow = '0 0 4px rgba(255,255,255,.75)';
+  if(needsHalo(col)) ch.style.textShadow = haloShadow(col, 4, .75);
   const mn = document.createElement('div');
   mn.className = 'lmn'; mn.textContent = MNEMONIC[k][0];
   const story = document.createElement('div');
@@ -3542,7 +3550,7 @@ function renderHome(){
     (data.dayStreak > 1 ? ' — day ' + data.dayStreak : '');
   $('home-sub').textContent = rec.why;
   const cta = $('home-cta');
-  cta.textContent = '▶ ' + MODES[rec.id].i + ' ' + MODES[rec.id].t;
+  cta.textContent = 'Start ' + MODES[rec.id].t;
   cta.onclick = () => openMode(rec.id);
 
   $('m-due').textContent = needsReview().length;
@@ -3603,7 +3611,7 @@ function buildModePicker(){
     }
     else if(rec && rec.streak) best = 'Best streak ' + rec.streak + (rec.time ? ' · ' + (rec.time/1000).toFixed(2) + 's' : '');
     else if(id === 'learn') best = keys().length + ' cards';
-    b.innerHTML = '<div class="mi">' + m.i + '</div><div class="mt">' + m.t + '</div>' +
+    b.innerHTML = '<div class="mt">' + m.t + '</div>' +
                   '<div class="md">' + m.d + '</div><div class="mb">' + best + '</div>';
     b.onclick = () => openMode(id);
     groups[m.g].appendChild(b);
@@ -3638,7 +3646,7 @@ function buildHeatmap(){
     cell.className = 'hm-cell';
     cell.style.backgroundColor = bg;
     cell.style.color = 'rgb(' + (colors[sym] || '150,150,150') + ')';
-    if(needsHalo(colors[sym] || '150,150,150')) cell.style.textShadow = '0 0 3px rgba(255,255,255,.85)';
+    if(needsHalo(colors[sym] || '150,150,150')) cell.style.textShadow = haloShadow(colors[sym] || '150,150,150', 3, .85);
     cell.textContent = sym;
     cell.title = sym + ' — ' + (n ? Math.round(a*100) + '% of ' + n : 'no data');
     cell.onclick = () => showSymbolDetail(sym, cell);
@@ -3666,7 +3674,7 @@ function showSymbolDetail(sym, cell){
       '<div class="k">Last seen</div><div class="v">' + (t.last ? new Date(t.last).toLocaleDateString() : '—') + '</div>' +
       '<div class="k">Review priority</div><div class="v">' + Math.round(baseWeight(sym)) + '</div>' +
     '</div>' +
-    '<button class="btn btn-sm" style="margin-top:14px" id="drill-sym">🎯 Drill ' + sym + '</button>';
+    '<button class="btn btn-sm" style="margin-top:14px" id="drill-sym">Drill ' + sym + '</button>';
   $('drill-sym').onclick = () => openMode('game-symbol-to-char', {
     pool: /[A-ZÄÖÜ]/.test(sym) ? [sym, sym.toLowerCase()] : [sym]
   });
@@ -3690,7 +3698,7 @@ function renderStroopReport(){
   const cg = data.stroop.congruent, ic = data.stroop.incongruent;
   const n = cg.length + ic.length;
   if(n < 10){
-    box.innerHTML = '<p class="muted small">Run the <b>🌡️ Automaticity</b> mode to measure whether the associations have become involuntary. ' +
+    box.innerHTML = '<p class="muted small">Run the <b>Automaticity</b> mode to measure whether the associations have become involuntary. ' +
       '<b>' + n + '</b> of ~30 trials recorded.</p>' +
       '<button class="btn btn-sm" id="go-stroop">Measure now</button>';
     $('go-stroop').onclick = () => openMode('game-stroop');
@@ -3723,7 +3731,7 @@ function renderSearchReport(){
   const sizes = SEARCH_SIZES.filter(n => (data.search[n] || []).length >= 3);
   const total = SEARCH_SIZES.reduce((a, n) => a + (data.search[n] || []).length, 0);
   if(sizes.length < 2){
-    box.innerHTML = '<p class="muted small">Run <b>🔎 Pop-out</b> to measure whether a colour is found ' +
+    box.innerHTML = '<p class="muted small">Run <b>Pop-out</b> to measure whether a colour is found ' +
       'in parallel or one symbol at a time. <b>' + total + '</b> trials so far; it needs a few at each ' +
       'of the three set sizes.</p><button class="btn btn-sm" id="go-search">Measure now</button>';
     $('go-search').onclick = () => openMode('game-search');
@@ -3772,7 +3780,7 @@ function renderSessionLog(){
     const acc = s.n ? Math.round(s.c/s.n*100) : 0;
     const d = document.createElement('div');
     d.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:.87rem';
-    d.innerHTML = '<span>' + (m ? m.i + ' ' + m.t : s.m) + (s.typed ? ' · typed' : '') + ' <span class="muted tiny">' + s.d + '</span></span>' +
+    d.innerHTML = '<span>' + (m ? m.t : s.m) + (s.typed ? ' · typed' : '') + ' <span class="muted tiny">' + s.d + '</span></span>' +
       '<span><b style="color:' + (acc >= 85 ? 'var(--ok)' : acc >= 60 ? 'var(--warn)' : 'var(--bad)') + '">' + acc + '%</b>' +
       '<span class="muted tiny"> · ' + fmtMs(s.rt) + ' · +' + s.xp + 'xp</span></span>';
     box.appendChild(d);
@@ -3805,7 +3813,7 @@ function buildColorConfig(){
     inp.oninput = e => {
       colors[k] = hexToRgb(e.target.value);
       lb.firstChild.style.color = 'rgb(' + colors[k] + ')';
-      lb.firstChild.style.textShadow = needsHalo(colors[k]) ? '0 0 3px rgba(255,255,255,.8)' : '';
+      lb.firstChild.style.textShadow = needsHalo(colors[k]) ? haloShadow(colors[k], 3, .8) : '';
       lb.lastChild.textContent = e.target.value;
       saveColors(); updateRankColors();
     };
@@ -3838,6 +3846,10 @@ function translate(text){
   o.appendChild(frag);
   $('trans-count').textContent = text.length ? text.length + ' characters' : '';
 }
+const SPK = {
+  on: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  off: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
+};
 function applyPrefs(){
   const p = data.prefs;
   $('p-sound').checked = !!p.sound;
@@ -3850,7 +3862,7 @@ function applyPrefs(){
   $('p-lang').value = p.lang === 'de' ? 'de' : 'en';
   $('p-target').value = String(accTarget());
   const st = $('sound-toggle');
-  st.textContent = p.sound ? '🔊' : '🔇';
+  st.innerHTML = SPK[p.sound ? 'on' : 'off'] + '<span class="lbl">' + (p.sound ? 'Sound' : 'Muted') + '</span>';
   st.classList.toggle('off', !p.sound);
   document.body.classList.toggle('no-motion', !p.motion);
 }
@@ -3904,7 +3916,7 @@ function renderGuide(){
   ml.innerHTML = '';
   Object.values(MODES).forEach(m => {
     const li = document.createElement('li');
-    li.innerHTML = '<b>' + m.i + ' ' + m.t + '</b> — ' + m.d;
+    li.innerHTML = '<b>' + m.t + '</b> — ' + m.d;
     ml.appendChild(li);
   });
 }

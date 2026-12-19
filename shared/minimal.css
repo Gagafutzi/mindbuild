@@ -218,6 +218,139 @@
   outline-offset: 2px;
 }
 
+/* ---- choosing: check rows, and chips for short labels ---- *
+ *
+ * The native box is gone; the whole row (or chip) is the control, and the
+ * input stays in it, invisible and still focusable, so clicks, keys, labels,
+ * forms and the trainers' own change listeners all work as before.
+ *
+ *   <div class="mb-checklist">
+ *     <label class="mb-check"><input type="checkbox" …><span>Distinction</span></label>
+ *     …
+ *   </div>
+ *
+ *   <div class="mb-chips">
+ *     <label class="mb-chip"><input type="checkbox" …><span>×</span></label>
+ *   </div>
+ *
+ * Rows are the default, for anything with a name. Chips are for short labels
+ * in a tight spot: symbols, digits, a handful of one-word options. Both take
+ * radios as well, for one choice of several. A hint goes in a <small> inside
+ * the span. */
+.mb-checklist {
+  margin: 0;
+  padding: 0;
+  background: var(--mb-surface);
+  border-radius: var(--mb-radius-lg);
+  overflow: hidden;
+}
+.mb-check {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: 400 15px/1.35 var(--mb-font);
+  color: var(--mb-ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mb-check + .mb-check::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: 1px solid var(--mb-line);
+}
+.mb-check input,
+.mb-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mb-check > span { flex: 1; min-width: 0; }
+.mb-check small { display: block; font-size: 13px; color: var(--mb-ink-2); }
+/* The tick, on the right, only when chosen. */
+.mb-check::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 7px;
+  margin-right: 2px;
+  border-left: 2px solid var(--mb-accent);
+  border-bottom: 2px solid var(--mb-accent);
+  transform: rotate(-45deg) translateY(-2px);
+  visibility: hidden;
+}
+.mb-check:has(input:checked) { color: var(--mb-ink); }
+.mb-check:has(input:checked)::after { visibility: visible; }
+.mb-check:has(input:focus-visible) { outline: 2px solid var(--mb-ink); outline-offset: -2px; }
+.mb-check:has(input:disabled) { opacity: .45; cursor: default; }
+@media (hover: hover) { .mb-check:hover { background: var(--mb-surface-2); } }
+
+.mb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mb-chip { position: relative; display: inline-flex; }
+.mb-chip > span {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--mb-line-strong);
+  border-radius: 999px;
+  background: var(--mb-bg);
+  color: var(--mb-ink);
+  font: 500 14px/1 var(--mb-font);
+  white-space: nowrap;
+}
+.mb-chip input:checked + span {
+  background: var(--mb-accent);
+  border-color: var(--mb-accent);
+  color: var(--mb-on-accent);
+}
+.mb-chip input:checked + span::before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.mb-chip input:focus-visible + span { outline: 2px solid var(--mb-ink); outline-offset: 2px; }
+.mb-chip input:disabled + span { opacity: .45; }
+
+/* A list's head: its name, how many are on, and All / None where the list is
+   long enough to want them. The buttons are the trainer's to wire. */
+.mb-select-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 8px;
+  font: 600 15px/1.3 var(--mb-font);
+  color: var(--mb-ink);
+}
+.mb-select-head > :first-child { flex: 1; }
+.mb-select-head small { font-size: 13px; font-weight: 400; color: var(--mb-ink-2); }
+.mb-select-head button {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--mb-ink);
+  font: 500 13px var(--mb-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .mb-sr-only {
   position: absolute;
   width: 1px;

@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Listening Integration</title>
+  <link rel="stylesheet" href="../shared/minimal.css?v=3">
   <link rel="stylesheet" href="listening.css">
   <!-- The hub's look over the harness's, loaded last so it wins. -->
-  <link rel="stylesheet" href="hub-skin.css">
+  <link rel="stylesheet" href="hub-skin.css?v=2">
 </head>
 <body>
   <main class="wrap">
     <header>
       <h1>Listening Integration</h1>
-      <p class="sub">Relational integration by ear. No buttons during a round: listen, decide silently, then hear the answer.</p>
+      <p class="sub">Relational integration by ear. Listen, decide silently, then hear the answer.</p>
     </header>
 
     <section id="setup" class="panel">
@@ -24,6 +25,14 @@
         <p>The other two qualities keep changing at random. Ignore them, unless the round compares across them.</p>
       </details>
 
+      <div class="summary-line">
+        <p id="summary" class="summary" aria-live="polite"></p>
+      </div>
+      <button id="start" class="primary">Start</button>
+      <p id="note" class="note"></p>
+
+      <details class="settings" id="settings">
+        <summary>Settings</summary>
       <div class="grid">
         <label>Depth (n)
           <select id="n"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
@@ -65,8 +74,7 @@
           <select id="voice"><option value="alt" selected>Alternate Amy and Bryce</option><option value="en">Amy</option><option value="en_bryce">Bryce</option></select>
         </label>
       </div>
-      <p id="note" class="note"></p>
-      <button id="start" class="primary">Start</button>
+      </details>
       <p class="tip">Headphones needed for place. Once it plays, the screen can be locked; it stops when you leave it through the hub.</p>
     </section>
 
@@ -87,17 +95,26 @@
   <script src="audio/en.js"></script>
   <script src="audio/en_bryce.js"></script>
   <script src="listening.js"></script>
-<!-- The hub's colour slider. Absent outside the built site, and then the skin's sage stands. -->
-<script src="../shared/theme.js?v=1"></script>
 <script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  var T = HubTheme;
-  return {
-    '--bg': T.hex(p.bg), '--panel': T.hex(p.panel), '--panel-2': T.hex(p.panelHi),
-    '--ink': T.hex(p.ink), '--ink-strong': T.hex(p.inkStrong), '--dim': T.hex(p.dim),
-    '--gold': T.hex(p.accent), '--gold-2': T.hex(p.accent2), '--button': T.hex(p.accent), '--line': T.rgba(p.accent, .3),
-  };
-});
+/* The one-line summary of the current settings, kept in step with the form. */
+(function () {
+  var ids = ["n", "session", "trials", "dimB", "dimA", "rel", "range", "gap", "window", "places", "pitches", "semis", "voice"];
+  var $ = function (id) { return document.getElementById(id); };
+  function txt(id) { var e = $(id); return e.options[e.selectedIndex].text.replace(/ \(.*\)$/, ""); }
+  function dim(id) { return txt(id).toLowerCase(); }
+  function update() {
+    var qual = $("dimA").value === $("dimB").value ? dim("dimA") : dim("dimB") + " to " + dim("dimA");
+    $("summary").textContent = "n = " + txt("n") + " · " + qual + " · " + txt("rel").toLowerCase() + " · "
+      + txt("trials") + " sounds · " + txt("session").toLowerCase() + " · " + txt("gap") + " apart";
+  }
+  ids.forEach(function (id) { $(id).addEventListener("change", update); });
+  window.addEventListener("load", update);
+  $("settings").addEventListener("toggle", update);
+  update();
+})();
 </script>
+<!-- The hub's theme: paints data-theme and the accent. Absent outside the built site, and then the skin's light fallbacks stand. -->
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </body>
 </html>

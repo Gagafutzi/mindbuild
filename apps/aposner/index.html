@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>aPOSNER</title>
+<link rel="stylesheet" href="../shared/minimal.css?v=3">
 <style>
   /* The hub's look: sage on near-black, one monospace family, no rounded
      corners, and hierarchy from size and letter-spacing rather than colour.
@@ -147,6 +148,9 @@
   .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
   .legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
 </style>
+<link rel="stylesheet" href="hub-skin.css?v=2">
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 <div class="wrap">
@@ -156,20 +160,10 @@
     <h1>aPOSNER</h1>
     <p class="sub">Paced auditory arithmetic with a four-way answer cross</p>
 
-    <div class="card rules">
-      <ol>
-        <li>A voice says a digit (1–9) at a steady pace. The first <span class="n-txt">one</span>: just remember <span class="n-pl">it</span>.</li>
-        <li>With each new digit, the centre tile shows <b>+</b> or <b>−</b>. Combine the new digit with the <b id="nRuleTxt">digit you heard just before it</b> — not with your previous answer.</li>
-        <li>Pick the right answer among the four tiles: tap/click it, or use the arrow keys (WASD / ZQSD work too). No answer before the next digit counts as wrong.</li>
-      </ol>
-      <p id="sessLine"></p>
-      <p id="ruleLine"></p>
-      <p id="subLine"></p>
-      <p id="noSpeech" class="warn" hidden>This browser has no speech synthesis. Turn on “Show the digit on screen” in Settings to practise visually.</p>
-    </div>
+    <p id="noSpeech" class="warn" hidden>This browser has no speech synthesis. Turn on “Show the digit on screen” in Settings to practise visually.</p>
 
-    <details class="card" id="settingsCard" open>
-      <summary>Settings</summary>
+    <details class="card" id="settingsCard">
+      <summary><span class="sum-label">Settings</span><span class="sum-line" id="setLine"></span></summary>
       <div class="grid">
         <label class="f">N back
           <select data-key="nBack">
@@ -234,14 +228,14 @@
           </select>
         </label>
       </div>
-      <div class="grid">
-        <label class="chk"><input type="checkbox" data-key="feedback">Show right / wrong feedback</label>
-        <label class="chk"><input type="checkbox" data-key="showBar">Show timer bar</label>
-        <label class="chk"><input type="checkbox" data-key="showDigit">Show the digit on screen (practice)</label>
+      <div class="mb-checklist grid-chk">
+        <label class="mb-check"><input type="checkbox" data-key="feedback"><span>Show right / wrong feedback</span></label>
+        <label class="mb-check"><input type="checkbox" data-key="showBar"><span>Show timer bar</span></label>
+        <label class="mb-check"><input type="checkbox" data-key="showDigit"><span>Show the digit on screen (practice)</span></label>
       </div>
       <div class="grid" id="pmSet">
         <div class="grid-head">Prospective memory</div>
-        <label class="chk"><input type="checkbox" data-key="pmOn">Give instructions to carry out later, while the digits go on</label>
+        <label class="mb-check"><input type="checkbox" data-key="pmOn"><span>Give instructions to carry out later, while the digits go on</span></label>
         <label class="f pm-f">Instruction time
           <select data-key="pmCues">
             <option value="clock">On the clock (“at 2:41”)</option>
@@ -262,7 +256,7 @@
             <option value="peek">Hidden: hold Tab to look</option>
           </select>
         </label>
-        <label class="chk pm-f"><input type="checkbox" data-key="pmSymmetric">The window opens before the moment as well as after it</label>
+        <label class="mb-check pm-f"><input type="checkbox" data-key="pmSymmetric"><span>The window opens before the moment as well as after it</span></label>
       </div>
       <p class="small muted pm-f" id="pmLine" style="margin:10px 0 0"></p>
       <div class="row" style="margin-top:16px">
@@ -272,9 +266,23 @@
       <p class="small muted" id="voiceCheck" style="margin:10px 0 0"></p>
     </details>
 
-    <div class="row" style="margin:18px 0 22px">
+    <div class="row start-row">
       <button class="btn primary" id="startBtn" type="button">Start</button>
     </div>
+
+    <details class="card rules" id="rulesCard">
+      <summary>How it works</summary>
+      <div class="rules-body">
+      <ol>
+        <li>A voice says a digit (1–9) at a steady pace. The first <span class="n-txt">one</span>: just remember <span class="n-pl">it</span>.</li>
+        <li>With each new digit, the centre tile shows <b>+</b> or <b>−</b>. Combine the new digit with the <b id="nRuleTxt">digit you heard just before it</b> — not with your previous answer.</li>
+        <li>Pick the right answer among the four tiles: tap/click it, or use the arrow keys (WASD / ZQSD work too). No answer before the next digit counts as wrong.</li>
+      </ol>
+      <p id="sessLine"></p>
+      <p id="ruleLine"></p>
+      <p id="subLine"></p>
+    </div>
+    </details>
 
     <div class="card history" id="history" hidden>
       <h2>Recent sessions</h2>
@@ -359,22 +367,7 @@
 
 </div>
 
-<!-- The hub's colour slider. Absent when the page is opened outside the
-     built site, and then the stylesheet's sage simply stands. -->
-<script src="../shared/theme.js?v=1"></script>
 <script src="../shared/prospective.js?v=1"></script>
-<script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  var T = HubTheme;
-  return {
-    '--bg': T.hex(p.bg), '--bg-2': T.hex(p.bg2),
-    '--panel': T.rgba(p.panel, .82), '--panel-hi': T.rgba(p.panelHi, .9), '--tile': T.rgba(p.panel, .9),
-    '--ink': T.hex(p.ink), '--ink-strong': T.hex(p.inkStrong), '--muted': T.hex(p.dim),
-    '--accent': T.hex(p.accent), '--accent-2': T.hex(p.accent2), '--accent-rgb': T.triple(p.accent),
-    '--center': T.hex(p.accent), '--ok': T.hex(p.ok), '--ok-soft': T.rgba(p.ok, .16),
-  };
-});
-</script>
 <script>
 (function(){
 'use strict';
@@ -555,6 +548,7 @@ function ruleLine(){
     voiceTxt=' The voice speeds up with the digits: '+pts.map(p=>`×${rateFor(p,s).toFixed(2)} at ${p} ms`).join(', ')+'.';
   }
   $('subLine').textContent=`“+” = earlier + current. “−” = ${sub}.`+voiceTxt;
+  $('setLine').textContent=`N ${n} · ${s.endMode==='time'?fmtClock(s.durationMin*60):s.responses+' answers'} · ${{bayes:'adaptive',adaptive:'streaks',manual:'manual'}[s.speedMode]||s.speedMode}`;
   $('pmLine').textContent=s.pmOn?pmText(s):'';
   $('rateHint').hidden=(s.voiceCurve==='off');
 }
@@ -585,7 +579,7 @@ fields.forEach(f=>f.addEventListener('change',()=>{
   if(f.dataset.key==='lang') fillVoices();
   settings=readForm(); store.set(SKEY,settings); syncModeFields(); ruleLine();
 }));
-$('resetBtn').addEventListener('click',()=>{settings=Object.assign({},DEFAULTS); store.set(SKEY,settings); writeForm();});
+$('resetBtn').addEventListener('click',()=>{if(!confirm('Reset all settings to their defaults?')) return; settings=Object.assign({},DEFAULTS); store.set(SKEY,settings); writeForm();});
 
 /* ---------- speech ---------- */
 const langOf=v=>(v.lang||'').toLowerCase().replace('_','-');

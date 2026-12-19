@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="cyan">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Precision N-Back</title>
+    <link rel="stylesheet" href="../shared/minimal.css?v=3" />
     <!-- Vendored, not fetched. Everything below is a Tailwind utility class
          and this script is what turns them into CSS at run time, so without it
          the page is not "missing a stylesheet" — it is unstyled boxes. Pinned
@@ -13,41 +14,38 @@
          why these three are the only ones in the app Vite does not process. -->
     <script src="./vendor/tailwind-3.4.17.js"></script>
     <!--
-      The hub's look, applied where this app actually takes its colours from.
+      The hub's look, applied where this app takes its colours from.
 
-      Everything here is Tailwind utilities — `bg-gray-900`, `text-cyan-400` and
-      ninety more — so retuning the custom properties below would have reached a
-      third of the page and left the rest grey and cyan. Remapping the two scales
-      the app uses reaches all of it, and no component has to be touched.
-
-      `gray` becomes the sage-tinted near-blacks the hub is built on and `cyan`
-      becomes the sage accent. Every other scale is untouched: green, red and
-      amber are right, wrong and warning here, and they mean things.
-
-      Radii go square, except `rounded-full` — that one is a circle, and the
-      circles are circles on purpose.
+      Everything is Tailwind utilities (`bg-gray-900`, `text-cyan-400` and ninety
+      more), so the two scales the app uses are remapped onto the hub's tokens
+      (shared/minimal.css) and no component has to be touched for colour. The
+      tokens switch in dark mode by themselves, so these do too. Each carries its
+      light value as a fallback, for the app's own repository where minimal.css
+      is not there. Green, red and amber stay what they were: they mean right,
+      wrong and warning here.
     -->
     <script>
       tailwind.config = {
         theme: {
           extend: {
             fontFamily: {
-              sans: ['ui-monospace', '"JetBrains Mono"', '"IBM Plex Mono"', '"SF Mono"',
-                     'SFMono-Regular', 'Menlo', 'Consolas', '"DejaVu Sans Mono"', 'monospace'],
+              sans: ['var(--mb-font, "Inter")', 'Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
             },
             colors: {
+              ink: 'var(--mb-ink, #111111)',
+              onacc: 'var(--mb-on-accent, #ffffff)',
               gray: {
-                50:'#eef5f0', 100:'#dcebe2', 200:'#bdd6c7', 300:'#9dbfab',
-                400:'#7e9a8a', 500:'#5b7264', 600:'#3f5348', 700:'#243329',
-                800:'#131d18', 900:'#0f1713', 950:'#080d0b',
+                50: 'var(--mb-bg, #ffffff)', 100: 'var(--mb-ink, #111111)', 200: 'var(--mb-ink, #111111)',
+                300: 'var(--mb-ink-2, #636363)', 400: 'var(--mb-ink-2, #636363)', 500: 'var(--mb-line-strong, #c9c9c9)',
+                600: 'var(--mb-surface-2, #ececea)', 700: 'var(--mb-surface-2, #ececea)',
+                800: 'var(--mb-surface, #f6f6f4)', 900: 'var(--mb-bg, #ffffff)', 950: 'var(--mb-bg, #ffffff)',
               },
               cyan: {
-                50:'#eef5f0', 100:'#dcebe2', 200:'#c3ddce', 300:'#b7d8c5',
-                400:'#8fbda4', 500:'#74a389', 600:'#5b866e', 700:'#456954',
-                800:'#2f4b3b', 900:'#1c2f25', 950:'#0f1a14',
+                200: 'var(--mb-ink, #111111)', 400: 'var(--mb-ink, #111111)', 500: 'var(--mb-accent, #111111)',
+                900: 'var(--mb-surface-2, #ececea)',
               },
             },
-            borderRadius: { none:'0', sm:'0', DEFAULT:'0', md:'0', lg:'0', xl:'0', '2xl':'0', '3xl':'0' },
+            borderRadius: { none:'0', sm:'8px', DEFAULT:'12px', md:'12px', lg:'12px', xl:'16px', '2xl':'16px', '3xl':'20px' },
           },
         },
       };
@@ -58,21 +56,20 @@
     <script src="./vendor/tone-14.7.77.js"></script>
     <script src="./vendor/chart-4.5.1.umd.js"></script>
     <style>
-      /* 'cyan' is the stored id of the default theme and existing settings carry
-         it, so the values move rather than the name — renaming it would need the
-         literal type in types.ts and every saved setting to move with it. */
-      :root, :root[data-theme='cyan'] {
-        --color-primary: #8fbda4;
-        --color-secondary: #5b866e;
-        --color-secondary-hover: #456954;
-        --color-bg-base: #0f1713;
-        --color-bg-surface: #243329;
-        --color-text-base: #c9e0d3;
-        --color-text-muted: #7e9a8a;
-        --color-accent-success: #22c55e;
-        --color-accent-error: #ef4444;
-        --color-accent-error-bg: #b91c1c;
-        --color-accent-warning: #f59e0b;
+      /* The app's own names, mapped onto the hub's tokens. The four response-key
+         colours and the shape's fill are content, so they are not tokens. */
+      :root {
+        --color-primary: #5b866e;
+        --color-secondary: var(--mb-accent, #111111);
+        --color-secondary-hover: var(--mb-accent, #111111);
+        --color-bg-base: var(--mb-bg, #ffffff);
+        --color-bg-surface: var(--mb-surface, #f6f6f4);
+        --color-text-base: var(--mb-ink, #111111);
+        --color-text-muted: var(--mb-ink-2, #636363);
+        --color-accent-success: var(--mb-ok, #1f7a3e);
+        --color-accent-error: var(--mb-bad, #b3261e);
+        --color-accent-error-bg: var(--mb-bad, #b3261e);
+        --color-accent-warning: var(--mb-warn, #8a5a00);
         --color-button-spatial: #2563eb;
         --color-button-spatial-hover: #1d4ed8;
         --color-button-audio: #7c3aed;
@@ -81,48 +78,6 @@
         --color-button-color-hover: #15803d;
         --color-button-shape: #d97706;
         --color-button-shape-hover: #b45309;
-      }
-      :root[data-theme='bw'] {
-        --color-primary: #ffffff;
-        --color-secondary: #e5e7eb;
-        --color-secondary-hover: #d1d5db;
-        --color-bg-base: #111827;
-        --color-bg-surface: #1f2937;
-        --color-text-base: #f9fafb;
-        --color-text-muted: #d1d5db;
-        --color-accent-success: #f9fafb;
-        --color-accent-error: #f9fafb;
-        --color-accent-error-bg: #991b1b;
-        --color-accent-warning: #facc15;
-        --color-button-spatial: #4b5563;
-        --color-button-spatial-hover: #374151;
-        --color-button-audio: #4b5563;
-        --color-button-audio-hover: #374151;
-        --color-button-color: #4b5563;
-        --color-button-color-hover: #374151;
-        --color-button-shape: #4b5563;
-        --color-button-shape-hover: #374151;
-      }
-      :root[data-theme='green'] {
-        --color-primary: #34d399;
-        --color-secondary: #059669;
-        --color-secondary-hover: #047857;
-        --color-bg-base: #111827;
-        --color-bg-surface: #1f2937;
-        --color-text-base: #ecfdf5;
-        --color-text-muted: #a1a1aa;
-        --color-accent-success: #34d399;
-        --color-accent-error: #f43f5e;
-        --color-accent-error-bg: #be123c;
-        --color-accent-warning: #f59e0b;
-        --color-button-spatial: #166534;
-        --color-button-spatial-hover: #15803d;
-        --color-button-audio: #166534;
-        --color-button-audio-hover: #15803d;
-        --color-button-color: #166534;
-        --color-button-color-hover: #15803d;
-        --color-button-shape: #166534;
-        --color-button-shape-hover: #15803d;
       }
       .bg-primary { background-color: var(--color-primary); }
       .bg-secondary { background-color: var(--color-secondary); }
@@ -157,8 +112,11 @@
        entries resolved nothing and were never requested — but they are the
        first thing anyone auditing this page for network calls would find, and
        a dead pointer at a CDN is worse than no pointer at all. -->
+  <link rel="stylesheet" href="./hub-skin.css?v=1" />
+  <script src="../shared/theme.js?v=2"></script>
+  <script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
-  <body class="bg-gray-950 text-gray-100">
+  <body class="bg-gray-950 text-gray-100 font-sans">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

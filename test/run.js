@@ -1157,31 +1157,52 @@ test("DorsalFlow's backgrounds are fine-grained moving static", () => {
 });
 
 /*
- * The trainers that wear the hub's look over their own: each carries a
- * hub-skin.css, and it only works loaded last — the skin redefines the page's
- * own tokens, and a page style after it would quietly win them back. The
- * colour slider reaches them through theme.js, at a depth that differs for
- * apps/more.
+ * The trainers that wear the hub's look over their own. Each loads the
+ * shared sheet first, so its own styles can build on the tokens; its own
+ * styles next; and its hub-skin.css last, because the skin redefines the
+ * page's own variables onto the tokens and a page style after it would
+ * quietly win them back. theme.js then paints light or dark and the accent,
+ * and watch() repaints when the hub changes either.
+ *
+ * Every trainer also ships as its own repository, where shared/ is not
+ * beside it, so a token the skin names without a fallback would come out as
+ * nothing at all there.
  */
-test("every skinned trainer loads its hub skin after its own styles, and the hub's colour", () => {
-  for (const app of ["cct", "rrt", "vmt", "relations", "listening", "more/dorsalflow"]) {
+const SKINNED = [
+  "cct", "rrt", "vmt", "relations", "listening", "rnb", "loci", "ewmt", "aposner",
+  "synth", "rotation", "precision",
+  "more/dorsalflow", "more/dorsalflow/programs", "more/hallucination", "more/reader",
+];
+
+test("every skinned trainer loads the shared look first, its hub skin last, and follows the hub's mode", () => {
+  for (const app of SKINNED) {
     const dir = path.join(__dirname, "..", "apps", app);
     const html = readFileSync(path.join(dir, "index.html"), "utf8");
     const head = html.slice(0, html.indexOf("</head>"));
-    const skin = head.search(/<link[^>]*href="(\.\/)?hub-skin\.css"/);
-    assert.ok(skin >= 0, `${app} does not load hub-skin.css in its head`);
-    readFileSync(path.join(dir, "hub-skin.css"), "utf8");
+    const sheets = [...head.matchAll(/<link[^>]*rel="stylesheet"[^>]*>|<style[\s>]/g)].map((m) => m[0]);
 
-    const later = head.slice(skin + 1);
-    assert.ok(!/<style|<link[^>]*stylesheet/.test(later.slice(later.indexOf(">"))),
-      `${app} has a stylesheet after hub-skin.css, which would win back what the skin set`);
+    assert.ok(sheets.length >= 2, `${app} has fewer than two stylesheets in its head`);
+    const first = /href="((?:\.\.\/)+shared\/minimal\.css)(?:\?[^"]*)?"/.exec(sheets[0]);
+    assert.ok(first, `${app} does not load shared/minimal.css as its first stylesheet`);
+    /* Resolved as the built site lays it out: apps/<app> becomes <app>. */
+    readFileSync(path.join(__dirname, "..", app, first[1]), "utf8");
+
+    assert.ok(/href="(\.\/)?hub-skin\.css(\?[^"]*)?"/.test(sheets[sheets.length - 1]),
+      `${app} has a stylesheet after hub-skin.css, or none, which would win back what the skin set`);
+
+    const skinFile = [path.join(dir, "hub-skin.css"), path.join(dir, "public", "hub-skin.css")]
+      .find((f) => { try { readFileSync(f); return true; } catch (e) { return false; } });
+    assert.ok(skinFile, `${app} has no hub-skin.css`);
+    const bare = readFileSync(skinFile, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+      .match(/var\(--mb-[\w-]+\)/g) || [];
+    assert.deepStrictEqual(bare, [],
+      `${app}'s skin names tokens with no fallback (${bare.slice(0, 3).join(", ")}), which are blank where shared/ is missing`);
 
     const theme = html.match(/<script src="([^"]*shared\/theme\.js)[^"]*"/);
-    assert.ok(theme, `${app} does not load the hub's colour`);
-    /* Resolved as the built site lays it out: apps/<app> becomes <app>, and
-       the site's shared/ is this repo's. */
+    assert.ok(theme, `${app} does not load the hub's theme script`);
     readFileSync(path.join(__dirname, "..", app, theme[1]), "utf8");
-    assert.ok(/HubTheme\.follow\(/.test(html), `${app} loads theme.js and never follows it`);
+    assert.ok(/HubTheme\.watch\(/.test(html), `${app} loads theme.js and never watches it`);
+    assert.ok(!/HubTheme\.follow\(/.test(html), `${app} still follows the old sage hue shift`);
   }
 });
 
@@ -1358,7 +1379,7 @@ test("the programs page is reached from DorsalFlow and runs on its own engine", 
   const html = readFileSync(path.join(base, "programs", "index.html"), "utf8");
   const engine = html.indexOf('<script src="engine.js">'), programs = html.indexOf('<script src="programs.js">');
   assert.ok(engine > 0 && programs > engine, "programs.js must load after engine.js");
-  assert.ok(/HubTheme\.follow\(/.test(html), "the programs page does not follow the hub's colour");
+  assert.ok(/HubTheme\.watch\(/.test(html), "the programs page does not follow the hub's light or dark");
   const src = readFileSync(path.join(base, "programs", "programs.js"), "utf8");
   for (const id of ["coherence", "ufov", "flow", "speed", "mot", "walker", "contact"]) {
     assert.ok(src.includes(`id: "${id}"`), `the ${id} program is missing`);

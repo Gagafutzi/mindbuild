@@ -2,8 +2,9 @@
 <html lang="en"><head>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Veridical Mapping Training Engine — Experimental</title>
+<link rel="stylesheet" href="../shared/minimal.css?v=3">
 <style>
 :root{
   --bg:#080c14;--bg1:#0d1220;--bg2:#111827;--bg3:#1a2234;
@@ -238,18 +239,18 @@ tr.clickable{cursor:pointer}
 @media(max-width:900px){.two{grid-template-columns:1fr}.pick{grid-template-columns:1fr}.pick .arrow{display:none}}
 </style>
 <style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style><!-- The hub's look over this page's own, loaded last so it wins. -->
-<link href="hub-skin.css" rel="stylesheet">
+<link href="hub-skin.css?v=6" rel="stylesheet">
 </head>
 <body>
 <div id="app-wrapper">
 
   <div id="top-bar">
-    <div class="brand">VERIDICAL <span>MAPPING · EXPERIMENTAL</span></div>
-    <nav style="display:flex;gap:4px">
-      <a id="nav-home" onclick="App.go('home')" class="">Home</a>
-      <a id="nav-selector" onclick="App.go('selector')">Train</a>
-      <a id="nav-dashboard" onclick="App.go('dashboard')">Dashboard</a>
-      <a id="nav-preferences" onclick="App.go('preferences')">Preferences</a>
+    <div class="brand">Veridical mapping <span>experimental</span></div>
+    <nav id="main-nav">
+      <a id="nav-home" onclick="App.go('home')" class=""><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+      <a id="nav-selector" onclick="App.go('selector')"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4M8.3 13l7.4 4"/></svg><span>Train</span></a>
+      <a id="nav-dashboard" onclick="App.go('dashboard')"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></a>
+      <a id="nav-preferences" onclick="App.go('preferences')"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></a>
     </nav>
     <label class="vol" for="vol">Volume <input type="range" id="vol" min="0" max="100" value="50" oninput="App.setVolume(this.value)"></label>
   </div>
@@ -259,11 +260,9 @@ tr.clickable{cursor:pointer}
 
     <!-- HOME -->
     <div class="screen" id="screen-home">
-      <div class="hero-title">Build your<br><span class="hi">perceptual hubs</span></div>
-      <div class="hero-desc">Two families, after Stevens. <b>Prothetic</b>: how much — excitation is added (loudness, size, duration). <b>Metathetic</b>:
- what kind and where — excitation is displaced (pitch, position, hue). 
-Sessions interleave compatible mappings within one family; some 
-dimensions need an explicitly defined mapping instead of a generic one.</div>
+      <div class="hero-title">Build your perceptual hubs</div>
+      <div class="hero-desc">Train matching a source to a target across scales: how much, what kind, where. Sessions interleave pairs from one family.</div>
+      <div id="home-stats" class="home-stats"></div>
       <div class="setup">
         <div class="setup-row"><span class="lbl">Family</span>
           <div class="seg" id="seg-family">
@@ -290,11 +289,14 @@ expanding as earlier stages converge. Next session (metathetic): stage
 “Star + bridge”. · 2 pairs × ~12 trials, interleaved.</div>
       </div>
       <div class="hero-btns">
-        <button class="btn hero-btn" onclick="App.startSession()">▶ Start session</button>
+        <button class="btn hero-btn" onclick="App.startSession()">Start session</button>
         <button class="btn hero-btn btn-ghost" onclick="App.go('selector')">Choose a pair</button>
         <button class="btn hero-btn btn-ghost" onclick="App.go('dashboard')">Dashboard</button>
       </div>
-      <div id="home-stats" class="card-grid g4" style="max-width:760px;width:100%;margin-top:4px"><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--accent)">0 / 6162</div><div style="font-size:12px;color:var(--muted)">Prothetic pairs converged</div></div><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--orange)">0 / 1249</div><div style="font-size:12px;color:var(--muted)">Metathetic pairs converged</div></div><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--yellow)">2</div><div style="font-size:12px;color:var(--muted)">Sessions</div></div><div class="card" style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--green)">26</div><div style="font-size:12px;color:var(--muted)">Trials</div></div></div>
+      <details class="how" id="how">
+        <summary>How it works</summary>
+        <p>Two families, after Stevens. <b>Prothetic</b>: how much — excitation is added (loudness, size, duration). <b>Metathetic</b>: what kind and where — excitation is displaced (pitch, position, hue). Sessions interleave compatible mappings within one family; some dimensions need an explicitly defined mapping instead of a generic one.</p>
+      </details>
     </div>
 
     <!-- SELECTOR -->
@@ -344,7 +346,8 @@ expanding as earlier stages converge. Next session (metathetic): stage
           <label>Rounds <select id="custom-rounds"><option selected="selected">24</option><option>48</option><option>96</option><option>160</option></select></label>
         </div>
         <p class="q-text" id="custom-note" style="text-align:left;margin:8px 0"></p>
-        <div class="custom-pairs" id="custom-targets"></div>
+        <div id="custom-head"></div>
+        <div class="mb-checklist custom-pairs" id="custom-targets"></div>
         <div class="btn-row" style="justify-content:flex-end;margin-top:12px">
           <button class="btn" id="custom-go">▶ Start custom session</button>
         </div>
@@ -406,6 +409,15 @@ Training records are shared with VMTrainer; reversal settings change
 stimulus direction in this experimental version only.</p>
         <div id="preferences-scales"></div>
       </div>
+      <div class="card" id="data-group">
+        <h3>Data</h3>
+        <p class="q-text" style="text-align:left;margin:8px 0 14px">Export or copy your training record, or clear it. Clearing asks for confirmation first.</p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="Store.exportJSON()">Export JSON</button>
+          <button class="btn btn-ghost" onclick="Store.copyJSON()">Copy JSON</button>
+          <button class="btn btn-ghost btn-danger" onclick="Store.clearAll()">Clear all data</button>
+        </div>
+      </div>
     </div>
 
     <!-- DASHBOARD -->
@@ -417,9 +429,6 @@ stimulus direction in this experimental version only.</p>
             <div class="tab active" data-v="prothetic">Prothetic</div>
             <div class="tab" data-v="metathetic">Metathetic</div>
           </div>
-          <button class="btn btn-sm btn-ghost" onclick="Store.exportJSON()">⬇ Export JSON</button>
-          <button class="btn btn-sm btn-ghost" onclick="Store.copyJSON()">⧉ Copy JSON</button>
-          <button class="btn btn-sm btn-ghost" onclick="Store.clearAll()">⚠ Clear</button>
         </div>
       </div>
       <div class="idx-cards" id="dash-indices"></div>
@@ -2206,15 +2215,29 @@ const CustomSession = {
   renderTargets(){
     const fam=$('custom-family').value, src=$('custom-source').value;
     const targets=FAM_EDGES[fam].filter(id=>EDGES[id].src===src), wrap=$('custom-targets');
-    wrap.innerHTML=targets.map(id=>`<label class="custom-pair-option"><input type="checkbox" data-edge="${id}"><span>${esc(node(EDGES[id].tgt).label)}${EDGES[id].mod?' · modular':''}${EDGES[id].f?' · veridical':''}</span></label>`).join('');
+    wrap.innerHTML=targets.map(id=>`<label class="mb-check"><input type="checkbox" data-edge="${id}"><span>${esc(node(EDGES[id].tgt).label)}${EDGES[id].mod?' · modular':''}${EDGES[id].f?' · veridical':''}</span></label>`).join('');
     wrap.querySelectorAll('input').forEach(input=>input.onchange=()=>this.update());
     this.update();
+  },
+  head(){
+    /* Name, count, All / None for a long list. At most six can be on, so All fills the first six. */
+    const h=$('custom-head'), boxes=[...$('custom-targets').querySelectorAll('input')];
+    if(boxes.length<8){ h.innerHTML=''; return; }
+    if(!h.firstChild){
+      h.innerHTML='<div class="mb-select-head"><span>Targets <small></small></span><button type="button" data-a="all">All</button><button type="button" data-a="none">None</button></div>';
+      h.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+        const all=b.dataset.a==='all', list=[...$('custom-targets').querySelectorAll('input')];
+        list.forEach((input,i)=>{ const want=all?i<6:false; if(input.checked!==want){ input.disabled=false; input.checked=want; input.dispatchEvent(new Event('change',{bubbles:true})); } });
+      });
+    }
+    h.querySelector('small').textContent=this.selected().length+' of '+boxes.length+' (max 6)';
   },
   selected(){ return [...$('custom-targets').querySelectorAll('input:checked')].map(input=>input.dataset.edge); },
   update(){
     if(!$('custom-targets')) return;
     const n=this.selected().length, mode=$('custom-exercise').value, fam=$('custom-family').value;
     $('custom-targets').querySelectorAll('input:not(:checked)').forEach(input=>input.disabled=n>=6);
+    this.head();
     if(mode==='smallest_interval'&&fam!=='prothetic') $('custom-exercise').value='adaptive';
     if(mode==='smallest_arc'&&this.selected().some(id=>!node(EDGES[id].src).circ||!node(EDGES[id].tgt).circ)) $('custom-exercise').value='adaptive';
     const effectiveMode=$('custom-exercise').value;
@@ -2244,12 +2267,20 @@ const Preferences = {
   render(){
     const byFamily={prothetic:{vision:[],audition:[]},metathetic:{vision:[],audition:[]}};
     Object.values(DIM).forEach(d=>byFamily[d.fam][d.dom].push(d));
-    $('preferences-scales').innerHTML=Object.entries(byFamily).map(([fam,domains])=>
-      `<section class="settings-group"><h4>${fam}</h4>${Object.entries(domains).map(([dom,dims])=>
-        `<details open><summary>${dom==='vision'?'Vision':'Audition'} (${dims.length} scales)</summary><div class="settings-scales">${dims.map(d=>
-          `<label class="settings-scale" title="${esc(d.desc||'')}"><input type="checkbox" data-scale="${d.id}" ${scaleReversed(d.id)?'checked':''}><span>${esc(d.label)}${scaleReversed(d.id)?' · reversed':''}</span></label>`
-        ).join('')}</div></details>`).join('')}</section>`
+    const openG=this.open||(this.open=new Set());
+    $('preferences-scales').innerHTML=Object.entries(byFamily).map(([fam,domains])=>Object.entries(domains).map(([dom,dims])=>{
+      const key=fam+'-'+dom, k=dims.filter(d=>scaleReversed(d.id)).length, name=(fam==='prothetic'?'Prothetic':'Metathetic')+' · '+(dom==='vision'?'vision':'audition');
+      return `<details class="pref-group" data-group="${key}" ${openG.has(key)?'open':''}><summary><span>${name}</span> <small>${k} of ${dims.length} reversed</small></summary>`+
+        `<div class="mb-select-head"><span>Reverse direction</span><button type="button" data-a="all">All</button><button type="button" data-a="none">None</button></div>`+
+        `<div class="mb-chips">${dims.map(d=>
+          `<label class="mb-chip" title="${esc(d.desc||'')}"><input type="checkbox" data-scale="${d.id}" ${scaleReversed(d.id)?'checked':''}><span>${esc(d.label)}</span></label>`
+        ).join('')}</div></details>`; }).join('')
     ).join('');
+    $('preferences-scales').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) openG.add(d.dataset.group); else openG.delete(d.dataset.group); }));
+    $('preferences-scales').querySelectorAll('.mb-select-head button').forEach(b=>b.onclick=()=>{
+      const want=b.dataset.a==='all', list=[...b.closest('details').querySelectorAll('input[data-scale]')];
+      list.forEach(input=>{ if(input.checked!==want){ input.checked=want; input.dispatchEvent(new Event('change',{bubbles:true})); } });
+    });
     $('preferences-scales').querySelectorAll('input[data-scale]').forEach(input=>input.onchange=()=>{
       const id=input.dataset.scale, next={...(App.settings.reverseScales||{})};
       if(input.checked) next[id]=true; else delete next[id];
@@ -2261,6 +2292,7 @@ const Preferences = {
 /* ================================================================
    DASHBOARD — is the hub forming?
 ================================================================ */
+function tok(n,f){ const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||f; }
 function setupCanvas(cv,w,h){ const dpr=Math.min(window.devicePixelRatio||1,2); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.width=w+'px'; cv.style.height=h+'px'; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return c; }
 function thrColor(t){
   if(t==null) return '#121a2b'; const f=clamp(1-Math.log(t/0.02)/Math.log(DMAX/0.02),0,1);
@@ -2268,8 +2300,8 @@ function thrColor(t){
   for(let i=1;i<S.length;i++){ if(f<=S[i][0]){ const [a,A]=S[i-1],[b,B]=S[i], u=(f-a)/(b-a); return `rgb(${A.map((x,k)=>Math.round(x+(B[k]-x)*u)).join(',')})`; } } return 'rgb(199,210,254)';
 }
 const rolling=(a,k)=>a.map((_,i)=>mean(a.slice(Math.max(0,i-k+1),i+1)));
-function sparkline(cv,vals,color='#818cf8'){ if(!cv) return; const w=170,h=34,c=setupCanvas(cv,w,h);
-  if(vals.length<2){ c.fillStyle='#8896b0'; c.font='10px system-ui'; c.fillText(vals.length?'one point so far':'no data yet',2,h/2+3); return; }
+function sparkline(cv,vals,color){ if(!cv) return; color=color||tok('--mb-ink','#111111'); const w=170,h=34,c=setupCanvas(cv,w,h);
+  if(vals.length<2){ c.fillStyle=tok('--mb-ink-2','#636363'); c.font='10px system-ui'; c.fillText(vals.length?'one point so far':'no data yet',2,h/2+3); return; }
   const mn=Math.min(...vals), mx=Math.max(...vals), X=i=>3+i*(w-8)/(vals.length-1), Y=v=>h-4-(v-mn)/((mx-mn)||1)*(h-10);
   c.strokeStyle=color; c.lineWidth=1.6; c.beginPath(); vals.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v))); c.stroke();
   c.fillStyle=color; c.beginPath(); c.arc(X(vals.length-1),Y(vals[vals.length-1]),2.8,0,Math.PI*2); c.fill(); }
@@ -2302,7 +2334,7 @@ const Dash = {
       this.card('Median threshold',fmtZ(thr.length?median(thr):null),`Δz in perceptual units, across the ${thr.length} pairs trained in this family. Lower is finer.`)+
       this.card('Coverage',`${conv} / ${total}`,`${(conv/total*100).toFixed(1)} % of the N(N−1) ordered pairs converged · ${T.length} touched.`)+
       this.card('Incongruence cost',isFinite(ic)?Math.round(ic)+' ms':'—','Interference exercise: reaction time when the source is incongruent minus congruent. Rising = the mapping fires on its own.');
-    sparkline($('sp-fc'),rolling(fc,5)); sparkline($('sp-ttc'),rolling(ttc,5),'#10b981');
+    sparkline($('sp-fc'),rolling(fc,5)); sparkline($('sp-ttc'),rolling(ttc,5),tok('--mb-ok','#1f7a3e'));
   },
   matrix(){
     const ids=FAM_DIMS[this.fam], N=ids.length, nV=ids.filter(i=>i.startsWith('vision')).length, wrap=$('matrix-wrap');
@@ -2343,18 +2375,18 @@ const Dash = {
   },
   curve(){
     const cv=$('curve-canvas'), w=Math.max(300,cv.parentElement.clientWidth-36), h=200, c=setupCanvas(cv,w,h), ss=Store.sessions().filter(s=>s.fam===this.fam);
-    c.fillStyle='#111827'; c.fillRect(0,0,w,h); c.font='10px system-ui'; c.fillStyle='#8896b0';
+    c.fillStyle=tok('--mb-surface','#f6f6f4'); c.fillRect(0,0,w,h); c.font='11px Inter, system-ui'; c.fillStyle=tok('--mb-ink-2','#636363');
     if(!ss.length){ c.fillText('No session in this family yet.',12,h/2); return; }
     const pad={l:44,r:12,t:12,b:22}, n=ss.length, X=i=>pad.l+(n===1?0.5:i/(n-1))*(w-pad.l-pad.r);
     const mt=Math.max(...ss.map(s=>s.trials)), ym=Math.max(0.1,...ss.map(s=>s.med||0))*1.1, Y=v=>h-pad.b-v/ym*(h-pad.t-pad.b);
-    c.strokeStyle='#1f2d44'; c.lineWidth=1; c.textAlign='right'; c.textBaseline='middle';
+    c.strokeStyle=tok('--mb-line','#e6e6e6'); c.lineWidth=1; c.textAlign='right'; c.textBaseline='middle';
     for(let k=0;k<=3;k++){ const v=ym*k/3, y=Y(v); c.beginPath(); c.moveTo(pad.l,y); c.lineTo(w-pad.r,y); c.stroke(); c.fillText(v.toFixed(2),pad.l-6,y); }
     const bw=Math.max(2,(w-pad.l-pad.r)/n*0.5);
-    ss.forEach((s,i)=>{ c.fillStyle='rgba(129,140,248,.18)'; const bh=s.trials/mt*(h-pad.t-pad.b)*0.9; c.fillRect(X(i)-bw/2,h-pad.b-bh,bw,bh); });
+    ss.forEach((s,i)=>{ c.fillStyle='rgba('+tok('--mb-ink-rgb','17, 17, 17')+',.14)'; const bh=s.trials/mt*(h-pad.t-pad.b)*0.9; c.fillRect(X(i)-bw/2,h-pad.b-bh,bw,bh); });
     const pts=ss.map((s,i)=>[X(i),s.med]).filter(p=>p[1]!=null);
-    c.strokeStyle='#818cf8'; c.lineWidth=2; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],Y(p[1])):c.moveTo(p[0],Y(p[1]))); c.stroke();
-    c.fillStyle='#818cf8'; pts.forEach((p,i)=>{ c.beginPath(); c.arc(p[0],Y(p[1]),i===pts.length-1?3.5:2.2,0,Math.PI*2); c.fill(); });
-    c.fillStyle='#8896b0'; c.textAlign='center'; c.textBaseline='top'; const stp=Math.max(1,Math.ceil(n/8)); for(let i=0;i<n;i+=stp) c.fillText(String(i+1),X(i),h-pad.b+5);
+    c.strokeStyle=tok('--mb-ink','#111111'); c.lineWidth=2; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],Y(p[1])):c.moveTo(p[0],Y(p[1]))); c.stroke();
+    c.fillStyle=tok('--mb-ink','#111111'); pts.forEach((p,i)=>{ c.beginPath(); c.arc(p[0],Y(p[1]),i===pts.length-1?3.5:2.2,0,Math.PI*2); c.fill(); });
+    c.fillStyle=tok('--mb-ink-2','#636363'); c.textAlign='center'; c.textBaseline='top'; const stp=Math.max(1,Math.ceil(n/8)); for(let i=0;i<n;i+=stp) c.fillText(String(i+1),X(i),h-pad.b+5);
   },
   sessions(){
     const ss=Store.sessions(); $('session-tbody').innerHTML=[...ss].reverse().slice(0,20).map((s,i)=>{ const d=new Date(s.ts);
@@ -2381,10 +2413,10 @@ const Home = {
         ?'<b>Random pairs.</b> Four distinct pairs are sampled at random from the selected family for this session.'
         :`<b>Exhaustive shuffle.</b> Pairs are drawn from all ${FAM_EDGES[fam].length} ordered pairs of the ${fam} family, unfinished ones first.`;
     $('setup-note').innerHTML=`${modeNote} · ${s.mode==='random_pairs'?`4 pairs × ~${Math.round(s.rounds/4)} trials`:`${E} pairs × ~${Math.round(s.rounds/E)} trials`}, interleaved.`;
-    const card=(v,l,c)=>`<div class="card" style="text-align:center"><div style="font-size:24px;font-weight:800;color:${c}">${v}</div><div style="font-size:12px;color:var(--muted)">${l}</div></div>`;
-    const cov=f=>{ const ids=FAM_EDGES[f]; return `${ids.filter(id=>Store.edges[id]&&Store.edges[id].conv).length} / ${ids.length}`; };
+    const card=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+    const covN=f=>FAM_EDGES[f].filter(id=>Store.edges[id]&&Store.edges[id].conv).length, totN=FAM_EDGES.prothetic.length+FAM_EDGES.metathetic.length;
     const ss=Store.sessions(), trials=ss.reduce((a,x)=>a+x.trials,0);
-    $('home-stats').innerHTML=card(cov('prothetic'),'Prothetic pairs converged','var(--accent)')+card(cov('metathetic'),'Metathetic pairs converged','var(--orange)')+card(ss.length,'Sessions','var(--yellow)')+card(trials,'Trials','var(--green)');
+    $('home-stats').innerHTML=card(covN('prothetic')+covN('metathetic')+' / '+totN,'pairs converged')+card(ss.length,'sessions')+card(trials,'trials');
   }
 };
 
@@ -2430,16 +2462,10 @@ window.addEventListener('DOMContentLoaded',()=>{
 </script>
 
 
-<span style="visibility: hidden;" id="__TIMER_INJECTION_FLAG__{a8cf72f7-09b7-4cd4-9aaa-7a023bf09916}"></span><!-- The hub's colour slider. Absent outside the built site, and then the skin's sage stands. -->
-<script src="../shared/theme.js?v=1"></script>
-<script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  var T = HubTheme;
-  return {
-    '--bg': T.hex(p.bg), '--bg1': T.hex(p.bg2), '--bg2': T.hex(p.panel), '--bg3': T.hex(p.panelHi),
-    '--line': T.rgba(p.accent, .24), '--text': T.hex(p.ink), '--muted': T.hex(p.dim),
-    '--accent': T.hex(p.accent), '--accent2': T.hex(p.accent2),
-  };
-});
-</script>
+<span style="visibility: hidden;" id="__TIMER_INJECTION_FLAG__{a8cf72f7-09b7-4cd4-9aaa-7a023bf09916}"></span><!-- The hub's theme: paints data-theme and the accent. Absent outside the built site, and then the skin's light fallbacks stand. -->
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement, function () {
+  /* The dashboard's charts are drawn on a canvas with the chrome's colours: redraw them. */
+  try { if (typeof Dash !== 'undefined' && document.getElementById('screen-dashboard').classList.contains('active')) Dash.render(); } catch (e) {}
+});</script>
 </body></html>

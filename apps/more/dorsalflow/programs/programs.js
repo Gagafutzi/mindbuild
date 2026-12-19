@@ -189,7 +189,7 @@
         "Pick the centre shape out of four (tap or click it, or press its number, 1 to 4), then the odd one from outside the same way. Both have to be right for the display to get shorter; a mistake in either makes it longer. Each is also scored on its own.",
         "Display times are whole screen frames, and the shortest is one frame."],
       options: function () {
-        return '<label class="opt"><input type="checkbox" id="optDistr"' + (opts.distractors ? " checked" : "") + '> Distractor shapes in the periphery (the hardest form; off is easier)</label>';
+        return '<div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="optDistr"' + (opts.distractors ? " checked" : "") + '><span>Distractor shapes in the periphery <small>The hardest form; off is easier.</small></span></label></div>';
       },
       readOptions: function () { var b = $("optDistr"); if (b) opts.distractors = b.checked; },
       stair: { start: 300, min: 1, max: 500, harder: -1, target: 0.75, step: 0.15 }, trials: 50,

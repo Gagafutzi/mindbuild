@@ -1,3 +1,11 @@
+/* The lattice is chrome, so it takes the hub's secondary ink (read when the scene is built). */
+function lattice3dColor() {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--mb-ink-2').trim();
+    if (v) return new THREE.Color(v);
+  } catch (e) { /* fall through */ }
+  return new THREE.Color(0x636363);
+}
 'use strict';
 
 /*
@@ -110,7 +118,7 @@ class ThreeDGridEngine {
     for (let i = 0; i < 27; i++) {
       const edgeGeometry = new THREE.EdgesGeometry(geometry);
       const material = new THREE.LineBasicMaterial({
-        color: 0x71839a,
+        color: lattice3dColor(),
         transparent: true,
         opacity: 0.28,
         depthTest: true,
@@ -557,7 +565,7 @@ class ThreeDGridEngine {
 
     this.latticeMaterial =
       new THREE.LineBasicMaterial({
-        color: 0x71839a,
+        color: lattice3dColor(),
         transparent: true,
         opacity: 0.32,
         linewidth: 3,

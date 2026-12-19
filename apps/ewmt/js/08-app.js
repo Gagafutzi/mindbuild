@@ -1113,7 +1113,7 @@ const App = {
       this.engine.timerInterval = null;
       cleanupRenderers();
       const msg = document.getElementById('inter-msg');
-      if (msg) { msg.textContent = 'SESSION INITIALIZATION FAILED — PLEASE TRY AGAIN'; msg.classList.add('active'); }
+      if (msg) { msg.textContent = 'Session failed to start. Please try again.'; msg.classList.add('active'); }
     } finally {
       setLoading(false);
       if (startButton) startButton.disabled = false;
@@ -1568,7 +1568,7 @@ const App = {
       this.clearGrid();
       if (s.tally) {
         const inter = document.getElementById('inter-msg');
-        if (inter) { inter.textContent = 'PRESS SPACE'; inter.classList.add('active'); }
+        if (inter) { inter.textContent = 'Press space'; inter.classList.add('active'); }
         this.engine.isTrialActive = false;
         return;
       }
@@ -1791,13 +1791,13 @@ const App = {
       clearTimeout(this.engine.trialAdvanceTimeout);
       try { window.speechSynthesis.cancel(); } catch(e) {}
       AudioEngine.stopAll();
-      if (btn) btn.textContent = 'RESUME';
+      if (btn) btn.textContent = 'Resume';
       this.clearGrid();
-      this.showInterMsg('PAUSED', 999999);
+      this.showInterMsg('Paused', 999999);
     } else {
       this.engine.isPaused = false;
       this.engine.lastTick = Date.now();
-      if (btn) btn.textContent = 'PAUSE';
+      if (btn) btn.textContent = 'Pause';
       const inter = document.getElementById('inter-msg');
       if (inter) inter.classList.remove('active');
       this.engine.activeStimuli.forEach(t => { if (this.engine.responses[t][this.engine.currentTrial]) this.engine.responses[t][this.engine.currentTrial] = false; });
@@ -1947,7 +1947,7 @@ const App = {
     this.switchScreen('results');
     if (reason === 'duration') {
       const title = document.querySelector('#screen-results .results-panel h2');
-      if (title) title.textContent = 'SESSION COMPLETE // TIME LIMIT';
+      if (title) title.textContent = 'Session complete · time limit';
     }
   },
 
@@ -1985,7 +1985,7 @@ const App = {
     requestAnimationFrame(() => {
       const sessions = StatsManager.data.sessions;
       const dprimeData = sessions.slice(-20).map((s, i) => ({x: (i+1).toString(), y: s.overallDPrime || 0}));
-      ChartRenderer.drawLine(document.getElementById('chart-dprime'), dprimeData, '#8fbda4', true);
+      ChartRenderer.drawLine(document.getElementById('chart-dprime'), dprimeData, chartToken('--mb-ink', '#111111'), true);
 
       const modTotals = {pos:{hits:0, fa:0}, col:{hits:0, fa:0}, aud:{hits:0, fa:0}, shp:{hits:0, fa:0}, img:{hits:0, fa:0}};
       sessions.forEach(s => {
@@ -2004,7 +2004,7 @@ const App = {
       ChartRenderer.drawBars(document.getElementById('chart-modality'), modLabels.map(k => MOD_LABELS[k] || k), modAccs, ['#00f0ff', '#ff006e', '#00ff88', '#ffaa00', '#f472b6']);
 
       const tod = StatsManager.getTimeOfDayData();
-      ChartRenderer.drawBars(document.getElementById('chart-tod'), ['Night', 'Morning', 'Afternoon', 'Evening'], tod, ['#4b5563', '#00f0ff', '#ffaa00', '#ff006e']);
+      ChartRenderer.drawBars(document.getElementById('chart-tod'), ['Night', 'Morning', 'Afternoon', 'Evening'], tod, [chartToken('--mb-ink-2', '#636363'), '#00f0ff', '#ffaa00', '#ff006e']);
 
       const nData = sessions.slice(-20).map((s, i) => ({x: (i+1).toString(), y: s.bestN || 1}));
       ChartRenderer.drawLine(document.getElementById('chart-nlevel'), nData, '#ff006e', false);
@@ -2025,7 +2025,7 @@ const boot = () => {
   try { App.init(); } catch (error) {
     console.error('[ATTENTIONAL SHIELD] Initialization failed:', error);
     const msg = document.getElementById('inter-msg');
-    if (msg) { msg.textContent = 'INITIALIZATION ERROR — OPEN CONSOLE'; msg.classList.add('active'); }
+    if (msg) { msg.textContent = 'Initialization error. Open the console.'; msg.classList.add('active'); }
   }
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});

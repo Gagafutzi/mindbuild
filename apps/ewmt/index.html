@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ATTENTIONAL SHIELD // eWMT</title>
+<title>Attentional Shield · eWMT</title>
+<link rel="stylesheet" href="../shared/minimal.css?v=3">
 <link rel="stylesheet" href="css/01-base.css">
 <link rel="stylesheet" href="css/02-controls.css">
 <link rel="stylesheet" href="css/03-game-stage.css">
@@ -14,36 +15,19 @@
 <link rel="stylesheet" href="css/07-grid-visibility.css">
 <link rel="stylesheet" href="css/08-grid-sizing.css">
 <link rel="stylesheet" href="css/09-theme.css">
+<link rel="stylesheet" href="hub-skin.css?v=5">
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 
 <!-- Vendored, not fetched: this page has to work with the network off.
      node tools/fetch-vendor.mjs puts it there. -->
 <script src="vendor/three-0.160.0.min.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 </head>
 <body>
 
 <div id="asset-loading-overlay" aria-hidden="true">
   <div class="asset-loading-panel" role="status" aria-live="polite">
-    <div class="asset-loading-label">LOADING ASSETS...</div>
+    <div class="asset-loading-label">Loading assets…</div>
     <div class="asset-loading-detail">Preparing visual stimuli</div>
   </div>
 </div>
@@ -53,8 +37,8 @@
 <div id="screen-setup" class="screen active">
   <div class="setup-wrap">
     <div class="setup-header">
-      <h1>ATTENTIONAL SHIELD</h1>
-      <div class="subtitle">emotional Working Memory Training</div>
+      <h1>Attentional Shield</h1>
+      <div class="subtitle">Emotional working memory training</div>
     </div>
     <div class="stats-bar" id="global-stats-bar">
       <div class="stat-chip"><div class="val" id="stat-total-time">0</div><div class="lbl">Mins Trained</div></div>
@@ -62,23 +46,25 @@
       <div class="stat-chip"><div class="val" id="stat-best-n">1</div><div class="lbl">Best N-Level</div></div>
       <div class="stat-chip"><div class="val" id="stat-avg-d">0.0</div><div class="lbl">Avg D Prime</div></div>
     </div>
-    <div class="discord-community"><strong>Join the MINDBUILDING Community on Discord:</strong> <a href="https://discord.gg/brain" target="_blank" rel="noopener noreferrer">discord.gg/brain</a></div>
-    <div class="primary-panel">
-      <div class="panel-title">Training Configuration</div>
-      <div class="mode-cards">
+    <div class="primary-panel" id="panel-mode">
+      <div class="panel-title">Mode</div>
+      <div class="mode-cards" role="radiogroup" aria-label="Training mode">
         <div class="mode-card active" data-mode="dual" id="mode-dual">
-          <div class="mode-name">DUAL N-BACK</div>
+          <div class="mode-name">Dual n-back</div>
           <div class="mode-desc">Position + Audio</div>
         </div>
         <div class="mode-card" data-mode="tri" id="mode-tri">
-          <div class="mode-name">TRI N-BACK</div>
+          <div class="mode-name">Tri n-back</div>
           <div class="mode-desc">Pos + Aud + Image</div>
         </div>
         <div class="mode-card" data-mode="quad" id="mode-quad">
-          <div class="mode-name">QUAD N-BACK</div>
+          <div class="mode-name">Quad n-back</div>
           <div class="mode-desc">Pos + Aud + Shape + Color</div>
         </div>
       </div>
+    </div>
+    <div class="primary-panel" id="panel-pictures">
+      <div class="panel-title">Pictures</div>
       <div class="stimulus-selector" id="stimulus-selector" aria-label="Visual stimulus type">
         <div class="stimulus-primary-grid">
           <button type="button" class="stimulus-feature-card stimulus-primary-card active" id="stimulus-human-card" aria-pressed="true" data-stimulus-type="human_faces">
@@ -86,11 +72,11 @@
           </button>
           <button type="button" class="stimulus-feature-card stimulus-primary-card" id="stimulus-anime-card" aria-pressed="false" data-stimulus-type="anime_faces">
             <span class="stimulus-feature-main"><span class="stimulus-feature-icon">◉</span><span><span class="stimulus-feature-title">Anime&More</span><span class="stimulus-feature-desc">Featured visual stimulus family</span></span></span>
-            <span class="stimulus-feature-badge">NEW</span>
+            <span class="stimulus-feature-badge">New</span>
           </button>
           <button type="button" class="stimulus-feature-card stimulus-primary-card" id="stimulus-mix-card" aria-pressed="false" data-stimulus-type="mix">
             <span class="stimulus-feature-main"><span class="stimulus-feature-icon">✦</span><span><span class="stimulus-feature-title">Mix Mode</span><span class="stimulus-feature-desc">Random pool from all available visual categories</span></span></span>
-            <span class="stimulus-feature-badge">MIX</span>
+            <span class="stimulus-feature-badge">Mix</span>
           </button>
           <button type="button" class="stimulus-feature-card stimulus-primary-card" id="stimulus-custom-card" aria-pressed="false" data-stimulus-type="custom">
             <span class="stimulus-feature-main"><span class="stimulus-feature-icon">▣</span><span><span class="stimulus-feature-title">Your Images</span><span class="stimulus-feature-desc" id="custom-count">Pictures you supply yourself</span></span></span>
@@ -124,7 +110,7 @@
           </p>
         </div>
         <div class="anime-submode-panel" id="anime-submode-panel" hidden>
-          <div class="anime-submode-heading"><span>Anime&More Stimulus Mode</span><span class="stimulus-feature-badge">FEATURED</span></div>
+          <div class="anime-submode-heading"><span>Anime&More stimulus mode</span><span class="stimulus-feature-badge">Featured</span></div>
           <div class="anime-submode-grid" role="group" aria-label="Anime stimulus subtype">
             <button type="button" class="anime-submode-btn active" data-anime-mode="standard" aria-pressed="true"><strong>Anime&More</strong><small>Standard</small></button>
             <button type="button" class="anime-submode-btn" data-anime-mode="waifu" aria-pressed="false"><strong>Anime Waifu Faces</strong><small>Waifu • 56 assets</small></button>
@@ -135,6 +121,9 @@
         </div>
       </div>
       <div class="stimulus-type-status" id="stimulus-type-status">Human Faces • Standard affective faces</div>
+    </div>
+    <div class="primary-panel" id="panel-session">
+      <div class="panel-title">Session</div>
       <div class="control-row">
         <div class="control-label">Starting N-Level</div>
         <div style="display:flex;align-items:center;gap:10px">
@@ -143,7 +132,7 @@
         </div>
       </div>
       <div class="control-row">
-        <div class="control-label">Emotional Load</div>
+        <div class="control-label">Emotional load</div>
         <div style="display:flex;align-items:center;gap:10px">
           <input type="range" id="rng-emo-load" min="0" max="100" value="70" style="width:120px" oninput="document.getElementById('disp-emo-load').textContent=this.value+'%'">
           <span class="range-display" id="disp-emo-load">70%</span>
@@ -184,12 +173,12 @@
     </div>
     <div class="accordion" id="accordion-advanced">
       <div class="accordion-header" onclick="App.toggleAccordion('accordion-advanced')">
-        <span>Advanced Settings</span>
+        <span>Advanced settings</span>
         <span class="chevron">&#9660;</span>
       </div>
       <div class="accordion-body">
         <div class="accordion-inner">
-          <div class="panel-title magenta">N-Back Engine</div>
+          <div class="panel-title magenta">N-back engine</div>
           <div class="control-row">
             <div class="control-label">Variable N-Back</div>
             <label class="toggle-switch"><input type="checkbox" id="chk-variable-n" onchange="App.onVariableNToggle()"><span class="toggle-slider"></span></label>
@@ -211,7 +200,7 @@
             <div class="control-label">Adaptive D Prime</div>
             <label class="toggle-switch"><input type="checkbox" id="chk-adaptive" checked><span class="toggle-slider"></span></label>
           </div>
-          <div class="panel-title amber" style="margin-top:16px">Timing &amp; Control</div>
+          <div class="panel-title amber" style="margin-top:16px">Timing &amp; control</div>
           <div class="control-row">
             <div class="control-label">ISI Mode</div>
             <select id="sel-isi-mode" onchange="App.onISIModeChange()"><option value="fixed">Fixed</option><option value="variable">Variable</option></select>
@@ -260,7 +249,7 @@
             <div class="control-label">Keyboard / Modality Feedback</div>
             <label class="toggle-switch"><input type="checkbox" id="chk-feedback" checked><span class="toggle-slider"></span></label>
           </div>
-          <div class="panel-title" style="margin-top:16px;color:var(--amber)">ADVANCED DISTRACTORS</div>
+          <div class="panel-title" style="margin-top:16px;color:var(--amber)">Advanced distractors</div>
           <div class="control-row">
             <div>
               <div class="control-label">Word Interference</div>
@@ -288,7 +277,7 @@
             </div>
             <p class="custom-note" id="custom-words-note">Off until you enable the toggle above. Added words join the audio pool for blocks generated while enabled.</p>
           </div>
-          <div class="panel-title" style="margin-top:16px;color:var(--magenta)">Affective Parameters</div>
+          <div class="panel-title" style="margin-top:16px;color:var(--magenta)">Affective parameters</div>
           <div class="control-row">
             <div class="control-label">Interference / Lures</div>
             <div style="display:flex;align-items:center;gap:8px">
@@ -314,13 +303,13 @@
             </div>
             <label class="toggle-switch"><input type="checkbox" id="chk-dichotic"><span class="toggle-slider"></span></label>
           </div>
-          <div class="panel-title green" style="margin-top:16px">Active Modalities</div>
-          <div class="stimuli-grid" id="stimuli-grid">
-            <label class="stim-check"><input type="checkbox" id="chk-pos" checked onchange="App.onStimChange()"><span class="check-box"></span><span class="check-label">Position</span></label>
-            <label class="stim-check"><input type="checkbox" id="chk-aud" checked onchange="App.onStimChange()"><span class="check-box"></span><span class="check-label">Audio</span></label>
-            <label class="stim-check" id="chk-shp-wrapper"><input type="checkbox" id="chk-shp" onchange="App.onStimChange()"><span class="check-box"></span><span class="check-label">Shape</span></label>
-            <label class="stim-check" id="chk-col-wrapper"><input type="checkbox" id="chk-col" onchange="App.onStimChange()"><span class="check-box"></span><span class="check-label">Color</span></label>
-            <label class="stim-check" id="chk-img-wrapper"><input type="checkbox" id="chk-img" onchange="App.onStimChange()"><span class="check-box"></span><span class="check-label">Image</span></label>
+          <div class="panel-title green" style="margin-top:16px">Active modalities</div>
+          <div class="mb-checklist" id="stimuli-grid">
+            <label class="mb-check"><input type="checkbox" id="chk-pos" checked onchange="App.onStimChange()"><span>Position</span></label>
+            <label class="mb-check"><input type="checkbox" id="chk-aud" checked onchange="App.onStimChange()"><span>Audio</span></label>
+            <label class="mb-check" id="chk-shp-wrapper"><input type="checkbox" id="chk-shp" onchange="App.onStimChange()"><span>Shape</span></label>
+            <label class="mb-check" id="chk-col-wrapper"><input type="checkbox" id="chk-col" onchange="App.onStimChange()"><span>Color</span></label>
+            <label class="mb-check" id="chk-img-wrapper"><input type="checkbox" id="chk-img" onchange="App.onStimChange()"><span>Image</span></label>
           </div>
           <div class="panel-title" style="margin-top:14px">Keybindings</div>
           <div class="keybind-grid" id="keybind-grid"></div>
@@ -328,10 +317,10 @@
       </div>
     </div>
     <div class="btn-row">
-      <button class="btn btn-secondary" id="btn-full-dashboard" style="flex:0.4">Dashboard</button>
-      <button class="btn btn-primary" id="btn-init-session">INITIALIZE SESSION</button>
+      <button class="btn btn-secondary" id="btn-full-dashboard">Dashboard</button>
+      <button class="btn btn-primary" id="btn-init-session">Start</button>
     </div>
-    <div class="app-footer">ENGINEERED BY TURPENSTEIN</div>
+    <div class="app-footer">Engineered by Turpenstein</div>
   </div>
 </div>
 
@@ -347,12 +336,12 @@
     <div class="hud-right">
       <div class="hud-stat" style="align-items:flex-end"><span class="hud-val cyan" id="hud-acc">&mdash;</span><span class="hud-lbl">Accuracy</span></div>
       <div class="hud-stat" style="align-items:flex-end"><span class="hud-val green" id="hud-dprime">0.00</span><span class="hud-lbl">D Prime</span></div>
-      <button class="hud-btn warning" id="btn-pause">PAUSE</button>
-      <button class="hud-btn danger" id="btn-end-session">END</button>
+      <button class="hud-btn warning" id="btn-pause">Pause</button>
+      <button class="hud-btn danger" id="btn-end-session">End</button>
     </div>
   </div>
   <div class="game-stage" id="game-stage" tabindex="0">
-    <div class="inter-msg" id="inter-msg">INITIALIZING...</div>
+    <div class="inter-msg" id="inter-msg">Initializing…</div>
     <div class="side-controls" id="side-left"></div>
     <div class="center-display">
       <div class="top-stimulus">
@@ -371,11 +360,11 @@
 <!-- BLOCK COMPLETION / N-LEVEL TRANSITION -->
 <div id="block-transition" class="block-transition" aria-hidden="true">
   <div class="block-transition-panel">
-    <div class="block-transition-kicker">WORKING MEMORY TRAINING</div>
-    <div class="block-transition-title">BLOCK COMPLETE</div>
+    <div class="block-transition-kicker">Working memory training</div>
+    <div class="block-transition-title">Block complete</div>
     <div class="block-transition-next" data-transition-level>Advancing to 2-Back</div>
     <div class="block-transition-progress">Next block starting automatically</div>
-    <button type="button" class="btn btn-primary block-transition-button" data-transition-start>START NEXT BLOCK</button>
+    <button type="button" class="btn btn-primary block-transition-button" data-transition-start>Start next block</button>
   </div>
 </div>
 
@@ -383,8 +372,8 @@
 <!-- 18+ AGE VERIFICATION -->
 <div id="age-gate" class="age-gate" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
   <div class="age-gate-panel">
-    <div class="age-gate-kicker">AGE VERIFICATION</div>
-    <h2 class="age-gate-title" id="age-gate-title">18+ ADULT CONTENT</h2>
+    <div class="age-gate-kicker">Age verification</div>
+    <h2 class="age-gate-title" id="age-gate-title">18+ adult content</h2>
     <p class="age-gate-copy">
       This stimulus option contains adult/18+ visual content.
       Are you 18 years of age or older?
@@ -393,8 +382,8 @@
       You must confirm that you are 18 or older to use this stimulus option.
     </div>
     <div class="age-gate-actions">
-      <button type="button" class="btn btn-secondary" id="age-gate-cancel">CANCEL</button>
-      <button type="button" class="btn btn-primary" id="age-gate-confirm">I AM 18 OR OLDER</button>
+      <button type="button" class="btn btn-secondary" id="age-gate-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="age-gate-confirm">I am 18 or older</button>
     </div>
   </div>
 </div>
@@ -403,7 +392,7 @@
 <div id="screen-results" class="screen">
   <div class="results-container">
     <div class="results-panel">
-      <h2>SESSION COMPLETE</h2>
+      <h2>Session complete</h2>
       <div class="results-grid">
         <div class="result-card"><div class="res-val cyan" id="res-time">0:00</div><div class="res-lbl">Duration</div></div>
         <div class="result-card"><div class="res-val magenta" id="res-best-n">2</div><div class="res-lbl">Peak N-Level</div></div>
@@ -423,7 +412,7 @@
 <div class="modal-overlay" id="modal-dashboard">
   <div class="modal-panel">
     <button class="modal-close" id="btn-modal-close">&times;</button>
-    <h2>PERFORMANCE DASHBOARD</h2>
+    <h2>Performance dashboard</h2>
     <div class="chart-container"><canvas id="chart-dprime" class="chart-canvas"></canvas></div>
     <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text-dim); margin-bottom:8px"><span>D Prime Over Time (last 20 sessions)</span></div>
     <div class="chart-container"><canvas id="chart-modality" class="chart-canvas"></canvas></div>

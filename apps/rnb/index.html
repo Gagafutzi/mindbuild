@@ -7,6 +7,7 @@
 
 <!-- Stylesheets load in cascade order: tokens and layout budget first, then the
      component blocks, then the media queries that override them. -->
+<link rel="stylesheet" href="../shared/minimal.css?v=3" />
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/appearance.css" />
 <link rel="stylesheet" href="css/settings.css" />
@@ -17,6 +18,9 @@
 <link rel="stylesheet" href="css/controls.css" />
 <link rel="stylesheet" href="css/modal.css" />
 <link rel="stylesheet" href="css/responsive.css" />
+<link rel="stylesheet" href="hub-skin.css?v=2" />
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 
@@ -24,7 +28,7 @@
 <div id="bgVeil"></div>
 
 <div class="top-left">
-  <button class="settings-btn" id="settingsBtn" aria-label="Settings">⚙<span class="btn-label"> Settings</span></button>
+  <button class="settings-btn" id="settingsBtn" aria-label="Settings"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="btn-label"> Settings</span></button>
   <a class="discord-btn" href="https://discord.gg/brain" target="_blank" rel="noopener noreferrer" aria-label="Mindbuilding Discord"><svg class="discord-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg><span class="btn-label"> Discord</span></a>
 </div>
 
@@ -56,8 +60,7 @@
         <option value="1">Nested — against the last item of its own level</option>
       </select>
       <div class="hint" id="rcHint"></div>
-      <label class="row" id="progSingleAxisRow"><input type="checkbox" id="progSingleAxis">
-        One axis per move (the old second-order moves)</label>
+      <div class="mb-checklist"><label class="mb-check" id="progSingleAxisRow"><input type="checkbox" id="progSingleAxis"><span>One axis per move (the old second-order moves)</span></label></div>
       <div class="hint">Second-order and up. Every move is a step along a single axis, as
         it was before moves could combine axes: the relation to the previous move is
         always same, opposite or orthogonal, and there are no diagonals or oblique
@@ -143,12 +146,12 @@
       <summary>Extra axes</summary>
       <div class="sect-body">
       <div class="setting-group">
-        <div class="row" id="progCoordAxes">
-          <label><input type="checkbox" data-coord="pitch"> Tone</label>
-          <label><input type="checkbox" data-coord="color"> Colour</label>
-          <label><input type="checkbox" data-coord="size"> Size</label>
-          <label><input type="checkbox" data-coord="quantity"> Quantity</label>
-          <label><input type="checkbox" data-coord="glyph"> Glyph</label>
+        <div class="mb-chips" id="progCoordAxes">
+          <label class="mb-chip"><input type="checkbox" data-coord="pitch"><span>Tone</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="color"><span>Colour</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="size"><span>Size</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="quantity"><span>Quantity</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="glyph"><span>Glyph</span></label>
         </div>
         <div class="hint">Each becomes a <b>coordinate of the move</b> rather than a
           stream beside it. There are as many mutually orthogonal directions as
@@ -171,7 +174,7 @@
         </select>
       </div>
       <div class="setting-group">
-        <label class="row"><input type="checkbox" id="progPitchLoudness"> Deeper tones louder</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="progPitchLoudness"><span>Deeper tones louder</span></label></div>
       </div>
       <div class="hint" id="progCoordRule"></div>
       </div>
@@ -420,17 +423,13 @@
       <summary>Advanced mechanics</summary>
       <div class="sect-body">
       <div class="setting-group">
-        <label><input type="checkbox" id="varPriority" style="width:auto"> Variable
-          priority</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="varPriority"><span>Variable priority</span></label></div>
         <div class="hint">Each block cues one stream to <b>focus on without dropping the
           others</b>, rotating through them. Practising the priority shift itself is what
           transfers better than steady equal emphasis.</div>
       </div>
       <div class="setting-group">
-        <label><input type="checkbox" id="metaOn" style="width:auto"> Meta-relations
-          (2nd order)</label>
-        <label class="row"><input type="checkbox" id="singleAxis"> One axis per move —
-          no diagonals, so never "none of those"</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="metaOn"><span>Meta-relations (2nd order)</span></label><label class="mb-check"><input type="checkbox" id="singleAxis"><span>One axis per move — no diagonals, so never "none of those"</span></label></div>
         <div class="hint">Report how this move relates to the move you reported N trials
           ago — <b>same</b>, <b>opposite</b>, <b>orthogonal</b>, or <b>none of
           those</b> — instead of which way it went. A move may run on several axes
@@ -438,8 +437,7 @@
           it is neither 0°, 180° nor square, <b>press nothing</b>. That fourth
           answer has no button, which is what keeps it a derivation — you cannot
           reach it by elimination across the deck. Punishing above N=2.</div>
-        <label class="row"><input type="checkbox" id="metaPairsF"> Pairs and their sums —
-          1 with 2, 3 with 4, then the sum 1 + 2 with the sum 3 + 4</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="metaPairsF"><span>Pairs and their sums — 1 with 2, 3 with 4, then the sum 1 + 2 with the sum 3 + 4</span></label></div>
         <div class="hint">Each move is a vector of its own, from the outlined place to the
           lit one; where the last move ended does not matter. They come in fours from the
           block's first, always in the same order. After move 2, how 1 relates to 2; after
@@ -501,8 +499,7 @@
           (<b>&minus;</b>). No map to learn.</div>
       </div>
       <div class="setting-group">
-        <label><input type="checkbox" id="fixedGlyphMap" style="width:auto"> Fixed symbol
-          map</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="fixedGlyphMap"><span>Fixed symbol map</span></label></div>
         <div class="hint">Normally the 2×2 map of symbol sets reshuffles every session so
           it must be re-learned. Fixed keeps one layout forever — much easier, and it
           removes the re-memorisation the shuffle is there to force.</div>
@@ -525,14 +522,13 @@
           <option value="3">3 × 3 × 3 (27)</option>
           <option value="4">4 × 4 × 4 (64)</option>
         </select>
-        <label class="row"><input type="checkbox" id="openSpaceF"> Open space — the cube can
-          also move one step outside the lattice</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="openSpaceF"><span>Open space — the cube can also move one step outside the lattice</span></label></div>
         <div class="hint">The space fills the screen: no lattice, only the three coordinate
           axes through the middle running off the edges, a tick at every place, and the cube
           moving through it. One more place on every side (5 × 5 × 5 around a 3-cube); the
           cube stays within the old cube's places about two trials in three. Depth (under
           View) sets how strong the perspective is; the cube layout does not apply.</div>
-        <label class="row"><input type="checkbox" id="everyAxisF"> Moves on every axis</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="everyAxisF"><span>Moves on every axis</span></label></div>
         <div class="hint">On by default. Out in open space the cube is too small to tell a
           step on an axis from none, so every move changes all three coordinates: the new
           place differs in x, y and z from the one it left and from the one it is judged
@@ -541,7 +537,7 @@
           right angles, so it asks same, opposite or neither (press nothing); pairs keep
           their longer vectors, with no zero in them.</div>
       <div class="setting-group">
-        <label><input type="checkbox" id="rotationOn" style="width:auto"> Rotate cube</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="rotationOn"><span>Rotate cube</span></label></div>
       </div>
       <div class="setting-group">
         <label>Rotation period (seconds)</label>
@@ -557,12 +553,12 @@
       </div>
       <div class="setting-group">
         <label>Extra axes</label>
-        <div class="row" id="coordAxes">
-          <label><input type="checkbox" data-coord="pitch"> Tone</label>
-          <label><input type="checkbox" data-coord="color"> Colour</label>
-          <label><input type="checkbox" data-coord="size"> Size</label>
-          <label><input type="checkbox" data-coord="quantity"> Quantity</label>
-          <label><input type="checkbox" data-coord="glyph"> Glyph</label>
+        <div class="mb-chips" id="coordAxes">
+          <label class="mb-chip"><input type="checkbox" data-coord="pitch"><span>Tone</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="color"><span>Colour</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="size"><span>Size</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="quantity"><span>Quantity</span></label>
+          <label class="mb-chip"><input type="checkbox" data-coord="glyph"><span>Glyph</span></label>
         </div>
         <div class="hint">Each one becomes a <b>coordinate of the move</b> rather
           than a stream beside it, judged exactly as the three cube axes are.
@@ -604,7 +600,7 @@
           starting at four.</div>
       </div>
       <div class="setting-group">
-        <label class="row"><input type="checkbox" id="pitchLoudness"> Deeper tones louder</label>
+        <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="pitchLoudness"><span>Deeper tones louder</span></label></div>
         <div class="hint">A second cue running the same way as the first: down is
           lower <em>and</em> louder. Redundant on purpose &mdash; two cues agreeing
           are easier to read than one, and low tones are heard as quieter at equal
@@ -711,8 +707,7 @@
       <div class="hint" id="slotReadoutHint"></div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="componentLines" style="width:auto"> Component lines
-        (open space)</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="componentLines"><span>Component lines (open space)</span></label></div>
       <div class="hint">Grey lines from the middle to the lit cube, one axis at a time:
         along east–west, then along A–B, then up or down — the position taken apart into
         its three components, the way a vector is drawn. Open space only; the cube's
@@ -766,15 +761,13 @@
         to the device. Kept for this device only.</div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="hideHud" style="width:auto"> Hide the stats in
-        the corner</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="hideHud"><span>Hide the stats in the corner</span></label></div>
       <div class="hint">Nothing in the top right: no mode, load, depth, trial count, score,
         time or speed bar. All of it is still kept, and the report at the end of a
         block shows it.</div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="hideAccuracy" style="width:auto"> Hide the block
-        score while playing</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="hideAccuracy"><span>Hide the block score while playing</span></label></div>
       <div class="hint">No running percentage in the corner. The score is still kept and
         still moves you up or down; you see it in the report when the block ends.</div>
     </div>
@@ -795,8 +788,7 @@
         just read it.</div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="moveTraceOn" style="width:auto"> Draw the
-        current direction after a wrong meta-relation</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="moveTraceOn"><span>Draw the current direction after a wrong meta-relation</span></label></div>
       <div class="hint">Second-order asks how this move relates to the move you reported
         last time, so a single wrong answer takes your anchor with it and everything
         after it is a guess. On an error an arrow is drawn through the cube along the
@@ -832,16 +824,14 @@
       <div class="hint" id="voiceSetHint"></div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="buzzer" style="width:auto"> Buzz on wrong
-        answer</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="buzzer"><span>Buzz on wrong answer</span></label></div>
       <div class="hint">Two distinct error sounds: a descending slide for a
         <b>wrong press</b>, two low pulses for a <b>miss</b> (a target you never
         answered). Independent of the Feedback setting, so you can keep the audio cue
         with the visuals off.</div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="haptics" style="width:auto"> Buzz the phone
-        on a wrong answer</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="haptics"><span>Buzz the phone on a wrong answer</span></label></div>
       <div class="hint">The same two errors told apart by feel: one short pulse for a
         <b>wrong press</b>, three for a <b>miss</b>. Works with the sound off, and does
         nothing on a device with no vibrator — which is why it ships on.</div>
@@ -859,8 +849,7 @@
         Turns green once you hit it.</div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="hideTimer" style="width:auto"> Hide the time
-        until the goal is met</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="hideTimer"><span>Hide the time until the goal is met</span></label></div>
       <div class="hint">No minutes anywhere — in the corner or under Data — until today's
         goal is reached; then it shows, green, as usual. Nothing to watch, so you train
         rather than wait. Has no effect while the goal is 0.</div>
@@ -871,11 +860,11 @@
   <details class="sect">
     <summary>Appearance</summary>
     <div class="sect-body">
-    <div class="setting-group">
+    <div class="setting-group legacy-look">
       <label>Theme</label>
       <div class="theme-grid" id="themeGrid"></div>
     </div>
-    <div class="setting-group">
+    <div class="setting-group legacy-look">
       <label>Accent</label>
       <div class="swatch-row" id="accentRow"></div>
       <input type="color" id="accentCustom" style="margin-top:7px" />
@@ -904,7 +893,7 @@
         buttons — so this swaps the whole set together.</div>
     </div>
     <div class="setting-group">
-      <label><input type="checkbox" id="flatMode" style="width:auto"> Reduce effects</label>
+      <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="flatMode"><span>Reduce effects</span></label></div>
       <div class="hint">Turns off glows, shadows and blurs. Lighter on weak hardware.</div>
     </div>
     </div>
@@ -980,18 +969,23 @@
 </aside>
 
 <div class="hud">
-  <div class="row hud-top"><span class="mode-name" id="hudMode">—</span><span class="load">Load <b id="hudLoad">0</b></span></div>
-  <div class="row"><b id="hudRC">first-order</b><span>·</span><span id="hudNLabel">N</span><b id="hudN">1</b><span class="spin" id="hudSpinWrap">·<span id="hudSpinLabel">still</span></span><span>·</span><b id="hudTrial">0/20</b></div>
-  <div class="row desc" id="hudRCName">direction of the move</div>
-  <div class="row"><span class="acc" id="hudAccWrap">block <b id="hudAcc">—</b> ·</span><span>today</span><b id="hudToday">0m</b><span id="hudGoal"></span></div>
-  <div class="row" id="hudPriority" style="display:none"></div>
+  <div class="row hud-top"><span class="mode-name" id="hudMode">—</span><span class="hud-n"><span id="hudNLabel">N</span> <b id="hudN">1</b></span></div>
   <div class="speed-wrap" id="speedWrap">
     <div class="speed-labels"><span id="speedNow">5.00s</span><span id="speedGoal">→ 3.00s</span></div>
     <div class="progress-track"><span class="progress-fill" id="hudProgress"></span></div>
   </div>
-  <div class="next" id="hudNext"></div>
+  <details class="hud-more">
+    <summary>Status</summary>
+    <div class="hud-more-body">
+      <div class="row"><span>Load</span><b id="hudLoad">0</b></div>
+      <div class="row"><b id="hudRC">first-order</b><span class="spin" id="hudSpinWrap">·<span id="hudSpinLabel">still</span></span><span>·</span><b id="hudTrial">0/20</b></div>
+      <div class="row desc" id="hudRCName">direction of the move</div>
+      <div class="row"><span class="acc" id="hudAccWrap">block <b id="hudAcc">—</b> ·</span><span>today</span><b id="hudToday">0m</b><span id="hudGoal"></span></div>
+      <div class="row" id="hudPriority" style="display:none"></div>
+      <div class="next" id="hudNext"></div>
+    </div>
+  </details>
 </div>
-
 <main class="scene">
   <div class="cube-stage">
     <!-- Which lag this trial is asking for, drawn over the lattice. The eye is

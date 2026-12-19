@@ -175,10 +175,8 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 
 .sidebar-logo h1 {
   margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: .22em;
-  text-transform: uppercase;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -194,10 +192,8 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 
 .nav-label {
   padding: 14px 10px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -245,7 +241,6 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
   flex: none;
   border-radius: 50%;
   background: var(--c, var(--text-muted));
-  box-shadow: 0 0 8px -1px var(--c, transparent);
 }
 
 .nav-item .nav-meta {
@@ -282,9 +277,8 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 .page-header h2 {
   margin: 0 0 6px;
   font-size: clamp(1.3rem, 3.2vw, 1.75rem);
-  font-weight: 400;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--text-primary);
 }
 
@@ -313,10 +307,8 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -325,9 +317,8 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 .stat-value {
   margin-top: 8px;
   font-size: 28px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: .02em;
   color: var(--text-primary);
 }
 
@@ -360,10 +351,8 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 
 .panel-head h2 {
   margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -386,10 +375,12 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 14px;
+  padding: 8px 16px;
+  min-block-size: 44px;
+  justify-content: center;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--bg-hover);
+  background: transparent;
   color: var(--text-primary);
   font: inherit;
   font-size: 13px;
@@ -403,14 +394,14 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 /* Sage on near-black rather than white on the accent: this accent is a light
    tone, so white on it fails the contrast the rest of the page holds to. */
 .btn-primary {
-  background: rgba(var(--accent-rgb), .18);
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--text-primary);
+  color: var(--mb-on-accent, #ffffff);
 }
 
-.btn-primary:hover { background: rgba(var(--accent-rgb), .30); border-color: var(--accent-hover); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); opacity: .9; }
 
-.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-sm { padding: 5px 12px; font-size: 13px; min-block-size: 36px; }
 .btn-sm .icon { inline-size: 14px; block-size: 14px; }
 
 .btn:disabled {
@@ -517,7 +508,7 @@ label { color: var(--text-secondary); font-size: 13px; }
 }
 
 .savestate.warn { color: var(--warn); }
-.savestate.warn b { color: #dcc08a; }
+.savestate.warn b { color: var(--warn); }
 
 /* ------------------------------------------------------------------ *
  * Sources, as the tracker's category cards                            *
@@ -545,17 +536,16 @@ label { color: var(--text-secondary); font-size: 13px; }
   background: var(--c, var(--text-muted));
 }
 
-.category-card:hover { border-color: var(--border-strong); background: #0d0d13; }
+.category-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
 
 .cat-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.cat-abbr { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--c, var(--text-primary)); }
+.cat-abbr { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .cat-full { font-size: 12px; color: var(--text-muted); }
 
 .cat-hours {
   margin-top: 2px;
   font-size: 22px;
   font-weight: 600;
-  letter-spacing: -.01em;
   color: var(--text-primary);
 }
 
@@ -602,10 +592,8 @@ table { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 8px 10px; text-align: right; border-block-end: 1px solid var(--border); }
 th {
   color: var(--text-muted);
-  font-weight: 600;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font-weight: 500;
+  font-size: 13px;
 }
 th:first-child, td:first-child { text-align: left; }
 td:last-child { color: var(--ok); font-size: 12px; }
@@ -724,10 +712,7 @@ tr:last-child td { border-block-end: 0; }
   font-size: 3.2rem;
   line-height: 1;
   font-weight: 600;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text-primary);
 }
 
 .ability__level { color: var(--text-secondary); }
@@ -944,35 +929,59 @@ button.tag:hover { color: var(--text-primary); border-color: var(--accent); }
     inline-size: auto;
     flex-direction: row;
     align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
     border-inline-end: 0;
     border-block-end: 1px solid var(--border);
     background: var(--bg-sidebar);
   }
 
   .sidebar-logo { padding: 0; border: 0; }
-  .sidebar-logo h1 { display: none; }
   .logo-icon { inline-size: 28px; block-size: 28px; }
 
+  /* Five tabs, icon over label, fixed to the bottom edge: never clipped, and
+     under the thumb. The other sections are a scroll away. */
   .sidebar-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 25;
+    flex: none;
     flex-direction: row;
-    padding: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: visible;
+    background: var(--bg-sidebar);
+    border-block-start: 1px solid var(--border);
   }
-  .sidebar-nav::-webkit-scrollbar { display: none; }
   .nav-label, .nav-sources { display: none; }
-  .sidebar-nav .nav-item { inline-size: auto; padding: 6px 10px; font-size: 13px; }
-  .sidebar-nav .nav-item .icon { display: none; }
-  .nav-item.active { box-shadow: inset 0 -2px 0 var(--accent); }
+  .sidebar-nav .nav-item { display: none; }
+  .sidebar-nav .nav-item[href="#drop"],
+  .sidebar-nav .nav-item[href="#year"],
+  .sidebar-nav .nav-item[href="#ability"],
+  .sidebar-nav .nav-item[href="#sources"],
+  .sidebar-nav .nav-item[href="#notes"] {
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    inline-size: auto;
+    min-block-size: 56px;
+    padding: 6px 2px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    text-align: center;
+  }
+  .sidebar-nav .nav-item .icon { display: block; inline-size: 20px; block-size: 20px; }
+  .nav-item.active { box-shadow: inset 0 2px 0 var(--accent); }
 
   .sidebar-footer { flex-direction: row; padding: 0; border: 0; }
   .sidebar-footer label.nav-item { display: none; }
-  .sidebar-save { margin: 0; padding: 6px 10px; inline-size: auto; }
+  .sidebar-save { margin: 0; padding: 6px 14px; min-block-size: 40px; inline-size: auto; }
 
-  .main-content { margin: 0; padding: 72px 16px 56px; }
+  .main-content { margin: 0; padding: 72px 16px calc(88px + env(safe-area-inset-bottom)); }
   .page-header h2 { font-size: 22px; }
   .panel { padding: 16px; scroll-margin-top: 64px; }
   .category-card, .chart { scroll-margin-top: 64px; }
@@ -984,7 +993,6 @@ button.tag:hover { color: var(--text-primary); border-color: var(--accent); }
   .stat-value { font-size: 22px; }
   .drop { padding: 20px 14px; }
   th, td { padding: 6px 7px; }
-  .sidebar-save .icon { display: none; }
 }
 
 /* Nothing here needs motion to be understood. */

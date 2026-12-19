@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,7 @@
   <!-- Vendored, not fetched: the stylesheet and its woff2 files, so the
        page looks the same with the network off. node tools/fetch-vendor.mjs
        puts them there. -->
+  <link rel="stylesheet" href="../shared/minimal.css?v=3">
   <link href="vendor/fonts/fonts.css" rel="stylesheet">
   <style>
     :root {
@@ -504,45 +505,20 @@
     }
   </style>
   <!-- The hub's look over this page's own, loaded last so it wins. -->
-  <link href="hub-skin.css" rel="stylesheet">
+  <link href="hub-skin.css?v=3" rel="stylesheet">
 </head>
 <body>
 
 <!-- HOME SCREEN -->
 <div class="page active" id="pageHome">
-  <nav class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <div>
-        <div class="brand-name">Running Order</div>
-        <div class="brand-tag">Relational Reasoning Training</div>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <button class="btn btn-reset" id="resetAppBtn"
-        style="background:var(--danger-dim);border-color:var(--danger);color:var(--danger);font-weight:600"
-        title="Delete this trainer's history, level and settings — other trainers are not touched">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        Wipe data
-      </button>
-      <button class="btn btn-reset" id="resetBtn" title="Reset settings to their defaults — history and level are kept">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-        Default settings
-      </button>
-      <button class="icon-btn" id="themeBtn" title="Toggle Light/Dark mode" style="width:auto;padding:0 10px;gap:5px;font-size:0.72rem;font-family:var(--mono);letter-spacing:0.04em;color:var(--text-dim)">
-        <svg id="themeBtnIcon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:14px;height:14px;flex-shrink:0"></svg>
-        <span id="themeBtnLabel">Dark</span>
-      </button>
-    </div>
-  </nav>
 
   <div class="shell anim-in">
     <div class="home-hero">
-      <h1 class="home-title">Running Order<br><span>Relational Reasoning Training</span></h1>
+      <h1 class="home-title">Running Order<span>Relational reasoning training</span></h1>
       <p class="home-subtitle" style="margin-top:.5rem">Learn a board of symbols, one per slot. Each card puts a new symbol a few steps from one you hold; it takes that slot and the symbol there leaves. Nothing else moves. Answer where the new one stands — before the next card arrives. Speed and load adapt to you.</p>
     </div>
 
-    <div class="callout" id="firstRun" style="display:none;border-color:var(--accent)">
+    <div class="callout" id="firstRun" style="display:none">
       <p><strong>First time here?</strong> The rules are short but they do not read well on paper. The walkthrough shows the order changing, one card at a time, with nothing timed.</p>
       <div style="display:flex;gap:8px;margin-top:.6rem">
         <button class="btn btn-primary btn-sm" id="firstRunBtn">Take the walkthrough</button>
@@ -550,12 +526,37 @@
       </div>
     </div>
 
+    <div class="key-settings">
+        <div class="field">
+          <label class="label">Dimensions</label>
+          <div class="mb-segmented" id="maxDRow">
+            <label><input type="radio" name="maxD" value="1"><span>1D · height</span></label>
+            <label><input type="radio" name="maxD" value="2"><span>2D · + longitude</span></label>
+            <label><input type="radio" name="maxD" value="3"><span>3D · + latitude</span></label>
+            <label><input type="radio" name="maxD" value="4"><span>4D · + size</span></label>
+          </div>
+      </div>
+      <div class="field">
+        <label class="label">Session mode</label>
+      <div class="tab-bar" id="modeTabBar">
+          <button class="tab-btn active" data-tab="standard">Standard</button>
+          <button class="tab-btn" data-tab="custom">Custom</button>
+        </div>
+        <div class="tab-panel active" id="tab-standard"></div>
+      </div>
+    </div>
+
+    <details class="how-fold" id="howFold"><summary>How it works</summary>
+    <p class="hint standard-note"><strong>Standard mode.</strong> 15 minutes. Cards start 3 s apart and are visible for 0.4 s, each wiped by a masking screen the moment it goes; an episode opens with its first symbol alone for 1.5 s. Every answer moves the pace — faster when right, slower when wrong, weighted so it settles at 80% above chance (87% right on a board of three) — between 0.8 s and 6 s. When the pace is at 0.8 s and you are still above target, the level rises and the pace relaxes; when it is at 6 s and you are still below, the level falls.</p>
     <div class="callout">
       <p id="cardHowText"></p>
       <div class="example" id="cardExample"></div>
       <p class="hint" style="margin-top:.6rem">Past one dimension every card places the symbol on every axis at once, and the card says which rank to report: <b>↕ height</b>, <b>↔ longitude</b>, <b>╱ latitude</b> or <b>● size</b>. Keep all of them — the next card may ask any. The first three are one drawn box, height up, longitude across and latitude into it; size is the fourth and sits outside the box, which is why depth is never shown by drawing a symbol smaller.</p>
     </div>
+    </details>
 
+    <details class="settings-fold" id="settingsFold">
+      <summary>Settings</summary>
     <div class="section-label">What you train</div>
     <div class="card">
       <div class="card-head">
@@ -568,16 +569,13 @@
       <div class="card-body">
         <div class="field">
           <label class="label">Symbols</label>
-          <div style="display:flex;gap:1rem;flex-wrap:wrap" id="stimsetRow">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="stimset" value="glyphs" style="accent-color:var(--accent)"> Generated marks</label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="stimset" value="animals" style="accent-color:var(--accent)"> Animals · easier to encode</label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="stimset" value="pictures" style="accent-color:var(--accent)"> Pictures · photos, easiest</label>
+          <div class="mb-checklist" id="stimsetRow">
+            <label class="mb-check"><input type="radio" name="stimset" value="glyphs"><span>Generated marks</span></label>
+            <label class="mb-check"><input type="radio" name="stimset" value="animals"><span>Animals · easier to encode</span></label>
+            <label class="mb-check"><input type="radio" name="stimset" value="pictures"><span>Pictures · photos, easiest</span></label>
           </div>
           <p class="hint"><strong>Generated marks</strong> never repeat, so nothing about a symbol can be learned in place of the order. That is the default and the honest measurement. <strong>Animals</strong> are a fixed pool of <span id="animalCount">34</span> drawings with names, so one lands in your head in a word and almost the whole beat goes on the order instead of on taking the symbol in — easier, and the way in if the marks are the part that defeats you. It also means the stimuli recur, and a fixed set is what automatises, so bits per second is not comparable between the two: sessions are tagged with the set they used and the best-ever figure is kept per set. <strong>Pictures</strong> go further: <span id="pictureCount">56</span> colour photographs of everyday things — fruit, animals, vehicles, objects — each with a name you already know.</p>
-          <div class="toggle-row" style="margin-top:.6rem">
-            <label class="toggle"><input type="checkbox" id="speakToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Speak the names</strong> — say each symbol's name aloud as it appears</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="speakToggle"><span><strong>Speak the names</strong><small>say each symbol's name aloud as it appears</small></span></label></div>
           <p class="hint">The whole board at the start, then every new one. Only animals and
             pictures have names; the generated marks stay silent. Hearing the word as well
             as seeing the picture is a second way in, so a spoken session keeps its own
@@ -617,17 +615,7 @@
             apart.</p>
         </div>
         <div class="field" style="margin-top:.9rem">
-          <label class="label">Dimensions</label>
-          <div style="display:flex;gap:1rem;flex-wrap:wrap" id="maxDRow">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="maxD" value="1" style="accent-color:var(--accent)"> 1D · height</label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="maxD" value="2" style="accent-color:var(--accent)"> 2D · + longitude</label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="maxD" value="3" style="accent-color:var(--accent)"> 3D · + latitude</label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)"><input type="radio" name="maxD" value="4" style="accent-color:var(--accent)"> 4D · + size</label>
-          </div>
-          <div class="toggle-row" style="margin-top:.6rem">
-            <label class="toggle"><input type="checkbox" id="climbToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Climb from 1D</strong> — treat this as a ceiling rather than the dimension you play</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="climbToggle"><span><strong>Climb from 1D</strong><small>treat this as a ceiling rather than the dimension you play</small></span></label></div>
           <p class="hint">Off, the dimension you pick is the dimension you get: the ladder is
             that one's spans and nothing else, and the span is what rises and falls. On, it
             is a ceiling instead and the ladder starts at 1D with three symbols and climbs
@@ -638,10 +626,7 @@
             to three.</p>
         </div>
         <div class="field" style="margin-top:.9rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="resumeToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Continue from last level</strong> — start where the previous session ended</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="resumeToggle"><span><strong>Continue from last level</strong><small>start where the previous session ended</small></span></label></div>
         </div>
         <div class="field" style="margin-top:.9rem" id="startLevelField">
           <label class="label">Starting level</label>
@@ -656,17 +641,10 @@
       <div class="card-head">
         <span class="card-title">
           <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-          Session mode
+          Pace and level
         </span>
-        <div class="tab-bar" id="modeTabBar">
-          <button class="tab-btn active" data-tab="standard">Standard</button>
-          <button class="tab-btn" data-tab="custom">Custom</button>
-        </div>
       </div>
       <div class="card-body">
-        <div class="tab-panel active" id="tab-standard">
-          <p style="font-size:.85rem">15 minutes. Cards start 3 s apart and are visible for 0.4 s, each wiped by a masking screen the moment it goes; an episode opens with its first symbol alone for 1.5 s. Every answer moves the pace — faster when right, slower when wrong, weighted so it settles at 80% above chance (87% right on a board of three) — between 0.8 s and 6 s. When the pace is at 0.8 s and you are still above target, the level rises and the pace relaxes; when it is at 6 s and you are still below, the level falls.</p>
-        </div>
         <div class="tab-panel" id="tab-custom">
           <div class="settings-grid">
             <div class="field">
@@ -701,16 +679,10 @@
           <p class="hint">Accuracy above chance: 0% is guessing, 100% is perfect — so the target means the same at every size. The card is never shown for more than half the interval. The floor is where speed stops and the level takes over.</p>
           <p class="hint" style="margin-top:.35rem">The <strong>encoding period</strong> is how long the board is shown at the start of an episode, <em>per symbol on it</em> — a board of five gets five times this. It is never shorter than one interval, and the board goes at 85% of it, so there is a real gap before the first card.</p>
           <hr class="div">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="adaptLevelToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Adaptive level</strong> — raise or lower the level when the pace reaches its floor or ceiling</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="adaptLevelToggle"><span><strong>Adaptive level</strong><small>raise or lower the level when the pace reaches its floor or ceiling</small></span></label></div>
           <p class="hint">Off: the level stays where it starts and only the pace adapts.</p>
           <hr class="div">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="maskToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Masking screen</strong> — a scatter of symbols over the card the moment it goes</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="maskToggle"><span><strong>Masking screen</strong><small>a scatter of symbols over the card the moment it goes</small></span></label></div>
           <p class="hint">On, the card is wiped by a scatter of the same kind of symbols, so the image does not linger on the retina and the order has to be in your head rather than in your eyes. Off, the card simply goes and a short afterimage is yours to use — easier, and a session run that way is not comparable with one that was masked.</p>
         </div>
       </div>
@@ -753,17 +725,11 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="truthToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Show the right rank</strong> after a wrong answer</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="truthToggle"><span><strong>Show the right rank</strong> after a wrong answer</span></label></div>
           <p class="hint">Lets you repair your picture of the order instead of carrying the error forward.</p>
         </div>
         <div class="field" style="margin-top:.875rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="beepToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Error beep</strong> on wrong answers and misses</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="beepToggle"><span><strong>Error beep</strong> on wrong answers and misses</span></label></div>
         </div>
         <div class="sub-opts" id="beepOpts">
           <div class="field">
@@ -772,23 +738,34 @@
           </div>
           <div class="field" style="margin-top:.75rem">
             <label class="label">Beep sound</label>
-            <div id="beepTypeList" style="display:flex;flex-direction:column;gap:5px;margin-top:.3rem"></div>
+            <div id="beepTypeList" class="mb-checklist"></div>
           </div>
         </div>
         <div class="field" style="margin-top:.875rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="flashToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Error flash</strong> on wrong answers and misses</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="flashToggle"><span><strong>Error flash</strong> on wrong answers and misses</span></label></div>
         </div>
       </div>
     </div>
+    <div class="card data-card" id="dataGroup">
+      <div class="card-head"><span class="card-title">Data</span></div>
+      <div class="card-body data-actions">
+      <button class="btn btn-ghost" id="resetBtn" title="Reset settings to their defaults — history and level are kept">
+        Default settings
+      </button>
+      <button class="btn btn-danger" id="resetAppBtn"
+       
+        title="Delete this trainer's history, level and settings — other trainers are not touched">
+        Wipe data
+      </button>
+      </div>
+    </div>
+    </details>
   </div>
 </div>
 
 <div class="sticky-start-bar" id="stickyStartBar">
   <div style="display:flex;align-items:center;gap:8px">
-    <span style="font-size:.72rem;color:var(--text-faint);font-family:var(--mono)">Settings auto-saved</span>
+    <span class="autosave">Settings auto-saved</span>
     <button class="btn btn-ghost btn-sm" id="tutorialBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       How it works
@@ -882,7 +859,7 @@
     </div>
     <div class="feedback-band" id="feedbackBand"></div>
     <div class="badges-row">
-      <span class="pill" id="streakPill">🔥 Streak: 0</span>
+      <span class="pill" id="streakPill">Streak: 0</span>
       <span class="pill pill-info" id="bitsPill">0.00 bits/s</span>
       <span class="pill" id="levelMovePill" style="display:none"></span>
     </div>
@@ -947,7 +924,7 @@
     <div class="modal-body" id="modalBody"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost btn-sm" id="modalCancel">Cancel</button>
-      <button class="btn btn-sm" id="modalConfirm" style="background:var(--danger);color:#fff;border-color:var(--danger)">Confirm</button>
+      <button class="btn btn-sm btn-danger" id="modalConfirm">Confirm</button>
     </div>
   </div>
 </div>
@@ -1011,18 +988,11 @@ let settings = loadSettings();
 const saveSettings = () => store.set(KEYS.sett, JSON.stringify(settings));
 const eff = k => (settings.mode === 'standard' && k in STANDARD) ? STANDARD[k] : settings[k];
 
-/* ══ THEME ══ */
-const sunIcon = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 7a5 5 0 1 0 0 10A5 5 0 0 0 12 7z"/>`;
-const moonIcon = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
-let theme = store.get(KEYS.theme) || 'dark';
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  store.set(KEYS.theme, t);
-  $('themeBtnIcon').innerHTML = t === 'dark' ? moonIcon : sunIcon;
-  $('themeBtnLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
-}
-applyTheme(theme);
-$('themeBtn').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(theme); });
+/* ══ THEME ══
+   Light or dark follows the hub: HubTheme.watch at the foot of the page paints
+   data-theme on <html>, and the 3D cube is redrawn from its callback. */
+let theme = 'light';
+function applyTheme() {}
 
 /* ══ BEEPS — CCT's five, unchanged ══ */
 const BEEP_TYPES = [
@@ -1275,19 +1245,20 @@ function buildBeepTypeList() {
   const list = $('beepTypeList'); list.innerHTML = '';
   BEEP_TYPES.forEach(bt => {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:8px';
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding-right:12px';
+    const lbl = document.createElement('label');
+    lbl.className = 'mb-check'; lbl.style.flex = '1';
     const rb = document.createElement('input');
-    rb.type = 'radio'; rb.name = 'beepType'; rb.id = 'beep_' + bt.id; rb.style.accentColor = 'var(--accent)';
+    rb.type = 'radio'; rb.name = 'beepType'; rb.id = 'beep_' + bt.id;
     rb.checked = settings.beepType === bt.id;
     rb.addEventListener('change', () => { settings.beepType = bt.id; saveSettings(); });
-    const lbl = document.createElement('label');
-    lbl.htmlFor = rb.id; lbl.textContent = bt.label;
-    lbl.style.cssText = 'font-size:.85rem;color:var(--text-dim);flex:1;cursor:pointer';
+    const txt = document.createElement('span'); txt.textContent = bt.label;
+    lbl.append(rb, txt);
     const prev = document.createElement('button');
-    prev.className = 'btn btn-ghost btn-sm'; prev.style.cssText = 'font-size:.68rem;padding:2px 9px';
-    prev.textContent = '▶ Preview';
+    prev.className = 'btn btn-ghost btn-sm beep-prev'; prev.type = 'button';
+    prev.textContent = 'Preview';
     prev.addEventListener('click', () => playBeepType(bt.id, settings.beepVol));
-    row.append(rb, lbl, prev);
+    row.append(lbl, prev);
     list.appendChild(row);
   });
 }
@@ -1301,8 +1272,8 @@ function openModal(title, body, onConfirm, confirmLabel, danger = true) {
   $('modalTitle').textContent = title; $('modalBody').textContent = body;
   const c = $('modalConfirm');
   c.textContent = confirmLabel;
-  c.style.background = c.style.borderColor = danger ? 'var(--danger)' : 'var(--accent)';
-  c.style.color = danger ? '#fff' : '#000';
+  c.classList.toggle('btn-danger', !!danger);
+  c.classList.toggle('btn-primary', !danger);
   c.onclick = () => { closeModal(); onConfirm(); };
   $('confirmModal').classList.add('open');
 }
@@ -2145,7 +2116,7 @@ function paintStats() {
   $('tCorrect').textContent = correct;
   $('tTotal').textContent = scored.length;
   $('tAccuracy').textContent = scored.length ? Math.round(aboveChance(scored) * 100) + '%' : '–';
-  $('streakPill').textContent = `🔥 Streak: ${streak}`;
+  $('streakPill').textContent = `Streak: ${streak}`;
   $('bitsPill').textContent = R.throughput(scored.slice(-20)).toFixed(2) + ' bits/s';
 }
 
@@ -2741,19 +2712,12 @@ function paintFirstRun() {
 paintAll();
 paintFirstRun();
 </script>
-<!-- The hub's colour slider: the dark theme's tokens follow it. Absent when
-     the page is opened outside the built site, and then the skin's sage stands. -->
-<script src="../shared/theme.js?v=1"></script>
+<script src="../shared/theme.js?v=2"></script>
 <script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  if (document.documentElement.getAttribute('data-theme') !== 'dark') return {};
-  var T = HubTheme;
-  return {
-    '--bg': T.hex(p.bg), '--surface': T.hex(p.panel), '--surface2': T.rgba(p.panelHi, .7), '--surface3': T.hex(p.panelHi),
-    '--border': T.rgba(p.accent, .22), '--border2': T.rgba(p.accent, .36),
-    '--text': T.hex(p.ink), '--text-dim': T.hex(p.dim),
-    '--accent': T.hex(p.accent), '--accent-dim': T.rgba(p.accent, .10), '--info': T.hex(p.accent2),
-  };
+if (window.HubTheme) HubTheme.watch(document.documentElement, function () {
+  /* The cube is CSS-coloured from the tokens; redraw so a switch repaints it
+     at once, whatever the browser cached of the 3D layers. */
+  document.querySelectorAll('.cube3d').forEach(function (h) { if (h._spec && window.RRCube) RRCube.render(h, h._spec); });
 });
 </script>
 </body>

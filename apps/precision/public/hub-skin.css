@@ -1,0 +1,58 @@
+/* ============================================================
+   Precision N-Back in the hub's light-minimal look (light and dark).
+   Colour comes from the Tailwind palette remap in index.html (gray, cyan and
+   the --color-* names all point at the --mb-* tokens). What is here is what a
+   palette cannot say: radius, type, buttons, rows. Tailwind's own sheet is
+   injected after this one, so rules that must win carry !important or a
+   heavier selector. Every var(--mb-…) has its light value as a fallback.
+   ============================================================ */
+
+html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-family: var(--mb-font, "Inter", system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+body { font-size: 15px; }
+.font-mono, code, pre, kbd { font-family: var(--mb-font, "Inter", system-ui, sans-serif) !important; font-variant-numeric: tabular-nums; }
+.text-primary { color: var(--mb-ink, #111111) !important; }
+.shadow-lg, .shadow-2xl, .shadow-inner, .shadow-md, .shadow-xl { box-shadow: none !important; }
+.uppercase { text-transform: none !important; }
+.tracking-wider, .tracking-widest, .tracking-wide { letter-spacing: 0 !important; }
+:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: 2px; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Buttons: primary is the accent; everything else is quiet or outlined. */
+button { font-family: inherit; }
+.pn-primary, .bg-secondary { background: var(--mb-accent, #111111) !important; color: var(--mb-on-accent, #ffffff) !important; }
+.pn-primary:hover, .bg-secondary:hover { opacity: .88; }
+button.bg-gray-700, button.bg-gray-600 { color: var(--mb-ink, #111111) !important; border: 1px solid var(--mb-line, #e6e6e6); }
+button.bg-gray-700:hover, button.bg-gray-600:hover { background: var(--mb-line, #e6e6e6) !important; }
+button.bg-gray-500, .hover\:bg-gray-500:hover { background: var(--mb-line-strong, #c9c9c9); }
+button.text-white.bg-accent-success { color: var(--mb-on-accent, #ffffff) !important; }
+:root[data-theme="dark"] .bg-accent-success, :root[data-theme="dark"] .bg-accent-error-heavy, :root[data-theme="dark"] .bg-accent-warning { color: #000 !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bg-accent-success, :root:not([data-theme="light"]) .bg-accent-error-heavy, :root:not([data-theme="light"]) .bg-accent-warning { color: #000 !important; } }
+button, select, input[type="number"], input[type="text"] { min-height: 44px; }
+input[type="range"] { min-height: 0; accent-color: var(--mb-accent, #111111); }
+select, input[type="number"], input[type="text"] { background: var(--mb-bg, #ffffff) !important; color: var(--mb-ink, #111111); border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 10px; padding-left: 12px; padding-right: 12px; font-size: 16px; }
+
+/* Start screen list rows */
+.pn-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 16px; background: transparent; border: 0; color: var(--mb-ink, #111111); font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; }
+.pn-row:hover { background: var(--mb-surface-2, #ececea); }
+.pn-row span { color: var(--mb-ink-2, #636363); font-size: 22px; }
+.divide-gray-700 > :not([hidden]) ~ :not([hidden]) { border-color: var(--mb-line, #e6e6e6) !important; }
+.border-gray-700, .border-gray-600 { border-color: var(--mb-line, #e6e6e6) !important; }
+.border-b-2 { border-bottom-width: 2px; }
+
+/* Group cards: grouped on surface, inner wells on the page colour */
+.bg-gray-800 { border-radius: 16px; }
+.bg-gray-900 { box-shadow: none; }
+.border-cyan-400 { border-color: var(--mb-ink, #111111) !important; }
+
+/* Text sizes: the type scale is 13/15/17/22/28 */
+.text-xs { font-size: 13px; line-height: 1.4; }
+.text-sm { font-size: 14px; }
+.text-4xl, .text-3xl { font-size: 28px; line-height: 1.2; }
+.text-2xl { font-size: 22px; line-height: 1.25; }
+.font-bold { font-weight: 600; }
+.text-red-400, .text-red-500 { color: var(--mb-bad, #b3261e); }
+.text-green-400, .text-green-500 { color: var(--mb-ok, #1f7a3e); }
+.text-yellow-300, .text-yellow-400 { color: var(--mb-warn, #8a5a00); }
+
+/* The board: a quiet panel with a hairline grid */
+.pn-board { background-color: var(--mb-surface, #f6f6f4); border: 1px solid var(--mb-line, #e6e6e6); }

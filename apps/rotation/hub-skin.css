@@ -1,0 +1,129 @@
+/* ============================================================
+   SPATIAL ROTATION, in the hub's light-minimal look (and its dark twin)
+   ============================================================
+   Loaded last. Maps the trainer's variables onto the --mb-* tokens (which
+   switch in dark mode by themselves) and overrides what a variable cannot
+   reach. Every var(--mb-…) carries its light value as a fallback so the
+   trainer still renders without ../shared/minimal.css.
+   The 3D scene takes its ground and lighting from index.html
+   (applySceneTheme, driven by HubTheme.watch). Shape colours that mean
+   something (selected, right, wrong, the chemistry groups) are untouched. */
+
+:root {
+  --bg-color: var(--mb-bg, #ffffff);
+  --panel-bg: var(--mb-surface, #f6f6f4);
+  --text-color: var(--mb-ink, #111111);
+  --text-muted: var(--mb-ink-2, #636363);
+  --accent: var(--mb-accent, #111111);
+  --accent-hover: var(--mb-accent, #111111);
+  --correct: var(--mb-ok, #1f7a3e);
+  --wrong: var(--mb-bad, #b3261e);
+  --card-border: var(--mb-line, #e6e6e6);
+  --glass: var(--mb-surface, #f6f6f4);
+  --glass-strong: var(--mb-surface, #f6f6f4);
+  --shadow-soft: none;
+  --shadow-lift: none;
+}
+
+body { font-family: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); font-size: 15px; background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
+button, input, select, textarea { font-family: inherit; }
+
+/* ---- header: title and level; the session button only while one runs ---- */
+header { background: var(--mb-bg, #ffffff); box-shadow: none; border-bottom: 1px solid var(--mb-line, #e6e6e6); height: auto; min-height: 56px; padding: 8px 16px; gap: 12px; }
+h1 { font-size: 17px; font-weight: 600; }
+h1 span { display: none; }
+.community-link { color: var(--mb-ink-2, #636363); font-weight: 500; }
+.community-link:hover { color: var(--mb-ink, #111111); }
+.dashboard { gap: 16px; margin-left: auto; }
+.stat-value { font-family: inherit; font-size: 17px; font-weight: 600; color: var(--mb-ink, #111111); font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--mb-ink-2, #636363); }
+.stat-box { align-items: flex-end; }
+#btn-session-toggle { display: none; }
+body.is-running #btn-session-toggle { display: inline-flex; order: 5; }
+.stat-box:not(:first-of-type) { display: none; }
+body.is-running .stat-box { display: flex; }
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 24px; border-radius: 12px; border: 1px solid var(--mb-accent, #111111);
+  background: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff);
+  font: 600 16px/1.2 var(--mb-font, "Inter", system-ui, sans-serif);
+}
+.btn:hover { background: var(--mb-accent, #111111); opacity: .88; transform: none; box-shadow: none; }
+.btn-secondary, .session-button, .settings-toggle {
+  background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); border: 1px solid var(--mb-line-strong, #c9c9c9);
+}
+.btn-secondary:hover, .session-button:hover, .settings-toggle:hover { background: var(--mb-surface, #f6f6f4); color: var(--mb-ink, #111111); opacity: 1; }
+.session-button { min-height: 44px; min-width: 0; padding: 0 16px; font-size: 14px; width: auto; }
+.settings-toggle { min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 500; z-index: 60; }
+.settings-toggle.is-open { background: var(--mb-surface, #f6f6f4); border-color: var(--mb-ink, #111111); color: var(--mb-ink, #111111); }
+.settings-actions .btn { min-height: 44px; font-size: 14px; }
+
+/* ---- timer: a thin line with its time above it ---- */
+#timer-bar-container { height: 26px; background: var(--mb-bg, #ffffff); box-shadow: none; border-bottom: 1px solid var(--mb-line, #e6e6e6); }
+#timer-bar-fill { top: auto; bottom: 0; height: 4px; background: var(--mb-accent, #111111); box-shadow: none; border-radius: 0; }
+#stat-timer { color: var(--mb-ink-2, #636363); font-family: inherit; font-size: 13px; font-weight: 500; text-shadow: none; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.timer-warning { background: var(--mb-warn, #8a5a00) !important; box-shadow: none !important; }
+.timer-danger { background: var(--mb-bad, #b3261e) !important; box-shadow: none !important; }
+#canvas-container { background: var(--mb-bg, #ffffff); }
+
+/* ---- overlays: above them, the mode switch, the task and settings stay reachable ---- */
+.overlay { background: var(--mb-bg, #ffffff); backdrop-filter: none; }
+.modal { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 16px; padding: 28px 24px; max-width: 440px; box-shadow: none; }
+.modal h2 { font-size: 22px; font-weight: 600; color: var(--mb-ink, #111111); margin-bottom: 12px; }
+.modal p { font-size: 15px; color: var(--mb-ink-2, #636363); margin-bottom: 8px; text-align: left; }
+.modal .btn { min-height: 56px; margin-top: 12px; }
+details.how { margin: 0 0 8px; text-align: left; }
+details.how summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--mb-ink-2, #636363); font-size: 15px; font-weight: 500; }
+.top-hud { z-index: 60; top: 36px; }
+.mode-switch { backdrop-filter: none; background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 12px; box-shadow: none; }
+.mode-btn { min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 500; border-radius: 9px; border: 1px solid transparent; color: var(--mb-ink-2, #636363); }
+.mode-btn:hover { color: var(--mb-ink, #111111); }
+.mode-btn.is-active { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); border-color: var(--mb-line-strong, #c9c9c9); box-shadow: none; font-weight: 600; }
+.instruction-bar { backdrop-filter: none; background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 12px; box-shadow: none; font-size: 13px; color: var(--mb-ink-2, #636363); white-space: normal; text-align: center; }
+.instruction-bar strong { color: var(--mb-ink, #111111); }
+
+/* ---- R / S answer ---- */
+.rs-btn { backdrop-filter: none; width: 120px; min-height: 60px; padding: 0; border-radius: 12px; border: 1px solid var(--mb-line-strong, #c9c9c9); background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-family: inherit; font-size: 22px; box-shadow: none; }
+.rs-btn:hover:not(:disabled) { background: var(--mb-surface, #f6f6f4); border-color: var(--mb-ink, #111111); transform: none; }
+.rs-feedback { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 12px; box-shadow: none; font-size: 15px; color: var(--mb-ink-2, #636363); }
+.rs-answer, .rs-detail { font-family: inherit; }
+.rs-detail { font-size: 13px; }
+.rs-verdict-ok::before { content: "\2713\00a0"; }
+.rs-verdict-bad::before, .rs-verdict-miss::before { content: "\2715\00a0"; }
+
+/* ---- settings ---- */
+.settings-panel { backdrop-filter: none; background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 16px; box-shadow: none; font-size: 14px; z-index: 61; }
+.settings-section > h3 { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--mb-ink-2, #636363); }
+.settings-hint { font-size: 13px; opacity: 1; color: var(--mb-ink-2, #636363); }
+.settings-row { min-height: 32px; }
+.settings-panel label, .settings-control { color: var(--mb-ink, #111111); }
+.settings-value { color: var(--mb-ink, #111111); font-variant-numeric: tabular-nums; }
+.settings-control select, .settings-control input[type="number"] { min-height: 40px; border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 8px; background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-size: 14px; }
+.group-chip, .group-chip.is-on { padding: 0; border: 0; background: none; border-radius: 0; gap: 0; font-family: inherit; }
+.group-chip input { display: block; }
+.group-chip .swatch { box-shadow: 0 0 0 1px rgba(128, 128, 128, .6); }
+.settings-panel .mb-checklist { margin-bottom: 10px; }
+.settings-panel .mb-check { font-size: 14px; color: var(--mb-ink, #111111); }
+
+@media (max-width: 900px) {
+  .settings-panel { bottom: 62px; }
+  .rs-panel { bottom: 70px; }
+  .rs-btn { width: 120px; font-size: 22px; padding: 0; }
+  .mode-btn { font-size: 14px; padding: 0 12px; }
+  .instruction-bar { font-size: 13px; padding: 8px 12px; }
+}
+@media (max-width: 600px) {
+  header { align-items: center; }
+  .dashboard { gap: 10px; flex-wrap: nowrap; }
+  .instruction-bar span { display: none; }
+  .settings-panel { font-size: 14px; }
+}
+@media (hover: none) { .instruction-bar span { display: none; } }
+@media (max-width: 600px) {
+  body.is-running .stat-box:nth-last-child(-n+2) { display: none; }
+  .session-button { white-space: nowrap; padding: 0 12px; }
+  h1 { min-width: 0; font-size: 16px; }
+  .stat-label { display: none; }
+}

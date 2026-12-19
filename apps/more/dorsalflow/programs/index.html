@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>More dorsal programs — DorsalFlow</title>
+<link rel="stylesheet" href="../../../shared/minimal.css?v=3">
 <style>
+  /* Its own names, on the hub's tokens (light values as the fallback). */
   :root {
-    --bg: #080d0b; --panel: #0f1713; --panel-hi: #1a2821; --line: rgba(143, 189, 164, .22);
-    --ink: #c9e0d3; --ink-strong: #e6f4ec; --dim: #7e9a8a; --accent: #8fbda4; --ok: #a9d2bb; --bad: #e08a7c;
-    --mono: ui-monospace, "JetBrains Mono", "IBM Plex Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --bg: var(--mb-bg, #ffffff); --panel: var(--mb-surface, #f6f6f4); --panel-hi: var(--mb-surface-2, #ececea);
+    --line: var(--mb-line, #e6e6e6);
+    --ink: var(--mb-ink, #111111); --ink-strong: var(--mb-ink, #111111); --dim: var(--mb-ink-2, #636363);
+    --accent: var(--mb-accent, #111111); --ok: var(--mb-ok, #1f7a3e); --bad: var(--mb-bad, #b3261e);
+    --mono: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   }
   * { box-sizing: border-box; border-radius: 0; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--mono); }
@@ -67,6 +71,9 @@
     .row .btn { min-height: 40px; }
   }
 </style>
+<link rel="stylesheet" href="hub-skin.css?v=1">
+<script src="../../../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 <div class="wrap" id="home">
@@ -117,16 +124,6 @@
   <div class="answers" id="answers"></div>
 </div>
 
-<script src="../../../shared/theme.js?v=1"></script>
-<script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  var T = HubTheme;
-  return {
-    "--bg": T.hex(p.bg), "--panel": T.hex(p.panel), "--panel-hi": T.hex(p.panelHi), "--line": T.rgba(p.accent, .22),
-    "--ink": T.hex(p.ink), "--ink-strong": T.hex(p.inkStrong), "--dim": T.hex(p.dim), "--accent": T.hex(p.accent), "--ok": T.hex(p.ok),
-  };
-});
-</script>
 <script src="engine.js"></script>
 <script src="programs.js"></script>
 <script>

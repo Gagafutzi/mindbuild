@@ -1,25 +1,165 @@
 /* ============================================================
-   THE HUB'S LOOK, worn over the harness's
+   THE HUB'S LOOK (light minimal, with its dark twin), over the harness's
    ============================================================
 
-   The Chimera harness is built to be retinted: its custom properties carry
-   every colour and the hierarchy is in the type. Here they take the hub's
-   values — sage on near-black — so the trainer one click from the hub looks
-   like the hub. A separate file, loaded last, so the harness and the
-   trainer's own sheet stay as Chimera Hub has them.
- */
+   The harness carries every colour in --h-* custom properties; here they take
+   the --mb-* tokens (with the light value as a fallback, so the trainer still
+   renders when it ships alone without ../shared/minimal.css). The tokens
+   switch by themselves in dark mode. Object colours (Red, Blue, Green, Gold,
+   Violet, White) and the route colours are content and stay. */
 
 :root {
-  --h-bg: #080d0b;
-  --h-panel: #0f1713;
-  --h-panel-hi: #1a2821;
-  --h-ink: #c9e0d3;
-  --h-ink-strong: #e6f4ec;
-  --h-dim: #7e9a8a;
-  --h-accent: #8fbda4;
-  --h-accent-2: #b7d8c5;
-  --h-ok: #a9d2bb;
-  --h-bad: #8c4a4a;
-  --h-line: rgba(143, 189, 164, .30);
-  --h-line-soft: rgba(143, 189, 164, .13);
+  --h-bg: var(--mb-bg, #ffffff);
+  --h-panel: var(--mb-surface, #f6f6f4);
+  --h-panel-hi: var(--mb-surface-2, #ececea);
+  --h-ink: var(--mb-ink, #111111);
+  --h-ink-strong: var(--mb-ink, #111111);
+  --h-dim: var(--mb-ink-2, #636363);
+  --h-accent: var(--mb-accent, #111111);
+  --h-accent-2: var(--mb-ink, #111111);
+  --h-ok: var(--mb-ok, #1f7a3e);
+  --h-bad: var(--mb-bad, #b3261e);
+  --h-line: var(--mb-line-strong, #c9c9c9);
+  --h-line-soft: var(--mb-line, #e6e6e6);
+  --h-font: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 }
+
+/* The harness declares itself dark; the tokens decide here. */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+:root[data-theme="dark"] { color-scheme: dark; }
+.h-field input[type=number], .h-field select { max-width: 100%; }
+html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
+body { font: 400 15px/1.55 var(--h-font); }
+
+.h-screen { padding-top: 2rem; gap: 1rem; }
+.h-title {
+  font-size: 28px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  line-height: 1.15; color: var(--mb-ink, #111111);
+}
+.h-h2 {
+  font-size: 22px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--mb-ink, #111111);
+}
+.h-dim, .h-prose { color: var(--mb-ink-2, #636363); }
+.h-prose { color: var(--mb-ink, #111111); }
+.h-warn { color: var(--mb-bad, #b3261e); }
+
+/* Buttons: 52px, radius 12, one filled primary; the rest outlined. */
+.h-btn {
+  font: 600 16px/1.2 var(--h-font); letter-spacing: 0; text-transform: none;
+  min-height: 52px; padding: 0 22px; border-radius: 12px;
+  border: 1.5px solid var(--mb-accent, #111111);
+  background: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff);
+}
+.h-btn:hover { background: var(--mb-accent, #111111); border-color: var(--mb-accent, #111111); opacity: .88; }
+.h-btn.ghost {
+  background: transparent; color: var(--mb-ink, #111111);
+  border: 1px solid var(--mb-line-strong, #c9c9c9); font-weight: 500;
+}
+.h-btn.ghost:hover { background: var(--mb-surface, #f6f6f4); opacity: 1; border-color: var(--mb-line-strong, #c9c9c9); }
+.h-btn.small { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.h-btn:focus-visible, .h-key:focus-visible, .h-field input:focus-visible, .h-field select:focus-visible {
+  outline: 2px solid var(--mb-ink, #111111); outline-offset: 2px;
+}
+
+/* Start screen: Start full width on top, the secondary pair below it. */
+.h-screen > .h-row { gap: .6rem; }
+.h-screen > .h-row > .h-btn:first-child:not(.ghost) { flex: 1 1 100%; }
+.h-screen > .h-row > .h-btn.ghost { flex: 1 1 auto; }
+
+/* Stats strip: one grouped panel, three numbers. */
+.h-facts {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  background: var(--mb-surface, #f6f6f4); border-radius: 16px; overflow: hidden;
+}
+.h-fact { background: transparent; box-shadow: none; padding: .8rem 1rem; flex: none; min-width: 0; }
+.h-fact + .h-fact { border-left: 1px solid var(--mb-line, #e6e6e6); }
+.h-fact b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mb-ink, #111111); }
+.h-fact span { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }
+
+.h-field > span { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }
+.h-field input[type=number], .h-field select {
+  font: 400 16px var(--h-font); min-height: 48px; color: var(--mb-ink, #111111);
+  background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px;
+}
+.h-field select option { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
+.h-field select option:checked { background: var(--mb-surface-2, #ececea); color: var(--mb-ink, #111111); }
+.h-field small { font-size: 13px; }
+
+.h-table { font-size: 15px; font-variant-numeric: tabular-nums; }
+.h-table th { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--mb-ink-2, #636363); }
+
+/* Session: answer keys equal, big, radius 12, no uppercase. */
+.h-key {
+  font: 600 16px var(--h-font); letter-spacing: 0; text-transform: none; border-radius: 12px;
+  color: var(--mb-ink, #111111); background: var(--mb-surface, #f6f6f4);
+  border: 1px solid var(--mb-line-strong, #c9c9c9); min-height: 64px;
+}
+.h-key kbd { display: none; font-size: 13px; color: var(--mb-ink-2, #636363); }
+@media (hover: hover) { .h-key kbd { display: block; } }
+.h-key.on, .h-key:active { background: var(--mb-surface-2, #ececea); border-color: var(--mb-ink, #111111); }
+.h-stim { color: var(--mb-ink, #111111); font-weight: 500; }
+@media (max-width: 520px) { .h-key { min-height: 72px; } }
+.h-veil { background: var(--mb-bg, #ffffff); }
+
+/* ---- Relation Algebra's own pieces ---- */
+.ra-premises p { color: var(--mb-ink, #111111); }
+.ra-q { color: var(--mb-ink, #111111); font-weight: 600; border-top-color: var(--mb-line, #e6e6e6); }
+.ra-listen { color: var(--mb-ink-2, #636363); }
+.ra-verdict { font-weight: 600; }
+.ra-verdict.ok { color: var(--mb-ok, #1f7a3e); }
+.ra-verdict.bad { color: var(--mb-bad, #b3261e); }
+.ra-decode summary { color: var(--mb-ink, #111111); font-weight: 500; }
+.ra-tag { color: var(--mb-ink-2, #636363); border-color: var(--mb-line-strong, #c9c9c9); border-radius: 6px; }
+.ra-tile { border-radius: 12px; background: var(--mb-surface, #f6f6f4); }
+.ra-tile small { color: var(--mb-ink-2, #636363); font-size: 13px; }
+/* Monospace stays only where the code notation needs aligned symbols. */
+.ra-code .ra-premises p, .ra-code .ra-q, .ra-code .ra-decode li { letter-spacing: .02em; }
+.ra-routes code, .ra-explain code { color: var(--mb-ink, #111111); }
+.ra-nets small, .ra-routes code { color: var(--mb-ink-2, #636363); }
+
+/* Drawings sit on a light ground (a dark one in dark mode), from the tokens. */
+.ra-draw { background: var(--mb-surface, #f6f6f4); border-radius: 12px; }
+.ra-grid { stroke: var(--mb-line, #e6e6e6); }
+.ra-ring { stroke: var(--mb-line-strong, #c9c9c9); }
+.ra-tick { fill: var(--mb-ink-2, #636363); }
+.ra-n { fill: var(--mb-ink-2, #636363); }
+.ra-lbl2 { fill: var(--mb-ink, #111111); }
+/* The labels sit on coloured discs; those discs are content. White is
+   near-invisible on a light ground, so it gets a hairline outline. */
+svg circle[fill="#e6edf3"], .ra-tile[style*="#e6edf3"] { stroke: var(--mb-line-strong, #c9c9c9); stroke-width: 1; }
+.ra-lbl { fill: #111111; }
+.ra-face { fill: var(--mb-bg, #ffffff); stroke: var(--mb-line-strong, #c9c9c9); }
+.ra-face.ra-top { fill: var(--mb-surface-2, #ececea); }
+.ra-seam { stroke: var(--mb-ink, #111111); }
+.ra-arrow { fill: var(--mb-ink, #111111); }
+.ra-jump { fill: var(--mb-bg, #ffffff); }
+.h-key.ra-on { background: var(--mb-surface-2, #ececea); border-color: var(--mb-ink, #111111); color: var(--mb-ink, #111111); box-shadow: inset 0 0 0 1px var(--mb-ink, #111111); }
+.ra-ears .h-key { border-radius: 0; background: transparent; border: 1px solid var(--mb-line, #e6e6e6); color: var(--mb-ink-2, #636363); }
+
+/* Object names are painted in their own colour as text (inline). They keep
+   their hue, but are pulled toward the ink so they read at 4.5:1 on either
+   ground; White has no hue of its own to keep, so it is the ink. */
+b[style*="#e5534b"], span[style*="#e5534b"] { color: color-mix(in srgb, #e5534b 55%, var(--mb-ink, #111111)) !important; }
+b[style*="#539bf5"], span[style*="#539bf5"] { color: color-mix(in srgb, #539bf5 55%, var(--mb-ink, #111111)) !important; }
+b[style*="#57ab5a"], span[style*="#57ab5a"] { color: color-mix(in srgb, #57ab5a 55%, var(--mb-ink, #111111)) !important; }
+b[style*="#d4af37"], span[style*="#d4af37"] { color: color-mix(in srgb, #d4af37 55%, var(--mb-ink, #111111)) !important; }
+b[style*="#b083f0"], span[style*="#b083f0"] { color: color-mix(in srgb, #b083f0 55%, var(--mb-ink, #111111)) !important; }
+b[style*="#e6edf3"], span[style*="#e6edf3"] { color: var(--mb-ink, #111111) !important; }
+
+/* Walks and their jump labels are drawn in the object's colour (content). On a
+   light ground the pale ones would fade, so they are pulled a little toward the
+   ink; the hue still says whose walk it is. White has no hue: it is the ink. */
+.ra-path[stroke="#e5534b"], .ra-vel[stroke="#e5534b"], .ra-jump[stroke="#e5534b"] { stroke: color-mix(in srgb, #e5534b 70%, var(--mb-ink, #111111)); }
+.ra-jlbl[fill="#e5534b"] { fill: color-mix(in srgb, #e5534b 55%, var(--mb-ink, #111111)); }
+.ra-path[stroke="#539bf5"], .ra-vel[stroke="#539bf5"], .ra-jump[stroke="#539bf5"] { stroke: color-mix(in srgb, #539bf5 70%, var(--mb-ink, #111111)); }
+.ra-jlbl[fill="#539bf5"] { fill: color-mix(in srgb, #539bf5 55%, var(--mb-ink, #111111)); }
+.ra-path[stroke="#57ab5a"], .ra-vel[stroke="#57ab5a"], .ra-jump[stroke="#57ab5a"] { stroke: color-mix(in srgb, #57ab5a 70%, var(--mb-ink, #111111)); }
+.ra-jlbl[fill="#57ab5a"] { fill: color-mix(in srgb, #57ab5a 55%, var(--mb-ink, #111111)); }
+.ra-path[stroke="#d4af37"], .ra-vel[stroke="#d4af37"], .ra-jump[stroke="#d4af37"] { stroke: color-mix(in srgb, #d4af37 70%, var(--mb-ink, #111111)); }
+.ra-jlbl[fill="#d4af37"] { fill: color-mix(in srgb, #d4af37 55%, var(--mb-ink, #111111)); }
+.ra-path[stroke="#b083f0"], .ra-vel[stroke="#b083f0"], .ra-jump[stroke="#b083f0"] { stroke: color-mix(in srgb, #b083f0 70%, var(--mb-ink, #111111)); }
+.ra-jlbl[fill="#b083f0"] { fill: color-mix(in srgb, #b083f0 55%, var(--mb-ink, #111111)); }
+.ra-path[stroke="#e6edf3"], .ra-vel[stroke="#e6edf3"], .ra-jump[stroke="#e6edf3"] { stroke: var(--mb-ink, #111111); }
+.ra-jlbl[fill="#e6edf3"] { fill: var(--mb-ink, #111111); }

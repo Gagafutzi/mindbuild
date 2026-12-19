@@ -90,12 +90,12 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
         {/* Modalities */}
         <div className="pt-2">
           <label className="font-bold text-lg">Active Modalities</label>
-          <div className="grid grid-cols-2 gap-4 mt-2 p-4 bg-gray-900/50 rounded-lg">
-            <div className="flex items-center gap-3"><input type="checkbox" name="spatialEnabled" id="spatialEnabled" checked={localSettings.spatialEnabled} onChange={handleChange} className="w-6 h-6" /><label htmlFor="spatialEnabled">Spatial (Position)</label></div>
-            <div className="flex items-center gap-3"><input type="checkbox" name="audioEnabled" id="audioEnabled" checked={localSettings.audioEnabled} onChange={handleChange} className="w-6 h-6" /><label htmlFor="audioEnabled">Audio (Tone)</label></div>
-            <div className="flex items-center gap-3"><input type="checkbox" name="colorEnabled" id="colorEnabled" checked={localSettings.colorEnabled} onChange={handleChange} className="w-6 h-6" /><label htmlFor="colorEnabled">Color (Hues)</label></div>
-            <div className="flex items-center gap-3"><input type="checkbox" name="shapeEnabled" id="shapeEnabled" checked={localSettings.shapeEnabled} onChange={handleChange} className="w-6 h-6" /><label htmlFor="shapeEnabled">Shape (Contour)</label></div>
-            <div className="flex items-center gap-3"><input type="checkbox" name="syllableEnabled" id="syllableEnabled" checked={localSettings.syllableEnabled} onChange={handleChange} className="w-6 h-6" /><label htmlFor="syllableEnabled">Syllable (Spoken)</label></div>
+          <div className="mb-checklist mt-2">
+            <label className="mb-check"><input type="checkbox" name="spatialEnabled" id="spatialEnabled" checked={localSettings.spatialEnabled} onChange={handleChange} /><span>Spatial (Position)</span></label>
+            <label className="mb-check"><input type="checkbox" name="audioEnabled" id="audioEnabled" checked={localSettings.audioEnabled} onChange={handleChange} /><span>Audio (Tone)</span></label>
+            <label className="mb-check"><input type="checkbox" name="colorEnabled" id="colorEnabled" checked={localSettings.colorEnabled} onChange={handleChange} /><span>Color (Hues)</span></label>
+            <label className="mb-check"><input type="checkbox" name="shapeEnabled" id="shapeEnabled" checked={localSettings.shapeEnabled} onChange={handleChange} /><span>Shape (Contour)</span></label>
+            <label className="mb-check"><input type="checkbox" name="syllableEnabled" id="syllableEnabled" checked={localSettings.syllableEnabled} onChange={handleChange} /><span>Syllable (Spoken)</span></label>
           </div>
           <p className="text-xs text-gray-400 mt-2 px-1">Note: When Color and Shape are enabled, the shape's contour masks the color pattern.</p>
         </div>
@@ -110,7 +110,7 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
               Reset to A F L J K
             </button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-2 p-4 bg-gray-900/50 rounded-lg">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-2 p-4 bg-gray-900 rounded-lg">
             {MODALITY_ORDER.map(m => (
               <div key={m} className={`flex items-center justify-between gap-2 ${enabledOf[m] ? '' : 'opacity-50'}`}>
                 <span>{MODALITY_LABEL[m]}</span>
@@ -118,7 +118,7 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
                         onClick={() => setCapturing(capturing === m ? null : m)}
                         aria-label={`Key for ${MODALITY_LABEL[m]}: ${keyLabel(keys[m])}. Click, then press a new key.`}
                         className={`min-w-[4.5rem] px-3 py-2 rounded font-mono text-sm border ${capturing === m
-                          ? 'border-cyan-400 bg-cyan-900/40 text-cyan-200 animate-pulse'
+                          ? 'border-cyan-400 bg-cyan-900 text-cyan-200 animate-pulse'
                           : 'border-gray-600 bg-gray-700 hover:bg-gray-600'}`}>
                   {capturing === m ? 'press…' : keyLabel(keys[m])}
                 </button>
@@ -211,10 +211,7 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
         )}
 
         {/* Variable N Toggle */}
-        <div className="flex justify-between items-center pt-4 border-t border-gray-700">
-          <label htmlFor="variableN">Enable Variable N</label>
-          <input type="checkbox" name="variableN" id="variableN" checked={localSettings.variableN} onChange={handleChange} className="w-6 h-6" />
-        </div>
+        <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="variableN" id="variableN" checked={localSettings.variableN} onChange={handleChange} /><span>Enable Variable N</span></label></div>
 
         {/* N-Level */}
         <div className="flex justify-between items-center">
@@ -237,12 +234,8 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
         {/* 3D spatial — a separate mode, not a harder grid */}
         {localSettings.spatialEnabled && (
           <>
-            <div className="flex justify-between items-center">
-              <label htmlFor="spatial3dEnabled">3D Position</label>
-              <input type="checkbox" name="spatial3dEnabled" id="spatial3dEnabled"
-                     checked={localSettings.spatial3dEnabled} onChange={handleChange}
-                     className="w-5 h-5 accent-cyan-500" />
-            </div>
+            <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="spatial3dEnabled" id="spatial3dEnabled"
+                     checked={localSettings.spatial3dEnabled} onChange={handleChange} /><span>3D Position</span></label></div>
             {localSettings.spatial3dEnabled && (
               <>
                 <div className="flex justify-between items-center">
@@ -251,12 +244,8 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
                          value={localSettings.gridLayers} onChange={handleChange}
                          className="w-20 p-2 bg-gray-700 rounded" />
                 </div>
-                <div className="flex justify-between items-center">
-                  <label htmlFor="spatial3dRotate">Rotate the box</label>
-                  <input type="checkbox" name="spatial3dRotate" id="spatial3dRotate"
-                         checked={localSettings.spatial3dRotate} onChange={handleChange}
-                         className="w-5 h-5 accent-cyan-500" />
-                </div>
+                <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="spatial3dRotate" id="spatial3dRotate"
+                         checked={localSettings.spatial3dRotate} onChange={handleChange} /><span>Rotate the box</span></label></div>
                 {localSettings.spatial3dRotate && (
                   <div className="flex justify-between items-center">
                     <label htmlFor="spatial3dRotateSeconds">Seconds per turn (4-500)</label>
@@ -322,10 +311,7 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
         </div>
 
         {/* Variable ISI Toggle */}
-        <div className="flex justify-between items-center pt-4 border-t border-gray-700">
-          <label htmlFor="variableIsiEnabled">Enable Variable ISI</label>
-          <input type="checkbox" name="variableIsiEnabled" id="variableIsiEnabled" checked={localSettings.variableIsiEnabled} onChange={handleChange} className="w-6 h-6" />
-        </div>
+        <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="variableIsiEnabled" id="variableIsiEnabled" checked={localSettings.variableIsiEnabled} onChange={handleChange} /><span>Enable Variable ISI</span></label></div>
         {localSettings.variableIsiEnabled && (
             <>
               <div className="flex justify-between items-center">
@@ -340,26 +326,17 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
         )}
 
         {/* Calibration Toggle */}
-        <div className="flex justify-between items-center pt-4 border-t border-gray-700">
-          <label htmlFor="calibrationEnabled">Enable Pre-game Calibration</label>
-          <input type="checkbox" name="calibrationEnabled" id="calibrationEnabled" checked={localSettings.calibrationEnabled} onChange={handleChange} className="w-6 h-6" />
-        </div>
+        <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="calibrationEnabled" id="calibrationEnabled" checked={localSettings.calibrationEnabled} onChange={handleChange} /><span>Enable Pre-game Calibration</span></label></div>
         
         {/* Feedback Toggle */}
-        <div className="flex justify-between items-center pt-4 border-t border-gray-700">
-          <label htmlFor="feedbackEnabled">Enable In-game Feedback</label>
-          <input type="checkbox" name="feedbackEnabled" id="feedbackEnabled" checked={localSettings.feedbackEnabled} onChange={handleChange} className="w-6 h-6" />
-        </div>
+        <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="feedbackEnabled" id="feedbackEnabled" checked={localSettings.feedbackEnabled} onChange={handleChange} /><span>Enable In-game Feedback</span></label></div>
 
         {/* Dev Mode Toggle */}
-        <div className="flex justify-between items-center pt-4 border-t border-gray-700">
-          <label htmlFor="devMode">Enable Dev Mode (Show Lure Info)</label>
-          <input type="checkbox" name="devMode" id="devMode" checked={localSettings.devMode} onChange={handleChange} className="w-6 h-6" />
-        </div>
+        <div className="mb-checklist"><label className="mb-check"><input type="checkbox" name="devMode" id="devMode" checked={localSettings.devMode} onChange={handleChange} /><span>Enable Dev Mode (Show Lure Info)</span></label></div>
         
         {/* Manual Thresholds (if calibration disabled) */}
         {!localSettings.calibrationEnabled && (
-          <div className='p-4 bg-gray-900/50 rounded-lg mt-4'>
+          <div className='p-4 bg-gray-900 rounded-lg mt-4'>
             <h3 className='text-center text-lg mb-2 font-bold'>Manual Thresholds</h3>
             {localSettings.audioEnabled && <div className="flex justify-between items-center mt-2">
               <label htmlFor="audioThreshold">Audio Delta (Cents)</label>

@@ -699,7 +699,7 @@ const NBackGame: React.FC<NBackGameProps> = ({ settings, onGameEnd }) => {
     <div
       /* No panel of its own in 3D: Quad Box's box sits on the page, and a
          card behind it reads as a wall the cube is standing against. */
-      className={`relative ${settings.spatial3dEnabled ? '' : 'bg-gray-900 rounded-lg shadow-inner'}`}
+      className={`relative ${settings.spatial3dEnabled ? '' : 'pn-board rounded-xl'}`}
       style={{
         /* The flat grid lines belong to the 2D board. In 3D the lattice draws
            its own, or the fixed backdrop reads as a plane the cells float in
@@ -751,7 +751,7 @@ const NBackGame: React.FC<NBackGameProps> = ({ settings, onGameEnd }) => {
         const mid = show ? view(centre!.x, centre!.y, centre!.z, rot).z : Infinity;
         const edge = (l: typeof lines[number], i: number) => (
           <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
-                stroke="rgba(203,213,225,0.9)"
+                style={{ stroke: "var(--mb-ink-2, #636363)" }}
                 strokeOpacity={0.30 + 0.70 * Math.min(1, Math.max(0, (l.near - 0.8) * 2.2))}
                 strokeWidth={0.16} strokeLinecap="round" />
         );

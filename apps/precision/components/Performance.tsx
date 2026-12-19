@@ -172,14 +172,14 @@ const Performance: React.FC<PerformanceProps> = ({ history, onBack }) => {
     <div className="p-4 sm:p-8 bg-gray-800 rounded-xl shadow-2xl w-full max-w-7xl text-gray-200">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-3xl font-bold text-primary text-center">Performance History</h2>
-        <div className="p-3 bg-gray-900/50 rounded-lg text-right">
+        <div className="p-3 bg-gray-900 rounded-lg text-right">
             <span className="text-gray-400">Time Today: </span>
             <span className="text-xl font-bold text-primary">{formatDuration(totalTimeTodayMs)}</span>
         </div>
       </div>
       
       {chartHistory.length > 1 ? (
-        <div className="mb-8 h-96 bg-gray-900/50 p-4 rounded-lg">
+        <div className="mb-8 h-96 bg-gray-900 p-4 rounded-lg">
           <canvas ref={chartRef}></canvas>
         </div>
       ) : (
@@ -224,7 +224,7 @@ const Performance: React.FC<PerformanceProps> = ({ history, onBack }) => {
               </thead>
               <tbody>
                 {[...tableHistory].reverse().map((record, index) => (
-                  <tr key={index} className="border-b border-gray-700 hover:bg-gray-700/50">
+                  <tr key={index} className="border-b border-gray-700 hover:bg-gray-700">
                     <td className="p-3 text-sm">{new Date(record.date).toLocaleString()}</td>
                     <td className="p-3 text-center">{record.settings.nLevel}</td>
                     <td className="p-3 text-center">{`${record.settings.gridRows}x${record.settings.gridCols}`}</td>

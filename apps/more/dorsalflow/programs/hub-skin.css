@@ -1,0 +1,25 @@
+/* The hub's look over the programs page's own rules: its square corners,
+   tracked capitals and monospace become radius, sentence case and Inter.
+   The stage (grey field, dots, walkers) is stimulus and is left alone. */
+* { border-radius: var(--mb-radius, 12px); }
+canvas { border-radius: 0; }
+html, body { font-size: 15px; }
+h1, h2, .card h3, .card .tag, .btn, th { letter-spacing: 0; text-transform: none; }
+h1 { font-size: 22px; font-weight: 600; }
+h2 { font-size: 17px; color: var(--mb-ink, #111111); font-weight: 600; }
+.card h3 { font-size: 17px; font-weight: 600; }
+.card .tag { font-size: 13px; }
+.card p { font-size: 15px; }
+td, th { font-size: 13px; font-variant-numeric: tabular-nums; }
+th { font-weight: 500; }
+.grid { gap: 12px; }
+.card { box-shadow: none; border: 1px solid var(--mb-line, #e6e6e6); }
+.btn { min-height: 44px; font-size: 15px; font-weight: 500; background: transparent; color: var(--mb-ink, #111111); border: 1px solid var(--mb-line-strong, #c9c9c9); }
+.btn:hover { border-color: var(--mb-ink, #111111); }
+.btn.primary { background: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff); border-color: var(--mb-accent, #111111); }
+a { color: var(--mb-ink, #111111); }
+.hud { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
+.hud .btn { min-height: 36px; }
+.answers .btn { background: var(--mb-bg, #ffffff); }
+.feedback .ok, .feedback .bad { background: var(--mb-bg, #ffffff); }
+.prompt { color: var(--mb-ink, #111111); }

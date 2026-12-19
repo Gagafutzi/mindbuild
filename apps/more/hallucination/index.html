@@ -4,35 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controlled Hallucination</title>
+<link rel="stylesheet" href="../../shared/minimal.css?v=3">
 <style>
-/* The hub's look — monospace, sage on near-black, no rounded corners — for
-   everything but the exercises themselves, where the screen is the stimulus. */
+/* The hub's look for everything but the exercises themselves, where the
+   screen is the stimulus. */
 :root {
-  --bg: #080d0b; --panel: rgba(15, 23, 19, .9); --ink: #c9e0d3; --ink-strong: #e6f4ec;
-  --dim: #7e9a8a; --accent: #8fbda4; --line: rgba(143, 189, 164, .28); --bad: #c98a8a;
+  --bg: var(--mb-bg, #ffffff); --panel: var(--mb-surface, #f6f6f4); --ink: var(--mb-ink, #111111); --ink-strong: var(--mb-ink, #111111);
+  --dim: var(--mb-ink-2, #636363); --accent: var(--mb-accent, #111111); --on-accent: var(--mb-on-accent, #ffffff);
+  --line: var(--mb-line-strong, #c9c9c9); --bad: var(--mb-bad, #b3261e);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg); color: var(--ink);
-  font: 15px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font: 15px/1.6 var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 }
 button, textarea {
   font: inherit; color: var(--ink-strong); background: transparent;
-  border: 1px solid var(--line); padding: .55rem 1rem;
+  border: 1px solid var(--line); border-radius: 12px; padding: .55rem 1rem; min-height: 44px;
 }
 button { cursor: pointer; }
-button:hover { border-color: var(--accent); }
-button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
-button[aria-pressed="true"] { border-color: var(--accent); color: var(--bg); background: var(--accent); }
-h1, h2, h3 { font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-strong); margin: 0 0 .75rem; }
-h3 { font-size: .75rem; margin: 1.1rem 0 .35rem; color: var(--accent); }
+button:hover { border-color: var(--ink); }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--on-accent); background: var(--accent); }
+h1, h2, h3 { font-size: 1.1rem; font-weight: 600; color: var(--ink-strong); margin: 0 0 .75rem; }
+h3 { font-size: .95rem; margin: 1.1rem 0 .35rem; }
 p { margin: .4rem 0; }
 .dim { color: var(--dim); }
 .small { font-size: .8rem; }
 
 #menu { max-width: 50rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
-.panel { background: var(--panel); border: 1px solid var(--line); padding: 1.1rem 1.2rem; margin-top: 1.1rem; }
+.panel { background: var(--panel); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 16px; padding: 1.1rem 1.2rem; margin-top: 1.1rem; }
 details.panel > summary { cursor: pointer; list-style: none; }
 details.panel > summary::-webkit-details-marker { display: none; }
 details.panel > summary h2 { display: inline; }
@@ -49,20 +51,20 @@ th { color: var(--dim); font-weight: normal; }
 .warn { color: var(--bad); }
 
 /* The ladder: exercises in order of how much the screen still supplies. */
-.ladder-axis { display: flex; justify-content: space-between; font-size: .72rem; color: var(--dim); margin-bottom: .4rem; }
+.ladder-axis { display: flex; justify-content: space-between; font-size: .8rem; color: var(--dim); margin-bottom: .4rem; }
 .ladder-axis span:nth-child(2) { flex: 1; margin: .7rem .6rem 0; border-top: 1px solid var(--line); position: relative; }
 .ladder-axis span:nth-child(2)::after { content: "▸"; position: absolute; right: -.35rem; top: -.82rem; color: var(--dim); }
 #cards { display: grid; gap: .4rem; }
 #cards button { text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: .2rem .6rem; padding: .6rem .8rem; }
 #cards button b { color: inherit; }
-#cards button small { grid-column: 2; color: var(--dim); font-size: .74rem; }
-#cards button[aria-pressed="true"] small { color: var(--bg); }
+#cards button small { grid-column: 2; color: var(--dim); font-size: .8rem; }
+#cards button[aria-pressed="true"] small { color: var(--on-accent); }
 dl.explain { margin: .2rem 0 0; }
-dl.explain dt { margin-top: .8rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+dl.explain dt { margin-top: .8rem; font-size: .85rem; font-weight: 600; color: var(--ink-strong); }
 dl.explain dd { margin: .2rem 0 0; }
 ul.notes { margin: .3rem 0 0; padding-left: 1.1rem; }
 ul.notes li { margin: .35rem 0; }
-ul.notes a { color: var(--accent); }
+ul.notes a { color: var(--ink); }
 
 /* ---- the exercises ---- */
 #stage { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; cursor: none; overflow: hidden; touch-action: none; }
@@ -106,13 +108,16 @@ ol.steps li { margin: .35rem 0; }
 #scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin-top: 1rem; }
 #scale button { padding: .9rem .3rem; }
 #scale b { display: block; font-size: 1.4rem; }
-#scale span { font-size: .72rem; color: var(--dim); }
+#scale span { font-size: .8rem; color: var(--dim); }
 @media (max-width: 520px) { #scale span { display: none; } }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 1rem 0; }
-.legend div { border: 1px solid var(--line); padding: .7rem; }
+.legend div { border: 1px solid var(--line); border-radius: 12px; padding: .7rem; }
 .legend b { display: block; font-size: 1.3rem; color: var(--ink-strong); }
 textarea { width: 100%; min-height: 8rem; margin-top: .8rem; resize: vertical; }
 </style>
+<link rel="stylesheet" href="hub-skin.css?v=1">
+<script src="../../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 

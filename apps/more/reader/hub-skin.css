@@ -1,0 +1,7 @@
+/* The hub's look over the reader's chrome. The book's page and the Synth
+   colours drawn on it are the stimulus: they keep their dark ground. */
+.turn { font-family: var(--mb-font, system-ui, sans-serif); }
+.foot { font-size: 13px; font-variant-numeric: tabular-nums; }
+select.btn { text-transform: none; letter-spacing: 0; }
+/* Before a book is open the empty state is the page; the viewer sat over it. */
+#empty:not([hidden]) ~ #viewer { visibility: hidden; }

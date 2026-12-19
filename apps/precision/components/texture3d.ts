@@ -38,11 +38,11 @@ export interface SolidTexture {
 /**
  * The stimulus colour when the colour channel is switched off.
  *
- * `--color-primary` (#22d3ee) as hue, saturation and lightness, because the
+ * `--color-primary` (#5b866e) as hue, saturation and lightness, because the
  * shading multiplies the lightness and so needs the parts, not a CSS variable
  * it cannot take apart. Keep it in step with the theme in `index.html`.
  */
-export const PLAIN: Hsl = { h: 188, s: 86, l: 53 };
+export const PLAIN: Hsl = { h: 147, s: 22, l: 44 };
 
 export const plainTexture = (): SolidTexture => ({ palette: [PLAIN], sample: () => 0 });
 

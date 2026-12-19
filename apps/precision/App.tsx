@@ -56,9 +56,8 @@ const App: React.FC = () => {
   const [isCalibratingForGame, setIsCalibratingForGame] = useState(false);
   const [lastSessionStats, setLastSessionStats] = useState<PerformanceRecord | null>(null);
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', settings.theme);
-  }, [settings.theme]);
+  /* The page's light/dark is the hub's (shared/theme.js sets data-theme on
+     <html>); `settings.theme` stays in the saved settings but no longer paints. */
 
   const handleCalibrationComplete = useCallback((result: Partial<CalibrationResult>) => {
     setSettings(prev => ({
@@ -173,41 +172,41 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     switch (gameState) {
-      case GameState.Start:
+      case GameState.Start: {
+        const modalityNames: string[] = [];
+        if (settings.spatialEnabled) modalityNames.push('position');
+        if (settings.audioEnabled) modalityNames.push('audio');
+        if (settings.colorEnabled) modalityNames.push('color');
+        if (settings.shapeEnabled) modalityNames.push('shape');
+        if (settings.syllableEnabled) modalityNames.push('syllable');
+        const last = performanceHistory.length ? performanceHistory[performanceHistory.length - 1] : null;
+        const bestN = performanceHistory.reduce((m, r) => Math.max(m, r.settings.nLevel), 0);
         return (
-          <div className="text-center">
-            <h1 className="text-4xl font-bold mb-4 text-primary">Precision N-Back</h1>
-            <p className="max-w-2xl mx-auto mb-8 text-lg text-gray-300">
-              A cognitive training tool for high-fidelity sensory buffering and working memory.
+          <div className="w-full max-w-md">
+            <h1 className="text-3xl font-semibold mb-1 text-ink">Precision N-Back</h1>
+            <p className="mb-5 text-base text-gray-400">
+              High-fidelity sensory buffering and working memory.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={handleStartTraining}
-                className="px-8 py-3 bg-secondary hover:bg-secondary-hover text-white font-bold rounded-lg transition-colors shadow-lg"
-              >
-                Start Training
-              </button>
-               <button
-                onClick={handleStartCalibration}
-                className="px-8 py-3 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded-lg transition-colors shadow-lg"
-              >
-                Calibrate
-              </button>
-              <button
-                onClick={() => setGameState(GameState.Settings)}
-                className="px-8 py-3 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded-lg transition-colors shadow-lg"
-              >
-                Settings
-              </button>
-              <button
-                onClick={() => setGameState(GameState.Performance)}
-                className="px-8 py-3 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded-lg transition-colors shadow-lg"
-              >
-                Performance
-              </button>
+            <div className="grid grid-cols-3 gap-2 mb-4 p-3 bg-gray-800 rounded-2xl text-center" aria-label="Your numbers">
+              <div><div className="text-2xl font-semibold tabular-nums">{performanceHistory.length}</div><div className="text-xs text-gray-400">Sessions</div></div>
+              <div><div className="text-2xl font-semibold tabular-nums">{bestN || '–'}</div><div className="text-xs text-gray-400">Best N</div></div>
+              <div><div className="text-2xl font-semibold tabular-nums">{last && last.accuracy !== undefined ? `${Math.round(last.accuracy * 100)}%` : '–'}</div><div className="text-xs text-gray-400">Last accuracy</div></div>
+            </div>
+            <p className="mb-3 text-sm text-gray-400 px-1">{settings.nLevel}-back · {settings.totalTrials} trials · {modalityNames.join(' + ') || 'no modality'}</p>
+            <button
+              onClick={handleStartTraining}
+              className="w-full min-h-[56px] mb-4 px-8 py-3 bg-secondary text-lg font-semibold rounded-xl pn-primary"
+            >
+              Start
+            </button>
+            <div className="bg-gray-800 rounded-2xl overflow-hidden divide-y divide-gray-700">
+              <button onClick={handleStartCalibration} className="pn-row">Calibrate<span aria-hidden="true">›</span></button>
+              <button onClick={() => setGameState(GameState.Settings)} className="pn-row">Settings<span aria-hidden="true">›</span></button>
+              <button onClick={() => setGameState(GameState.Performance)} className="pn-row">Performance<span aria-hidden="true">›</span></button>
             </div>
           </div>
         );
+      }
       case GameState.Settings:
         return <SettingsComponent settings={settings} onSave={setSettings} onBack={() => setGameState(GameState.Start)} />;
       case GameState.Performance:
@@ -220,27 +219,27 @@ const App: React.FC = () => {
         // Fix: Explicitly type accumulator and value in reduce to prevent type inference issues with Object.values.
         const totalHits = lastSessionStats ? Object.values(lastSessionStats.score.hits).reduce((s: number, h: number) => s + h, 0) : 0;
         return (
-          <div className="text-center w-full max-w-lg">
-            <h2 className="text-3xl font-bold mb-4 text-primary">Session Complete</h2>
+          <div className="w-full max-w-md">
+            <h2 className="text-3xl font-semibold mb-4 text-ink">Session complete</h2>
             {lastSessionStats ? (
-                <div className="p-6 bg-gray-800 rounded-lg mx-auto mb-8 text-left shadow-lg">
-                    <h3 className="text-xl font-bold mb-4 text-center">Round Summary</h3>
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-lg">
+                <div className="p-5 bg-gray-800 rounded-2xl mx-auto mb-6 text-left">
+                    <h3 className="text-lg font-semibold mb-4">Round summary</h3>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-base">
                         <span className="font-semibold text-gray-400">Accuracy:</span>
-                        <span className="font-bold text-primary">{`${(lastSessionStats.accuracy! * 100).toFixed(0)}%`}</span>
+                        <span className="font-semibold text-ink">{`${(lastSessionStats.accuracy! * 100).toFixed(0)}%`}</span>
                         
-                        <span className="font-semibold text-gray-400">Hits / Matches:</span>
+                        <span className="font-semibold text-gray-400">Hits / matches:</span>
                         <span><span className="text-accent-success">{totalHits}</span> / {lastSessionStats.totalMatches}</span>
 
                         <span className="font-semibold text-gray-400">Misses:</span>
                         <span className="text-accent-error">{lastSessionStats.score.misses}</span>
                         
                         {(lastSessionStats.correctRejections !== undefined && lastSessionStats.totalNonMatches !== undefined) && <>
-                            <span className="font-semibold text-gray-400">Correct Rejections:</span>
+                            <span className="font-semibold text-gray-400">Correct rejections:</span>
                             <span>{lastSessionStats.correctRejections} / {lastSessionStats.totalNonMatches}</span>
                         </>}
 
-                        <span className="font-semibold text-gray-400 col-span-2 text-center mt-3 border-b border-gray-700 pb-1 mb-1">False Alarms</span>
+                        <span className="font-semibold text-gray-400 col-span-2 mt-3 border-b border-gray-700 pb-1 mb-1">False alarms</span>
                         
                         {settings.spatialEnabled && <>
                             <span className="font-semibold text-gray-400">Spatial:</span>
@@ -266,15 +265,15 @@ const App: React.FC = () => {
             <div className="flex gap-4 justify-center">
               <button
                 onClick={handleStartTraining}
-                className="px-8 py-3 bg-secondary hover:bg-secondary-hover text-white font-bold rounded-lg transition-colors shadow-lg"
+                className="flex-1 min-h-[56px] px-8 py-3 bg-secondary font-semibold rounded-xl pn-primary"
               >
-                Train Again
+                Again
               </button>
               <button
                 onClick={() => setGameState(GameState.Start)}
-                className="px-8 py-3 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded-lg transition-colors shadow-lg"
+                className="flex-1 min-h-[56px] px-8 py-3 bg-gray-700 font-semibold rounded-xl pn-quiet"
               >
-                Main Menu
+                Done
               </button>
             </div>
           </div>

@@ -1,26 +1,66 @@
 /* ============================================================
-   THE HUB'S LOOK, worn over this trainer's own
+   THE HUB'S LOOK (light minimal, with its dark twin), over this trainer's own
    ============================================================
 
-   Old gold on black was Chimera Hub's; here it takes the hub's sage, so the
-   trainer one click from the hub looks like the hub. A separate file, loaded
-   last, so listening.css stays as Chimera Hub has it. The names say gold;
-   the values are the hub's. */
+   listening.css keeps Chimera Hub's names (--gold, --panel...); here they
+   take the --mb-* tokens, each with the light value as a fallback so the
+   trainer still renders when it ships alone. Dark comes from the tokens. */
 
 :root {
-  --bg: #080d0b;
-  --panel: #0f1713;
-  --panel-2: #142019;
-  --ink: #c9e0d3;
-  --ink-strong: #e6f4ec;
-  --dim: #7e9a8a;
-  --gold: #8fbda4;
-  --gold-2: #b7d8c5;
-  --button: #8fbda4;
-  --line: rgba(143, 189, 164, .3);
+  --bg: var(--mb-bg, #ffffff);
+  --panel: var(--mb-surface, #f6f6f4);
+  --panel-2: var(--mb-bg, #ffffff);
+  --ink: var(--mb-ink, #111111);
+  --ink-strong: var(--mb-ink, #111111);
+  --dim: var(--mb-ink-2, #636363);
+  --gold: var(--mb-ink, #111111);
+  --gold-2: var(--mb-ink, #111111);
+  --button: var(--mb-accent, #111111);
+  --line: var(--mb-line, #e6e6e6);
+  --font: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  color-scheme: light dark;
 }
+html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font: 400 15px/1.55 var(--font); }
+.wrap { padding-top: 1.2rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
 
-/* What is filled with the accent is inked dark, as on the hub. */
-button.primary { color: #08100c; }
-/* The title as the hub sets one: tracked capitals. */
-h1 { letter-spacing: .2em; text-transform: uppercase; font-size: 1.4rem; }
+h1 { margin: 0 0 .3rem; font-size: 28px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.15; color: var(--mb-ink, #111111); }
+.sub { margin: 0 0 1rem; color: var(--mb-ink-2, #636363); font-size: 15px; }
+
+.panel { background: var(--mb-surface, #f6f6f4); border: 0; border-radius: 16px; padding: 1rem; }
+
+/* Start above the fold: summary, Start, then everything else folded. */
+.summary-line { margin: 0 0 .8rem; }
+.summary { margin: 0; font-size: 15px; color: var(--mb-ink, #111111); font-variant-numeric: tabular-nums; }
+#start { width: 100%; margin: 0; min-height: 56px; }
+.note { margin: .8rem 0 0; font-size: 13px; color: var(--mb-ink-2, #636363); }
+.tip { margin: .8rem 0 0; font-size: 13px; color: var(--mb-ink-2, #636363); }
+
+.how, .settings { margin: 0 0 .8rem; background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 12px; padding: 0 .9rem; }
+.settings { margin: .8rem 0 0; }
+.how summary, .settings summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; color: var(--mb-ink, #111111); font-weight: 500; font-size: 15px; list-style: none; }
+.how summary::-webkit-details-marker, .settings summary::-webkit-details-marker { display: none; }
+.how summary::after, .settings summary::after { content: "+"; margin-left: auto; color: var(--mb-ink-2, #636363); font-size: 20px; }
+.how[open] summary::after, .settings[open] summary::after { content: "−"; }
+.how p { font-size: 15px; margin: 0 0 .7rem; color: var(--mb-ink, #111111); }
+.settings .grid { padding-bottom: .9rem; }
+
+label { font-size: 13px; color: var(--mb-ink-2, #636363); }
+select {
+  font: 400 16px var(--font); color: var(--mb-ink, #111111); background: var(--mb-bg, #ffffff);
+  border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px; padding: 0 .7rem; min-height: 48px;
+}
+button {
+  font: 500 16px var(--font); color: var(--mb-ink, #111111); background: transparent;
+  border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px; min-height: 52px; padding: 0 1.2rem;
+}
+button:hover { background: var(--mb-surface-2, #ececea); }
+button.primary { background: var(--mb-accent, #111111); border-color: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff); font-weight: 600; }
+button.primary:hover { background: var(--mb-accent, #111111); opacity: .88; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: 2px; }
+
+.desc { color: var(--mb-ink, #111111); font-weight: 600; }
+.bar { height: 6px; background: var(--mb-surface-2, #ececea); border: 0; border-radius: 3px; overflow: hidden; }
+#fill { background: var(--mb-accent, #111111); }
+.status { color: var(--mb-ink, #111111); }
+.row button { min-height: 56px; }
+footer { color: var(--mb-ink-2, #636363); font-size: 13px; }

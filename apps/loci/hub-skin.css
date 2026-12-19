@@ -1,0 +1,139 @@
+/* Loci span in the hub's light minimal look and its dark twin. The page's own
+   sheet names its colours --bg, --ink and so on; they are mapped onto the
+   --mb-* tokens here, so dark follows without a second set of values. */
+
+:root {
+  --bg: var(--mb-bg, #ffffff);
+  --bg-2: var(--mb-bg, #ffffff);
+  --panel: var(--mb-surface, #f6f6f4);
+  --ink: var(--mb-ink, #111111);
+  --ink-strong: var(--mb-ink, #111111);
+  --muted: var(--mb-ink-2, #636363);
+  --accent: var(--mb-accent, #111111);
+  --accent-ink: var(--mb-on-accent, #ffffff);
+  --accent-rgb: var(--mb-ink-rgb, 17, 17, 17);
+  --ok: var(--mb-ok, #1f7a3e);
+  --ok-soft: color-mix(in srgb, var(--mb-ok, #1f7a3e) 14%, transparent);
+  --bad: var(--mb-bad, #b3261e);
+  --bad-soft: color-mix(in srgb, var(--mb-bad, #b3261e) 12%, transparent);
+  --half: var(--mb-warn, #8a5a00);
+  --half-soft: color-mix(in srgb, var(--mb-warn, #8a5a00) 14%, transparent);
+  --line: var(--mb-line-strong, #c9c9c9);
+  --line-soft: var(--mb-line, #e6e6e6);
+  --mono: var(--mb-font, "Inter", system-ui, sans-serif);
+}
+
+html { background: var(--mb-bg, #ffffff); }
+body {
+  background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111);
+  font: 15px/1.5 var(--mb-font, "Inter", system-ui, sans-serif);
+}
+.wrap { padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.15; }
+h2 { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); margin: 18px 0 8px; }
+.lede { margin: 8px 0 0; font-size: 15px; color: var(--mb-ink-2, #636363); }
+b { color: inherit; font-weight: 600; }
+.muted { color: var(--mb-ink-2, #636363); }
+.small { font-size: 13px; }
+
+section { border: 0; border-radius: var(--mb-radius-lg, 16px); background: var(--mb-surface, #f6f6f4); padding: 16px; margin-top: 16px; }
+#setup { background: transparent; padding: 0; margin-top: 8px; }
+
+details > summary {
+  list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px;
+  cursor: pointer; font-size: 15px; font-weight: 500; color: var(--mb-ink, #111111); user-select: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: ''; width: 7px; height: 7px; margin-left: 2px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s;
+}
+details[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+details > summary:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: 2px; border-radius: 6px; }
+details.more { margin-top: 12px; border-top: 1px solid var(--mb-line, #e6e6e6); }
+
+.statline { font-size: 13px; margin: 4px 0 0; }
+
+/* Imagery: a segmented grid, the chosen one lifted */
+.tiers { grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 2px; border-radius: 12px; background: var(--mb-surface-2, #ececea); }
+.tier {
+  min-height: 56px; padding: 6px 2px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--mb-ink-2, #636363); font-family: inherit;
+}
+.tier:hover { color: var(--mb-ink, #111111); }
+.tier b { font-size: 17px; font-weight: 600; color: inherit; }
+.tier span { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: inherit; line-height: 1.2; }
+.tier[aria-pressed="true"] { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.tier:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: 1px; }
+@media (max-width: 520px) { .tiers { grid-template-columns: repeat(3, 1fr); } }
+#tierWhat { margin: 8px 0 0; }
+.sample { margin: 4px 0 0; letter-spacing: 0; font-size: 15px; color: var(--mb-ink, #111111); }
+
+/* Steppers */
+.steppers { display: grid; gap: 0; }
+.step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--mb-line, #e6e6e6); }
+.step-row label { font-size: 15px; color: var(--mb-ink, #111111); }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px; background: var(--mb-bg, #ffffff); overflow: hidden; }
+.stepper button {
+  width: 48px; height: 44px; border: 0; background: transparent; color: var(--mb-ink, #111111);
+  font: 500 22px/1 var(--mb-font, "Inter", system-ui, sans-serif); cursor: pointer;
+}
+.stepper button:hover { background: var(--mb-surface, #f6f6f4); }
+.stepper button:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: -3px; }
+.stepper input {
+  width: 64px; height: 44px; padding: 0; border: 0; border-radius: 0; text-align: center;
+  background: transparent; color: var(--mb-ink, #111111); font: 600 17px/1 var(--mb-font, "Inter", system-ui, sans-serif);
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: -3px; }
+
+.grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 4px; }
+label.f { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); gap: 6px; }
+label.f input, label.f select, #answer {
+  min-height: 48px; border: 1px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px; padding: 0 12px;
+  background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); font-size: 16px;
+}
+label.f select:focus-visible, #answer:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: 1px; }
+#answer { border-color: var(--mb-ink, #111111); font-size: 18px; }
+
+.btn {
+  min-height: 52px; padding: 0 20px; border: 1.5px solid var(--mb-line-strong, #c9c9c9); border-radius: 12px;
+  background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111);
+  font: 600 16px/1.2 var(--mb-font, "Inter", system-ui, sans-serif); letter-spacing: 0; text-transform: none;
+}
+.btn:hover { background: var(--mb-surface, #f6f6f4); border-color: var(--mb-ink, #111111); color: var(--mb-ink, #111111); }
+.btn.primary { background: var(--mb-accent, #111111); border-color: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff); }
+.btn.primary:hover { background: var(--mb-accent, #111111); opacity: .88; }
+.btn:focus-visible { outline: 2px solid var(--mb-ink, #111111); outline-offset: 2px; }
+.row .btn.primary { flex: 1 1 160px; }
+
+/* Start: sticky at the foot of the screen, in the flow, so it never covers
+   what scrolls beneath it. */
+.startbar {
+  position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--mb-bg, #ffffff); border-top: 1px solid var(--mb-line, #e6e6e6);
+}
+.startbar .btn { width: 100%; }
+
+.hud { font-size: 13px; letter-spacing: 0; text-transform: none; align-items: center; }
+.hud .btn { min-height: 44px; padding: 0 16px !important; font-size: 14px; }
+.stage { min-height: 46vh; }
+.word { font-size: clamp(34px, 10vw, 64px); font-weight: 600; letter-spacing: 0; color: var(--mb-ink, #111111); }
+.place { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }
+.ready { font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }
+
+.slots { gap: 8px; }
+.slot { background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 10px; min-height: 40px; padding: 8px 10px; }
+.slot i { font-size: 13px; }
+.slot.next { border-color: var(--mb-ink, #111111); }
+
+th { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; }
+td, th { padding: 8px 8px; }
+td.mark { width: 3ch; }
+.kpis { gap: 8px; }
+.kpi { background: var(--mb-bg, #ffffff); border: 0; border-radius: 12px; padding: 12px 14px; }
+.kpi .val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .lab { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }

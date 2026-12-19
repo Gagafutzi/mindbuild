@@ -3,19 +3,18 @@
    ============================================================
 
    Loaded after the compiled Tailwind sheet and AudioFlow's, and changing
-   nothing but how the page looks: sage on near-black, one monospace family,
-   no rounded corners but the data dots. The bundle is a build artifact with
-   no source in this repo, so the look is set here, through the variables the
+   nothing but how the page looks. The bundle is a build artifact with no
+   source in this repo, so the look is set here, through the variables the
    compiled utilities read, rather than by editing class names in it.
 
-   Tailwind's palette is remapped, not its class names: slate becomes the
-   hub's neutrals, and the four UI accents (blue, indigo, purple, cyan) become
-   its one sage. Emerald, red, rose and amber are kept. They carry meaning —
-   right, wrong, and the mixed programs — and the hub keeps its data colours.
-
-   Every colour is an HSL hue written as an offset from --hub-shift, which the
-   hub's colour slider sets (see the script in index.html), so the whole ramp
-   turns with it rather than the handful of tones the palette names.
+   The bundle was written dark: slate-950 for the page, slate-100 for text.
+   Its slate ramp is mapped onto the hub's tokens from the dark end to the
+   light end (950 = the ground, 100 = the ink), so the same class names read
+   correctly in light and, because the tokens switch by themselves, in dark.
+   The four UI accents (blue, indigo, purple, cyan) become the hub's one
+   accent. Emerald, red, rose and amber keep their meaning (right, wrong,
+   and the mixed programs), as text colours that pass contrast on both
+   grounds. Stimuli (dots, walkers, noise) draw their own colours: content.
 
    Tailwind 4 puts its theme and utilities in cascade layers, which unlayered
    rules beat whatever their specificity. tools/css-fallbacks.mjs flattens the
@@ -23,87 +22,136 @@
    that it still wins on source order there. */
 
 :root, :host {
-  --h: calc(147deg + var(--hub-shift, 0deg));
+  --color-slate-50:  var(--mb-ink, #111111);
+  --color-slate-100: var(--mb-ink, #111111);
+  --color-slate-200: var(--mb-ink, #111111);
+  --color-slate-300: var(--mb-ink, #111111);
+  --color-slate-400: var(--mb-ink-2, #636363);
+  --color-slate-500: var(--mb-ink-2, #636363);
+  --color-slate-600: var(--mb-line-strong, #c9c9c9);
+  --color-slate-700: var(--mb-line-strong, #c9c9c9);
+  --color-slate-800: var(--mb-line, #e6e6e6);
+  --color-slate-900: var(--mb-surface, #f6f6f4);
+  --color-slate-950: var(--mb-bg, #ffffff);
 
-  --color-slate-50:  hsl(var(--h) 35% 95%);
-  --color-slate-100: hsl(var(--h) 41% 92.9%);
-  --color-slate-200: hsl(var(--h) 34% 88%);
-  --color-slate-300: hsl(var(--h) 30% 83.3%);
-  --color-slate-400: hsl(var(--h) 16% 66%);
-  --color-slate-500: hsl(var(--h) 12% 54.9%);
-  --color-slate-600: hsl(var(--h) 11% 40%);
-  --color-slate-700: hsl(var(--h) 15% 24%);
-  --color-slate-800: hsl(calc(var(--h) + 3deg) 21% 13%);
-  --color-slate-900: hsl(calc(var(--h) + 3deg) 21% 7.5%);
-  --color-slate-950: hsl(calc(var(--h) + 8deg) 24% 4.1%);
+  /* One accent: the light steps are text, the middle ones fills. */
+  --acc-text: var(--mb-ink, #111111);
+  --acc-fill: var(--mb-accent, #111111);
+  --acc-tint: var(--mb-surface-2, #ececea);
+  --acc-deep: var(--mb-surface, #f6f6f4);
 
-  --sage-50:  hsl(var(--h) 30% 95%);
-  --sage-100: hsl(var(--h) 32% 90%);
-  --sage-200: hsl(var(--h) 32% 84%);
-  --sage-300: hsl(calc(var(--h) - 2deg) 32% 78.2%);
-  --sage-400: hsl(var(--h) 30% 71%);
-  --sage-500: hsl(var(--h) 28% 65.1%);
-  --sage-600: hsl(var(--h) 25% 58%);
-  --sage-700: hsl(var(--h) 20% 45%);
-  --sage-800: hsl(var(--h) 20% 31%);
-  --sage-900: hsl(var(--h) 22% 19%);
-  --sage-950: hsl(calc(var(--h) + 3deg) 22% 10%);
+  --color-blue-100: var(--acc-text);   --color-blue-300: var(--acc-text);
+  --color-blue-400: var(--acc-text);   --color-blue-500: var(--acc-fill);
+  --color-blue-600: var(--acc-fill);   --color-blue-700: var(--acc-tint);
+  --color-blue-800: var(--acc-tint);   --color-blue-900: var(--acc-deep);
+  --color-blue-950: var(--acc-deep);
 
-  --color-blue-100: var(--sage-100);   --color-blue-300: var(--sage-300);
-  --color-blue-400: var(--sage-400);   --color-blue-500: var(--sage-500);
-  --color-blue-600: var(--sage-600);   --color-blue-700: var(--sage-700);
-  --color-blue-800: var(--sage-800);   --color-blue-900: var(--sage-900);
-  --color-blue-950: var(--sage-950);
+  --color-indigo-400: var(--acc-text); --color-indigo-500: var(--acc-fill);
+  --color-indigo-600: var(--acc-fill); --color-indigo-800: var(--acc-tint);
+  --color-indigo-950: var(--acc-deep);
 
-  --color-indigo-400: var(--sage-400); --color-indigo-500: var(--sage-500);
-  --color-indigo-600: var(--sage-600); --color-indigo-800: var(--sage-800);
-  --color-indigo-950: var(--sage-950);
+  --color-purple-100: var(--acc-text); --color-purple-200: var(--acc-text);
+  --color-purple-300: var(--acc-text); --color-purple-400: var(--acc-text);
+  --color-purple-500: var(--acc-fill); --color-purple-600: var(--acc-fill);
+  --color-purple-700: var(--acc-tint); --color-purple-800: var(--acc-tint);
+  --color-purple-900: var(--acc-deep); --color-purple-950: var(--acc-deep);
 
-  --color-purple-100: var(--sage-100); --color-purple-200: var(--sage-200);
-  --color-purple-300: var(--sage-300); --color-purple-400: var(--sage-400);
-  --color-purple-500: var(--sage-500); --color-purple-600: var(--sage-600);
-  --color-purple-700: var(--sage-700); --color-purple-800: var(--sage-800);
-  --color-purple-900: var(--sage-900); --color-purple-950: var(--sage-950);
+  --color-cyan-50:  var(--acc-deep);   --color-cyan-100: var(--acc-text);
+  --color-cyan-200: var(--acc-text);   --color-cyan-300: var(--acc-text);
+  --color-cyan-400: var(--acc-text);   --color-cyan-500: var(--acc-fill);
+  --color-cyan-600: var(--acc-fill);   --color-cyan-800: var(--acc-tint);
+  --color-cyan-950: var(--acc-deep);
 
-  --color-cyan-50:  var(--sage-50);    --color-cyan-100: var(--sage-100);
-  --color-cyan-200: var(--sage-200);   --color-cyan-300: var(--sage-300);
-  --color-cyan-400: var(--sage-400);   --color-cyan-500: var(--sage-500);
-  --color-cyan-600: var(--sage-600);   --color-cyan-800: var(--sage-800);
-  --color-cyan-950: var(--sage-950);
+  /* Meaning colours, as text that holds 4.5:1 on the ground in both themes. */
+  --color-emerald-300: var(--mb-ok, #1f7a3e); --color-emerald-400: var(--mb-ok, #1f7a3e);
+  --color-emerald-500: var(--mb-ok, #1f7a3e);
+  --color-emerald-900: var(--mb-surface-2, #ececea); --color-emerald-950: var(--mb-surface, #f6f6f4);
+  --color-red-300: var(--mb-bad, #b3261e);    --color-red-400: var(--mb-bad, #b3261e);
+  --color-rose-300: var(--mb-bad, #b3261e);   --color-rose-400: var(--mb-bad, #b3261e);
+  --color-amber-300: var(--mb-warn, #8a5a00); --color-amber-400: var(--mb-warn, #8a5a00);
 
-  --font-sans: ui-monospace, "JetBrains Mono", "IBM Plex Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-sans: var(--mb-font, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --font-mono: var(--font-sans);
   --default-font-family: var(--font-sans);
 
-  --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius-2xl: 0; --radius-3xl: 0;
+  --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-2xl: 16px; --radius-3xl: 16px;
 }
 
+html, body { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
 body { font-family: var(--font-sans); }
 input, select, textarea, button { font-family: inherit; }
+.font-mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.uppercase { text-transform: none; }
+.tracking-widest, .tracking-wider, .tracking-wide { letter-spacing: 0; }
 
-/* Square, all of it — but a dot is data, and stays round. */
-.rounded, .rounded-full { border-radius: 0; }
-.rounded-full:is(.h-1, .h-1\.5, .h-2, .h-2\.5, .h-3, .h-4, .w-2, .w-3) { border-radius: 9999px; }
-.af-ok, .af-bad, .af-btn, .af-card, .af-badge, .af-chip, .af-box,
-.af-verdict, .af-table__row { border-radius: 0; }
+/* The bundle is written twice: light classes, and dark: ones that only apply
+   when the phone is dark. The hub can force either, so the light classes are
+   restated here in tokens and then hold in both themes. */
+.bg-white, .bg-slate-900, .bg-slate-950 { background-color: var(--mb-surface, #f6f6f4); }
+.bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-slate-300, .bg-slate-700, .bg-slate-800,
+.bg-blue-100, .bg-cyan-100, .bg-purple-100 { background-color: var(--mb-surface-2, #ececea); }
+.bg-cyan-50, .bg-blue-900, .bg-blue-950, .bg-cyan-950, .bg-indigo-950, .bg-purple-900, .bg-purple-950,
+.bg-emerald-50, .bg-emerald-100 { background-color: var(--mb-surface, #f6f6f4); }
+.text-white, .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-700, .text-slate-800,
+.text-slate-900, .text-slate-950 { color: var(--mb-ink, #111111); }
+.text-slate-400, .text-slate-500, .text-slate-600 { color: var(--mb-ink-2, #636363); }
+.text-blue-200, .text-cyan-200, .text-indigo-200, .text-purple-200, .text-blue-300, .text-cyan-300, .text-indigo-300, .text-purple-300,
+.text-blue-400, .text-cyan-400, .text-indigo-400, .text-purple-400, .text-blue-500, .text-cyan-500, .text-indigo-500, .text-purple-500,
+.text-blue-600, .text-cyan-600, .text-indigo-600, .text-purple-600, .text-cyan-800 { color: var(--mb-ink, #111111); }
+.border-slate-100, .border-slate-200, .border-slate-300, .border-slate-700, .border-slate-800 { border-color: var(--mb-line, #e6e6e6); }
+.border-slate-500, .border-slate-600 { border-color: var(--mb-line-strong, #c9c9c9); }
+.border-blue-200, .border-cyan-200, .border-indigo-200, .border-purple-200, .border-blue-400, .border-cyan-400, .border-indigo-400, .border-purple-400,
+.border-blue-500, .border-cyan-500, .border-indigo-500, .border-purple-500, .border-blue-600, .border-cyan-600, .border-indigo-600, .border-purple-600,
+.border-blue-700, .border-cyan-700, .border-indigo-700, .border-purple-700, .border-blue-800, .border-cyan-800, .border-indigo-800, .border-purple-800,
+.border-purple-900 { border-color: var(--mb-line-strong, #c9c9c9); }
+.fill-blue-600 { fill: var(--mb-ink, #111111); }
+.bg-black\/60 { background-color: rgba(var(--mb-ink-rgb, 17, 17, 17), .45); }
+.backdrop-blur-sm { backdrop-filter: none; }
 
-/* Sage is light, so what sits on it is inked dark, as the hub's buttons are. */
+/* What sits on a filled accent is inked as the hub's primary button is. */
 :is(.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600,
     .bg-purple-500, .bg-purple-600, .bg-cyan-500, .bg-cyan-600),
 :is(.hover\:bg-blue-500, .hover\:bg-blue-600, .hover\:bg-purple-500,
     .hover\:bg-purple-600, .hover\:bg-cyan-500, .hover\:bg-cyan-600):hover {
-  color: hsl(calc(var(--h) + 8deg) 24% 4.1%);
+  color: var(--mb-on-accent, #ffffff);
 }
 :is(.bg-blue-500, .bg-blue-600, .bg-purple-500, .bg-purple-600,
     .bg-cyan-500, .bg-cyan-600) :is(.text-white, svg) { color: inherit; }
 
-/* AudioFlow writes its colours out (see audioflow.css): its slate greys. */
-.af-stage { background: var(--color-slate-950); color: var(--color-slate-100); }
-.af-hud__sub, .af-dim { color: var(--color-slate-500); }
-.af-hud__sub strong, .af-box strong, .af-table__row strong { color: var(--color-slate-100); }
-.af-ring { border-color: var(--color-slate-700); color: var(--color-slate-500); }
-.af-prompt, .af-mono, .av-prompt { color: var(--color-slate-300); }
-.af-btn--ghost, .af-answer { background: var(--color-slate-900); border-color: var(--color-slate-700); color: var(--color-slate-300); }
-.af-btn--ghost:hover { border-color: var(--color-slate-600); color: var(--color-slate-100); }
-.af-card { background: var(--color-slate-900); border-color: var(--color-slate-800); }
-.af-box, .af-table__row { background: var(--color-slate-800); color: var(--color-slate-300); }
+/* Filled emerald buttons: the same, on the accent. */
+:is(.bg-emerald-500, .bg-emerald-600) { background-color: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff); }
+:is(.bg-emerald-500, .bg-emerald-600) :is(.text-white, svg) { color: inherit; }
+
+/* AudioFlow writes its colours out (see audioflow.css), so they are set here. */
+.af-stage { background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
+.af-hud__title, .af-kicker { color: var(--mb-ink, #111111); letter-spacing: 0; text-transform: none; }
+.af-hud__sub, .af-dim { color: var(--mb-ink-2, #636363); }
+.af-hud__sub strong, .af-box strong, .af-table__row strong { color: var(--mb-ink, #111111); font-family: inherit; font-variant-numeric: tabular-nums; }
+.af-ring { border-color: var(--mb-line-strong, #c9c9c9); color: var(--mb-ink-2, #636363); box-shadow: none; }
+.af-ring--on { border-color: var(--mb-ok, #1f7a3e); color: var(--mb-ok, #1f7a3e); box-shadow: none; }
+.af-prompt, .af-mono, .av-prompt { color: var(--mb-ink, #111111); font-family: inherit; }
+.af-btn--ghost, .af-answer { background: var(--mb-bg, #ffffff); border-color: var(--mb-line-strong, #c9c9c9); color: var(--mb-ink, #111111); }
+.af-btn--ghost:hover { border-color: var(--mb-ink, #111111); color: var(--mb-ink, #111111); }
+.af-btn--go { background: var(--mb-accent, #111111); color: var(--mb-on-accent, #ffffff); }
+.af-btn--go:hover { background: var(--mb-accent, #111111); opacity: .9; }
+.af-answer:hover:not(:disabled) { background: var(--mb-surface-2, #ececea); }
+.af-answer:disabled { color: var(--mb-ink-2, #636363); }
+.af-answer--hit, .af-answer--hit:disabled { background: var(--mb-surface-2, #ececea); border-color: var(--mb-ok, #1f7a3e); color: var(--mb-ink, #111111); }
+.af-ok { color: var(--mb-ok, #1f7a3e); background: var(--mb-surface, #f6f6f4); border-color: var(--mb-ok, #1f7a3e); }
+.af-bad { color: var(--mb-bad, #b3261e); background: var(--mb-surface, #f6f6f4); border-color: var(--mb-bad, #b3261e); }
+.af-overlay { background: rgba(var(--mb-ink-rgb, 17, 17, 17), .45); backdrop-filter: none; }
+.af-overlay--soft { background: rgba(var(--mb-ink-rgb, 17, 17, 17), .25); }
+.af-card { background: var(--mb-bg, #ffffff); border-color: var(--mb-line, #e6e6e6); box-shadow: none; color: var(--mb-ink, #111111); }
+.af-card--small { border-color: var(--mb-line-strong, #c9c9c9); }
+.af-badge, .af-chip { background: var(--mb-surface-2, #ececea); color: var(--mb-ink, #111111); border-color: var(--mb-line, #e6e6e6); }
+.af-box, .af-table__row { background: var(--mb-surface, #f6f6f4); color: var(--mb-ink, #111111); }
+.af-verdict { color: var(--mb-warn, #8a5a00); background: var(--mb-surface, #f6f6f4); border-color: var(--mb-warn, #8a5a00); }
+.af-verdict--pass { color: var(--mb-ok, #1f7a3e); background: var(--mb-surface, #f6f6f4); border-color: var(--mb-ok, #1f7a3e); }
+
+/* No shadows or glows in chrome. */
+[class*="shadow"] { box-shadow: none !important; }
+
+/* Filled meaning colours (the mixed programs, the end-session red) keep their
+   hue, so their text is fixed rather than following the theme. */
+:is(.bg-amber-500, .bg-amber-600), :is(.bg-amber-500, .bg-amber-600) :is(.text-white, svg) { color: #111111; }
+:is(.bg-red-500, .bg-red-600, .bg-rose-500, .bg-rose-600), :is(.bg-red-500, .bg-red-600, .bg-rose-500, .bg-rose-600) :is(.text-white, svg) { color: #ffffff; }

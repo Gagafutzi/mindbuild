@@ -68,6 +68,12 @@ const StatsManager = {
 };
 
 // ==================== CHART RENDERER ====================
+// Chart chrome reads the hub's tokens when a chart is drawn, so the dashboard
+// follows light/dark. The fallbacks are the light values.
+const chartToken = (name, fallback) => {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; }
+  catch (e) { return fallback; }
+};
 const ChartRenderer = {
   drawLine(canvas, data, color, fill) {
     if (!canvas || typeof canvas.getContext !== 'function') return;
@@ -79,7 +85,7 @@ const ChartRenderer = {
     const w = rect.width, h = rect.height;
     ctx.clearRect(0,0,w,h);
     if (!data || data.length < 2) {
-      ctx.fillStyle = '#4b5563'; ctx.font = '12px JetBrains Mono';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '12px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.fillText('No data yet', w/2, h/2);
       return;
     }
@@ -92,11 +98,11 @@ const ChartRenderer = {
     const yScale = (h - pad.t - pad.b) / range;
     const getX = i => pad.l + i * xScale;
     const getY = v => pad.t + (maxY - v) * yScale;
-    ctx.strokeStyle = '#1e2330'; ctx.lineWidth = 1;
+    ctx.strokeStyle = chartToken('--mb-line', '#e6e6e6'); ctx.lineWidth = 1;
     for (let i=0; i<=4; i++) {
       const y = pad.t + (h - pad.t - pad.b) * i / 4;
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w-pad.r, y); ctx.stroke();
-      ctx.fillStyle = '#4b5563'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '10px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
       ctx.fillText((maxY - range * i / 4).toFixed(1), pad.l - 6, y + 3);
     }
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
@@ -111,7 +117,7 @@ const ChartRenderer = {
     }
     ctx.fillStyle = color;
     data.forEach((d,i) => { ctx.beginPath(); ctx.arc(getX(i), getY(d.y), 3, 0, Math.PI*2); ctx.fill(); });
-    ctx.fillStyle = '#4b5563'; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+    ctx.fillStyle = chartToken('--mb-ink-2', '#636363'); ctx.font = '10px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
     const step = Math.ceil(data.length / 6);
     data.forEach((d,i) => { if (i % step === 0) ctx.fillText(d.x, getX(i), h - 8); });
   },
@@ -135,11 +141,11 @@ const ChartRenderer = {
       ? values.map(v => Number.isFinite(Number(v)) ? Number(v) : 0)
       : [];
     const safeLabels = Array.isArray(labels) ? labels : [];
-    const safeColors = Array.isArray(colors) && colors.length ? colors : ['#8fbda4'];
+    const safeColors = Array.isArray(colors) && colors.length ? colors : [chartToken('--mb-ink', '#111111')];
 
     if (!safeValues.length) {
-      ctx.fillStyle = '#4b5563';
-      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363');
+      ctx.font = '12px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('No data yet', w / 2, h / 2);
@@ -162,9 +168,9 @@ const ChartRenderer = {
     const barW = Math.max(2, slot * 0.62);
 
     // Baseline/grid.
-    ctx.strokeStyle = '#1e2330';
+    ctx.strokeStyle = chartToken('--mb-line', '#e6e6e6');
     ctx.lineWidth = 1;
-    ctx.font = '9px JetBrains Mono, monospace';
+    ctx.font = '9px Inter, system-ui, sans-serif';
 
     for (let tick = 0; tick <= 4; tick++) {
       const y = pad.t + chartH * tick / 4;
@@ -174,7 +180,7 @@ const ChartRenderer = {
       ctx.stroke();
 
       const value = maxV - range * tick / 4;
-      ctx.fillStyle = '#6b7280';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363');
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(value.toFixed(1), pad.l - 6, y);
@@ -189,14 +195,14 @@ const ChartRenderer = {
       ctx.fillStyle = safeColors[i % safeColors.length];
       ctx.fillRect(x, y, barW, barH);
 
-      ctx.fillStyle = '#e8ecf1';
-      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = chartToken('--mb-ink', '#111111');
+      ctx.font = '10px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
       ctx.fillText(value.toFixed(1), x + barW / 2, Math.max(pad.t + 10, y - 4));
 
-      ctx.fillStyle = '#6b7280';
-      ctx.font = '9px JetBrains Mono, monospace';
+      ctx.fillStyle = chartToken('--mb-ink-2', '#636363');
+      ctx.font = '9px Inter, system-ui, sans-serif';
       ctx.textBaseline = 'top';
       const label = String(safeLabels[i] ?? '');
       ctx.fillText(label.length > 10 ? label.slice(0, 9) + '…' : label, x + barW / 2, h - pad.b + 8);

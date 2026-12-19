@@ -283,7 +283,21 @@ var Harness = (function () {
       var s = screen();
       s.appendChild(text("h2", "h-h2", "Settings"));
       var form = el("div", "h-form");
+      var checks = null;
       (cfg.settings || []).forEach(function (d) {
+        if (d.type === "boolean") {
+          /* A yes/no setting is a check row, in a list of its own. */
+          if (!checks) { checks = el("div", "mb-checklist"); form.appendChild(checks); }
+          var row = el("label", "mb-check"), box = el("input");
+          box.type = "checkbox"; box.checked = !!settings[d.key];
+          box.onchange = function () { settings[d.key] = box.checked; };
+          row.appendChild(box);
+          var lab = el("span"); lab.appendChild(document.createTextNode(d.label));
+          if (d.about) lab.appendChild(text("small", "", d.about));
+          row.appendChild(lab);
+          checks.appendChild(row);
+          return;
+        }
         var label = el("label", "h-field");
         label.appendChild(text("span", "", d.label));
         var input;

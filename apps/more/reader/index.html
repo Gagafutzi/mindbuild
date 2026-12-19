@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Synth Reader</title>
+<link rel="stylesheet" href="../../shared/minimal.css?v=3">
 <style>
   /* Synth's own tokens (apps/synth), so a book reads in the same room the
      colours were learned in. Monospace for the chrome, a serif for the book. */
   :root{
-    --bg:#080d0b; --surface:#0f1713; --surface-2:#131d18; --line:#243329;
-    --text:#c9e0d3; --dim:#7e9a8a; --accent:#8fbda4;
-    --mono:ui-monospace,"JetBrains Mono","IBM Plex Mono","SF Mono",Menlo,Consolas,monospace;
-    color-scheme:dark;
+    --bg:var(--mb-bg,#ffffff); --surface:var(--mb-surface,#f6f6f4); --surface-2:var(--mb-surface-2,#ececea); --line:var(--mb-line,#e6e6e6);
+    --text:var(--mb-ink,#111111); --dim:var(--mb-ink-2,#636363); --accent:var(--mb-accent,#111111); --on-accent:var(--mb-on-accent,#ffffff);
+    --mono:var(--mb-font,"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
+    /* The page of a book stays dark in both themes: the Synth colours were
+       chosen against it, so it is the stimulus's ground and not chrome. */
+    --page:#0f1713;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.5 var(--mono)}
@@ -19,13 +22,13 @@
   .bar{position:fixed;left:0;right:0;top:0;height:48px;display:flex;align-items:center;gap:8px;
        padding:0 12px;background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
   .bar .title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-              letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--dim)}
-  .btn{font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text);
-       background:transparent;border:1px solid var(--line);padding:6px 10px;cursor:pointer}
-  .btn:hover{border-color:var(--accent)}
-  .btn.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+              font-size:15px;font-weight:500;color:var(--text)}
+  .btn{font:inherit;font-size:13px;font-weight:500;color:var(--text);min-height:40px;border-radius:12px;
+       background:transparent;border:1px solid var(--mb-line-strong,#c9c9c9);padding:6px 12px;cursor:pointer}
+  .btn:hover{border-color:var(--text)}
+  .btn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   select.btn{max-width:220px;text-transform:none;letter-spacing:0}
-  #viewer{position:fixed;left:56px;right:56px;top:60px;bottom:40px;background:var(--surface)}
+  #viewer{position:fixed;left:56px;right:56px;top:60px;bottom:40px;background:var(--page);border-radius:12px;overflow:hidden}
   .turn{position:fixed;top:60px;bottom:40px;width:48px;background:transparent;border:0;color:var(--dim);
         font:28px var(--mono);cursor:pointer;z-index:4}
   .turn:hover{color:var(--accent)}
@@ -34,13 +37,16 @@
         gap:16px;color:var(--dim);font-size:11px;border-top:1px solid var(--line);background:var(--surface)}
   #empty{position:fixed;inset:48px 0 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;
          gap:18px;text-align:center;padding:24px}
-  #empty h1{margin:0;font-size:20px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
-  #empty p{margin:0;max-width:520px;color:var(--dim)}
+  #empty h1{margin:0;font-size:22px;font-weight:600}
+  #empty p{margin:0;max-width:520px;color:var(--dim);font-size:15px}
   #empty.drag{outline:1px dashed var(--accent);outline-offset:-24px}
-  .swatches{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:560px;font:600 22px/1 Georgia,serif}
+  .swatches{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:560px;font:600 22px/1 Georgia,serif;background:var(--page);padding:12px;border-radius:12px}
   .swatches span{width:22px;text-align:center}
   @media (max-width:640px){ #viewer{left:8px;right:8px} .turn{width:34px;opacity:.5} .bar .hide-s{display:none} }
 </style>
+<link rel="stylesheet" href="hub-skin.css?v=1">
+<script src="../../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 <div class="bar">

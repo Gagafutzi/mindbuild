@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,7 @@
   <!-- Vendored, not fetched: the stylesheet and its woff2 files, so the
        page looks the same with the network off. node tools/fetch-vendor.mjs
        puts them there. -->
+  <link rel="stylesheet" href="../shared/minimal.css?v=3">
   <link href="vendor/fonts/fonts.css" rel="stylesheet">
   <style>
     :root {
@@ -369,62 +370,16 @@
     hr.div{border:none;border-top:1px solid var(--border);margin:1rem 0}
   </style>
   <!-- The hub's look over this page's own, loaded last so it wins. -->
-  <link href="hub-skin.css" rel="stylesheet">
+  <link href="hub-skin.css?v=3" rel="stylesheet">
 </head>
 <body>
 
 <!-- HOME SCREEN -->
 <div class="page active" id="pageHome">
-  <nav class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <div>
-        <div class="brand-name">CCT</div>
-        <div class="brand-tag">Cognitive Control Training</div>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <!-- Profiles dropdown — sits next to Share -->
-      <div class="profiles-wrap" id="profilesWrap">
-        <button class="icon-btn" id="profilesBtn" title="Settings profiles" style="width:auto;padding:0 10px;gap:5px;font-size:0.72rem;font-family:var(--mono);letter-spacing:0.04em;color:var(--text-dim)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          Profiles
-        </button>
-        <div class="profiles-panel" id="profilesPanel">
-          <div class="profiles-panel-head">
-            <span class="profiles-panel-title">Settings profiles</span>
-            <button class="btn btn-primary btn-sm" id="saveProfileBtn" style="font-size:.68rem;padding:2px 9px">+ Save current</button>
-          </div>
-          <div class="profiles-panel-body" id="profileList">
-            <p class="hint" id="profileEmpty" style="padding:.3rem 0">No profiles yet — click "+ Save current" to snapshot settings.</p>
-          </div>
-        </div>
-      </div>
-      <button class="icon-btn" id="exportSettingsBtn" style="width:auto;padding:0 10px;gap:5px;font-size:0.72rem;font-family:var(--mono);letter-spacing:0.04em;color:var(--text-dim)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-        Share
-      </button>
-      <button class="btn btn-reset" id="resetAppBtn"
-        style="background:var(--danger-dim);border-color:var(--danger);color:var(--danger);font-weight:600"
-        title="Delete this trainer's data: progress history, streaks, settings and profiles. Other trainers are not affected — cannot be undone">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        Wipe all data
-      </button>
-      <button class="btn btn-reset" id="resetBtn"
-        title="Reset settings to their factory defaults — your progress history is kept">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-        Default settings
-      </button>
-      <button class="icon-btn" id="themeBtn" title="Toggle Light/Dark mode" style="width:auto;padding:0 10px;gap:5px;font-size:0.72rem;font-family:var(--mono);letter-spacing:0.04em;color:var(--text-dim)">
-        <svg id="themeBtnIcon" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:14px;height:14px;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        <span id="themeBtnLabel">Dark</span>
-      </button>
-    </div>
-  </nav>
 
   <div class="shell anim-in">
     <div class="home-hero">
-      <h1 class="home-title">CCT<br><span>Cognitive Control Training</span></h1>
+      <h1 class="home-title">CCT<span>Cognitive control training</span></h1>
       <p class="home-subtitle" style="margin-top:.5rem">A stream of numbers is spoken aloud. Apply the selected arithmetic operation to consecutive numbers and enter your answer before the next one arrives. Speed adapts to your performance.</p>
     </div>
 
@@ -432,8 +387,8 @@
       <p id="exampleText"><strong>Addition example:</strong> You hear <strong>3</strong>, then <strong>7</strong> → type <strong>10</strong>. Next you hear <strong>2</strong> → 7+2 → type <strong>9</strong>.</p>
     </div>
 
-    <div class="section-label">Mode &amp; Difficulty</div>
-    <div class="card">
+    <div class="section-label">Mode</div>
+    <div class="card" id="modeCard">
       <div class="card-head">
         <span class="card-title">
           <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></span>
@@ -446,7 +401,7 @@
       </div>
       <div class="card-body">
         <div class="tab-panel active" id="tab-standard">
-          <p style="font-size:.85rem">15-minute session, starting at 1500 ms. After every 5 trials: if 4 or more were correct → interval −100 ms (faster); otherwise → +100 ms (slower). Never drops below the minimum interval setting.</p>
+          <p class="mode-note">15-minute session, starting at 1500 ms. After every 5 trials: if 4 or more were correct → interval −100 ms (faster); otherwise → +100 ms (slower). Never drops below the minimum interval setting.</p>
         </div>
         <div class="tab-panel" id="tab-custom">
           <div class="settings-grid">
@@ -472,6 +427,8 @@
             </div>
           </div>
         </div>
+    <details class="settings-fold" id="settingsFold">
+      <summary>Settings</summary>
         <hr class="div">
         <div class="field">
           <label class="label">N-Back Depth</label>
@@ -520,10 +477,7 @@
         ── -->
         <hr class="div" style="margin-top:1rem">
         <div class="field" style="margin-top:1rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="answerRangeToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Limit answer range</strong> — only present trials where the answer falls within a set range</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="answerRangeToggle"><span><strong>Limit answer range</strong><small>only present trials where the answer falls within a set range</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Numbers will be re-rolled until the computed answer fits the window. Useful to keep answers manageable, e.g. 0–20 for addition.</p>
           <div class="sub-opts" id="answerRangeOpts" style="margin-top:.75rem">
             <div class="row" style="gap:1rem;align-items:center;flex-wrap:wrap">
@@ -548,10 +502,7 @@
         ── -->
         <hr class="div" style="margin-top:1rem">
         <div class="field" style="margin-top:1rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="smoothAdaptToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Smooth adaption</strong> — interval adjusts by a fixed amount on every single trial instead of only after streaks</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="smoothAdaptToggle"><span><strong>Smooth adaption</strong><small>interval adjusts by a fixed amount on every single trial instead of only after streaks</small></span></label></div>
           <div class="sub-opts" id="smoothAdaptOpts" style="margin-top:.75rem">
             <div class="field">
               <label class="label">Speed-up per correct answer (ms)</label>
@@ -588,10 +539,7 @@
         ── -->
         <hr class="div" style="margin-top:1rem">
         <div class="field" style="margin-top:1rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="targetAccToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Target accuracy mode</strong> — algorithm gradually adjusts speed so your accuracy converges on a chosen percentage</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="targetAccToggle"><span><strong>Target accuracy mode</strong><small>algorithm gradually adjusts speed so your accuracy converges on a chosen percentage</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Based on the <em>85% rule</em>: research suggests learning is fastest when ~85% of responses are correct. The algorithm uses a rolling accuracy window and nudges the interval up or down to reach your target — slowly enough that it never feels abrupt. Overrides Smooth Adapt when active.</p>
           <div class="sub-opts" id="targetAccOpts" style="margin-top:.75rem">
             <div class="field">
@@ -616,10 +564,7 @@
         ── -->
         <hr class="div" style="margin-top:1rem">
         <div class="field" style="margin-top:1rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="bayesToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Bayesian adaption</strong> — estimates the interval at which you hit your target accuracy, and forgets old trials so it follows you quickly</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="bayesToggle"><span><strong>Bayesian adaption</strong><small>estimates the interval at which you hit your target accuracy, and forgets old trials so it follows you quickly</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Every answer updates an estimate of your threshold — the interval at which you would score the target — and the next trial is placed at it. Each update also fades everything before it, so a trial from fifty answers ago barely counts and a change in form shows up within a few trials. Overrides Smooth Adapt and Target Accuracy when active.</p>
           <div class="sub-opts" id="bayesOpts" style="margin-top:.75rem">
             <div class="field">
@@ -669,10 +614,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="numpadToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label">Use <strong>on-screen pad</strong> — tap answer buttons on screen instead of typing</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="numpadToggle"><span>Use <strong>on-screen pad</strong><small>tap answer buttons on screen instead of typing</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Replaces the text input with a grid of tappable answer buttons — ideal for touchscreens or if you prefer clicking. The buttons are generated automatically based on your number range and operation. <em>This is not a keyboard numpad</em> — it lives on screen inside the training area.</p>
         </div>
         <div class="sub-opts" id="numpadOpts">
@@ -700,16 +642,10 @@
           </div>
           <div class="field" style="margin-top:.75rem">
             <label class="label">Button order</label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-                <input type="radio" name="padOrder" id="padOrderAsc" value="asc" style="accent-color:var(--accent)" checked> Ascending (low → high)
-              </label>
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-                <input type="radio" name="padOrder" id="padOrderDesc" value="desc" style="accent-color:var(--accent)"> Descending (high → low)
-              </label>
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-                <input type="radio" name="padOrder" id="padOrderRand" value="random" style="accent-color:var(--accent)"> Shuffle each trial
-              </label>
+            <div class="mb-checklist">
+              <label class="mb-check"><input type="radio" name="padOrder" id="padOrderAsc" value="asc" checked><span>Ascending (low → high)</span></label>
+              <label class="mb-check"><input type="radio" name="padOrder" id="padOrderDesc" value="desc"><span>Descending (high → low)</span></label>
+              <label class="mb-check"><input type="radio" name="padOrder" id="padOrderRand" value="random"><span>Shuffle each trial</span></label>
             </div>
             <p class="hint" style="margin-top:.4rem">Shuffle randomises button positions every trial so you can't rely on muscle memory — good for extra challenge.</p>
           </div>
@@ -735,24 +671,15 @@
         </div>
         <div class="field" style="margin-top:.875rem">
           <label class="label">Number presentation</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-              <input type="radio" name="presMode" id="presBoth" value="both" style="accent-color:var(--accent)"> Both (visual + audio)
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-              <input type="radio" name="presMode" id="presVisual" value="visual" style="accent-color:var(--accent)"> Visual only
-            </label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-              <input type="radio" name="presMode" id="presAudio" value="audio" style="accent-color:var(--accent)"> Audio only
-            </label>
+          <div class="mb-checklist">
+            <label class="mb-check"><input type="radio" name="presMode" id="presBoth" value="both"><span>Both (visual + audio)</span></label>
+            <label class="mb-check"><input type="radio" name="presMode" id="presVisual" value="visual"><span>Visual only</span></label>
+            <label class="mb-check"><input type="radio" name="presMode" id="presAudio" value="audio"><span>Audio only</span></label>
           </div>
           <p class="hint" style="margin-top:.4rem">Visual only hides the number on screen. Audio only shows the number but skips speech. Both is default.</p>
         </div>
         <div class="field" style="margin-top:.875rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="beepToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Error beep</strong> — plays an audio tone on wrong answers &amp; timeouts</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="beepToggle"><span><strong>Error beep</strong><small>plays an audio tone on wrong answers &amp; timeouts</small></span></label></div>
         </div>
         <div class="sub-opts" id="beepOpts">
           <div class="field">
@@ -767,16 +694,13 @@
           </div>
           <div class="field" style="margin-top:.75rem">
             <label class="label">Beep sound</label>
-            <div id="beepTypeList" style="display:flex;flex-direction:column;gap:5px;margin-top:.3rem">
+            <div id="beepTypeList" class="mb-checklist">
               <!-- populated by JS -->
             </div>
           </div>
         </div>
         <div class="field" style="margin-top:.875rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="flashToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Error flash</strong> — flashes the screen red on wrong answers &amp; timeouts</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="flashToggle"><span><strong>Error flash</strong><small>flashes the screen red on wrong answers &amp; timeouts</small></span></label></div>
         </div>
       </div>
     </div>
@@ -791,31 +715,19 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="singleDigitToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>1-digit mode</strong> — answers are always a single digit (0–9)</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="singleDigitToggle"><span><strong>1-digit mode</strong><small>answers are always a single digit (0–9)</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">The number generator constrains each spoken number so that the computed answer never exceeds 9. Mainly useful for addition. For multiplication or division you may want to keep numbers small using the Number Range setting instead. Default: off.</p>
         </div>
         <div class="field" style="margin-top:.75rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="minimalInputToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Minimal input</strong> — only type the ones digit of the answer</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="minimalInputToggle"><span><strong>Minimal input</strong><small>only type the ones digit of the answer</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">E.g. if the answer is 13, typing <strong>3</strong> is accepted. If the answer is 9, typing <strong>9</strong> works as usual. Default: off.</p>
         </div>
         <div class="field" style="margin-top:.75rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="hideInputToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Hide input</strong> — mask what you type so you can't see your own keystrokes</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="hideInputToggle"><span><strong>Hide input</strong><small>mask what you type so you can't see your own keystrokes</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Removes visual interference from seeing your own input. The answer box stays visible and feedback (correct/wrong border colour) still shows — only the typed characters are hidden. Default: off.</p>
         </div>
         <div class="field" style="margin-top:.75rem">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="showStreamToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Show equation stream</strong> — display a live running list of equations below the playing area</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="showStreamToggle"><span><strong>Show equation stream</strong><small>display a live running list of equations below the playing area</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Shows each equation as it is answered, colour-coded green (correct) or red (wrong/missed). Newest at the top. Default: off.</p>
         </div>
       </div>
@@ -827,10 +739,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="fumbleToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Fumble mode</strong> — accept digit-reversed inputs as correct (e.g. typing 41 when answer is 14)</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="fumbleToggle"><span><strong>Fumble mode</strong><small>accept digit-reversed inputs as correct (e.g. typing 41 when answer is 14)</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Only triggers when the reversed number equals the correct answer and the typed value is not itself reachable.</p>
         </div>
       </div>
@@ -842,10 +751,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="fatFingerToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Fat finger mode</strong> — if the correct answer is among multiple inputs entered at once, it still counts</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="fatFingerToggle"><span><strong>Fat finger mode</strong><small>if the correct answer is among multiple inputs entered at once, it still counts</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">E.g. if you fat-finger <strong>154</strong> when the answer is <strong>14</strong>, it counts as correct. Limited to a maximum of <strong>4 digits</strong> submitted at once — pushing all buttons won't give a free pass. Default: off.</p>
         </div>
       </div>
@@ -857,10 +763,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="coyoteToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Coyote time</strong> — a late-but-correct answer retroactively fixes the previous missed trial</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="coyoteToggle"><span><strong>Coyote time</strong><small>a late-but-correct answer retroactively fixes the previous missed trial</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">Named after the video-game concept. If you knew the answer but typed it just after the timeout, the miss is reversed. The current trial is never affected.</p>
           <div class="sub-opts" id="coyoteOpts" style="margin-top:.75rem">
             <label class="label">Grace window (into next trial)</label>
@@ -884,18 +787,12 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="ictToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>ICT mode</strong> — inhibitory control training (go/no-go style)</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="ictToggle"><span><strong>ICT mode</strong><small>inhibitory control training (go/no-go style)</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">When the expected answer and the <em>previous</em> expected answer together equal the theoretical maximum result for the current number range, that trial becomes a <strong>no-go stimulus</strong>. Instead of typing the answer, press <strong>↑ Arrow Up</strong> to inhibit your response. Typing a number instead counts as a false alarm (wrong). Works best in addition mode. Default: off.</p>
         </div>
         <div class="sub-opts" id="ictOpts" style="margin-top:.75rem">
           <div class="field">
-            <div class="toggle-row">
-              <label class="toggle"><input type="checkbox" id="ictNoInputToggle"><div class="toggle-track"></div></label>
-              <span class="toggle-label"><strong>Silence only</strong> — only complete silence counts as a correct inhibition</span>
-            </div>
+            <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="ictNoInputToggle"><span><strong>Silence only</strong><small>only complete silence counts as a correct inhibition</small></span></label></div>
             <p class="hint" style="margin-top:.4rem">When ticked, <strong>any</strong> input on a no-go trial — including ↑ Arrow Up — is a false alarm. The only correct response is to do absolutely nothing and let the trial time out.</p>
           </div>
         </div>
@@ -919,10 +816,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="ndmToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Number Distinction Mode (NDM)</strong> — press an arrow key to indicate whether the <em>spoken number</em> is smaller, equal, or larger than the previous one</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="ndmToggle"><span><strong>Number Distinction Mode (NDM)</strong><small>press an arrow key to indicate whether the <em>spoken number</em> is smaller, equal, or larger than the previous one</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">After hearing the number, press the matching arrow key — based on how it compares to the <em>previous spoken number</em> (not the sum):</p>
           <div style="margin:.6rem 0 0 .5rem;display:flex;flex-direction:column;gap:4px">
             <span class="hint">◀ <strong>Left</strong> — current number is <em>smaller</em> than the previous one</span>
@@ -953,10 +847,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="rrtToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Sum Distinction Mode (SDM)</strong> — press an arrow key to indicate whether the <em>current sum</em> is smaller, equal, or larger than the previous correct sum</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="rrtToggle"><span><strong>Sum Distinction Mode (SDM)</strong><small>press an arrow key to indicate whether the <em>current sum</em> is smaller, equal, or larger than the previous correct sum</small></span></label></div>
           <p class="hint" style="margin-top:.5rem">After entering your number answer, press the matching arrow key — based on how the current sum compares to the <em>previous correct sum</em>:</p>
           <div style="margin:.6rem 0 0 .5rem;display:flex;flex-direction:column;gap:4px">
             <span class="hint">◀ <strong>Left</strong> — current sum is <em>smaller</em> than the previous sum</span>
@@ -980,10 +871,7 @@
       </div>
       <div class="card-body">
         <div class="field">
-          <div class="toggle-row">
-            <label class="toggle"><input type="checkbox" id="pmToggle"><div class="toggle-track"></div></label>
-            <span class="toggle-label"><strong>Prospective-memory instructions</strong> — short instructions to press a letter later appear at unpredictable moments, then disappear. Nothing reminds you when one is due.</span>
-          </div>
+          <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="pmToggle"><span><strong>Prospective-memory instructions</strong><small>short instructions to press a letter later appear at unpredictable moments, then disappear. Nothing reminds you when one is due.</small></span></label></div>
         </div>
         <div class="sub-opts" id="pmOpts">
           <div class="pm-grid">
@@ -999,10 +887,7 @@
               <p class="hint">On the clock points at a reading of the countdown; from now counts seconds from the moment it appears; on a number waits for that number to be spoken, after the instruction has gone.</p>
             </div>
             <div class="field">
-              <div class="toggle-row">
-                <label class="toggle"><input type="checkbox" id="pmSymmetric"><div class="toggle-track"></div></label>
-                <span class="toggle-label"><strong>Symmetric window</strong> — open before the moment as well as after it</span>
-              </div>
+              <div class="mb-checklist"><label class="mb-check"><input type="checkbox" id="pmSymmetric"><span><strong>Symmetric window</strong><small>open before the moment as well as after it</small></span></label></div>
               <p class="hint">Centred on the moment, which doubles the window. Off, it opens at the moment. A number instruction's window always opens on the number.</p>
             </div>
             <div class="field">
@@ -1044,41 +929,28 @@
       </div>
     </div>
 
-    <div class="section-label" style="color:var(--danger);border-color:var(--danger)">⚠ Experimental</div>
-    <div style="border:2px solid var(--danger);border-radius:var(--radius-lg);padding:1rem;background:var(--danger-dim);margin-bottom:.75rem">
+    <div class="section-label">Experimental</div>
+    <div class="experimental">
       <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem">
-        <span style="font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--danger)">⚠ BROKEN / UNDER CONSTRUCTION</span>
+        <span class="exp-flag">Broken / under construction</span>
       </div>
-      <p style="font-size:.8rem;color:var(--danger);margin-bottom:.75rem;line-height:1.5">These settings are partially implemented and may produce incorrect answers or unexpected behaviour. Use at your own risk.</p>
+      <p class="hint exp-note">These settings are partially implemented and may produce incorrect answers or unexpected behaviour. Use at your own risk.</p>
 
       <!-- Arithmetic operation -->
       <div class="field">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem">
-          <label class="label" style="margin-bottom:0">Arithmetic operation</label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.8rem;color:var(--text-dim);font-family:var(--mono)">
-            <input type="checkbox" id="ruleSwitchToggle" style="accent-color:var(--accent)">
-            <strong style="color:var(--text)">Rule Switch Mode</strong> — randomly switch between selected operations each trial
-          </label>
-        </div>
+        <label class="label">Arithmetic operation</label>
+        <div class="mb-checklist" style="margin-bottom:.75rem"><label class="mb-check"><input type="checkbox" id="ruleSwitchToggle"><span><strong>Rule Switch Mode</strong><small>Randomly switch between the selected operations each trial</small></span></label></div>
         <!-- Single-mode: radio buttons (shown when Rule Switch is OFF) -->
-        <div id="arithSingleRow" style="display:flex;gap:6px;flex-wrap:wrap">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-            <input type="radio" name="arithMode" id="arithAdd" value="add" style="accent-color:var(--accent)" checked> + Addition
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-            <input type="radio" name="arithMode" id="arithSub" value="sub" style="accent-color:var(--accent)"> − Subtraction
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-            <input type="radio" name="arithMode" id="arithMul" value="mul" style="accent-color:var(--accent)"> × Multiplication
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.875rem;color:var(--text-dim)">
-            <input type="radio" name="arithMode" id="arithDiv" value="div" style="accent-color:var(--accent)"> ÷ Division
-          </label>
+        <div id="arithSingleRow" class="mb-chips" style="display:flex">
+          <label class="mb-chip" title="Addition"><input type="radio" name="arithMode" id="arithAdd" value="add" aria-label="Addition" checked><span>+</span></label>
+          <label class="mb-chip" title="Subtraction"><input type="radio" name="arithMode" id="arithSub" value="sub" aria-label="Subtraction"><span>−</span></label>
+          <label class="mb-chip" title="Multiplication"><input type="radio" name="arithMode" id="arithMul" value="mul" aria-label="Multiplication"><span>×</span></label>
+          <label class="mb-chip" title="Division"><input type="radio" name="arithMode" id="arithDiv" value="div" aria-label="Division"><span>÷</span></label>
         </div>
         <!-- Multi-mode: checkboxes + colour pickers (shown when Rule Switch is ON) -->
         <div id="arithSwitchRow" style="display:none;flex-direction:column;gap:.5rem">
           <p class="hint" style="margin-top:0">Select at least 2 operations. Each trial one is chosen at random and its colour lights up the stimulus box.</p>
-          <div style="display:flex;flex-direction:column;gap:.4rem" id="switchOpList">
+          <div class="mb-checklist" id="switchOpList">
             <!-- Generated by JS -->
           </div>
           <p class="hint" id="switchWarning" style="color:var(--danger);display:none">Select at least 2 operations to use Rule Switch Mode.</p>
@@ -1086,6 +958,40 @@
         <p class="hint" id="arithHint" style="margin-top:.4rem">Add current + previous number. The classic working-memory number task.</p>
       </div>
     </div>
+
+    <div class="card data-card" id="dataGroup">
+      <div class="card-head"><span class="card-title">Data</span></div>
+      <div class="card-body data-actions">
+      <!-- Profiles dropdown — sits next to Share -->
+      <div class="profiles-wrap" id="profilesWrap">
+        <button class="btn btn-ghost" id="profilesBtn" title="Settings profiles">
+          Profiles
+        </button>
+        <div class="profiles-panel" id="profilesPanel">
+          <div class="profiles-panel-head">
+            <span class="profiles-panel-title">Settings profiles</span>
+            <button class="btn btn-ghost btn-sm" id="saveProfileBtn">+ Save current</button>
+          </div>
+          <div class="profiles-panel-body" id="profileList">
+            <p class="hint" id="profileEmpty">No profiles yet — click "+ Save current" to snapshot settings.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="exportSettingsBtn">
+        Share settings
+      </button>
+      <button class="btn btn-ghost" id="resetBtn"
+        title="Reset settings to their factory defaults — your progress history is kept">
+        Default settings
+      </button>
+      <button class="btn btn-danger" id="resetAppBtn"
+       
+        title="Delete this trainer's data: progress history, streaks, settings and profiles. Other trainers are not affected — cannot be undone">
+        Wipe all data
+      </button>
+      </div>
+    </div>
+    </details>
 
     <!-- Import banner shown when ?s= is in URL -->
     <div id="importBanner" style="display:none;margin-top:.75rem" class="callout">
@@ -1102,7 +1008,7 @@
 <!-- Sticky Start bar — fixed to viewport bottom, only shown on home screen -->
 <div class="sticky-start-bar" id="stickyStartBar">
   <div style="display:flex;align-items:center;gap:6px">
-    <span style="font-size:.72rem;color:var(--text-faint);font-family:var(--mono)">Settings auto-saved</span>
+    <span class="autosave">Settings auto-saved</span>
     <button class="btn btn-ghost btn-sm" id="soundTestBtn" title="Play 3 random numbers to test the voice">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
       Sound test
@@ -1167,12 +1073,12 @@
     </div>
     <div class="pm-pad" id="pmPad" style="display:none"></div>
     <div class="badges-row">
-      <span class="pill" id="streakPill">🔥 Streak: 0</span>
+      <span class="pill" id="streakPill">Streak: 0</span>
       <span class="pill pill-info" id="nbackBadge">1-back</span>
       <span class="pill pill-warn" id="arithBadge">+</span>
       <span class="pill" id="ruleSwitchBadge" style="display:none">Rule Switch</span>
       <span class="pill" id="adaptPill" style="opacity:.55">Adaptive</span>
-      <span class="pill" id="targetAccPill" style="display:none;background:rgba(255,179,71,0.12);color:var(--warn);border-color:rgba(255,179,71,0.25)">🎯 –%</span>
+      <span class="pill" id="targetAccPill" style="display:none;background:rgba(255,179,71,0.12);color:var(--warn);border-color:rgba(255,179,71,0.25)">Target –%</span>
       <span class="pill pill-warn" id="singleDigitBadge" style="display:none">1-digit</span>
       <span class="pill pill-danger" id="ictBadge" style="display:none">ICT</span>
       <span class="pill pill-info" id="minimalInputBadge" style="display:none">min-input</span>
@@ -1267,7 +1173,7 @@
     <div class="modal-body"  id="modalBody"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost btn-sm" id="modalCancel">Cancel</button>
-      <button class="btn btn-sm" id="modalConfirm" style="background:var(--danger);color:#fff;border-color:var(--danger)">Confirm</button>
+      <button class="btn btn-sm btn-danger" id="modalConfirm">Confirm</button>
     </div>
   </div>
 </div>
@@ -1428,19 +1334,11 @@ function loadSettings(){
 function saveSettings(){ try{localStorage.setItem(KEYS.sett,JSON.stringify(settings));}catch{} }
 let settings = loadSettings();
 
-/* ── Theme ── */
-let theme = localStorage.getItem(KEYS.theme)||'dark';
-const sunIcon = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 7a5 5 0 1 0 0 10A5 5 0 0 0 12 7z"/>`;
-const moonIcon = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
-function applyTheme(t){
-  document.documentElement.setAttribute('data-theme',t);
-  localStorage.setItem(KEYS.theme,t);
-  const icon=$('themeBtnIcon'); const label=$('themeBtnLabel');
-  if(icon){ icon.innerHTML = t==='dark' ? moonIcon : sunIcon; }
-  if(label){ label.textContent = t==='dark' ? 'Dark' : 'Light'; }
-}
-applyTheme(theme);
-$('themeBtn').addEventListener('click',()=>{ theme=theme==='dark'?'light':'dark'; applyTheme(theme); });
+/* ── Theme ──
+   The look (light or dark) follows the hub: HubTheme.watch at the foot of the
+   page paints data-theme on <html>. The trainer's own toggle is gone. */
+let theme = 'light';
+function applyTheme(){}
 
 /* ══ TICK BUILDER ══ */
 function buildTicks(containerId, min, max, tickVals, labelFn){
@@ -1569,26 +1467,24 @@ function buildBeepTypeList(){
   list.innerHTML='';
   BEEP_TYPES.forEach(bt=>{
     const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:8px';
-    // Radio
+    row.style.cssText='display:flex;align-items:center;gap:8px;padding-right:12px';
+    // Radio, inside a check row
+    const lbl=document.createElement('label');
+    lbl.className='mb-check'; lbl.style.flex='1';
     const rb=document.createElement('input');
     rb.type='radio'; rb.name='beepType'; rb.value=bt.id;
     rb.id='beep_'+bt.id;
-    rb.style.accentColor='var(--accent)';
     rb.checked=(settings.beepType||'sine')===bt.id;
     rb.addEventListener('change',()=>{ settings.beepType=bt.id; saveSettings(); });
-    // Label
-    const lbl=document.createElement('label');
-    lbl.htmlFor='beep_'+bt.id;
-    lbl.style.cssText='font-size:.85rem;color:var(--text-dim);flex:1;cursor:pointer';
-    lbl.textContent=bt.label;
+    const txt=document.createElement('span'); txt.textContent=bt.label;
+    lbl.appendChild(rb); lbl.appendChild(txt);
     // Preview button
     const prev=document.createElement('button');
-    prev.className='btn btn-ghost btn-sm';
-    prev.style.cssText='font-size:.68rem;padding:2px 9px';
-    prev.textContent='▶ Preview';
+    prev.className='btn btn-ghost btn-sm beep-prev';
+    prev.type='button';
+    prev.textContent='Preview';
     prev.addEventListener('click',()=>{ playBeepType(bt.id, settings.beepVol); });
-    row.appendChild(rb); row.appendChild(lbl); row.appendChild(prev);
+    row.appendChild(lbl); row.appendChild(prev);
     list.appendChild(row);
   });
 }
@@ -1629,9 +1525,8 @@ wireToggle('rrtToggle', null, settings.rrt, v=>{
 function openModal(title,body,onConfirm,confirmLabel='Confirm',danger=true){
   $('modalTitle').textContent=title; $('modalBody').textContent=body;
   $('modalConfirm').textContent=confirmLabel;
-  $('modalConfirm').style.background=danger?'var(--danger)':'var(--accent)';
-  $('modalConfirm').style.borderColor=danger?'var(--danger)':'var(--accent)';
-  $('modalConfirm').style.color=danger?'#fff':'#000';
+  $('modalConfirm').classList.toggle('btn-danger',!!danger);
+  $('modalConfirm').classList.toggle('btn-primary',!danger);
   $('confirmModal').classList.add('open');
   $('modalConfirm').onclick=()=>{ closeModal(); onConfirm(); };
 }
@@ -1790,6 +1685,9 @@ let activeRuleOp = 'add'; // current trial's operation when Rule Switch is on
 const OP_LABELS = {add:'+ Addition', sub:'− Subtraction', mul:'× Multiplication', div:'÷ Division'};
 const OP_KEYS   = ['add','sub','mul','div'];
 
+/* Reads window.speechSynthesis, not `synth`: with Rule Switch Mode saved on,
+   this runs from the settings load, before `const synth` further down has
+   been reached, and touching it there threw and stopped the page. */
 function buildSwitchOpList(){
   const list=$('switchOpList'); if(!list) return;
   list.innerHTML='';
@@ -1799,45 +1697,43 @@ function buildSwitchOpList(){
 
     const row=document.createElement('div');
     row.style.cssText='display:flex;align-items:center;gap:10px';
+    const lbl=document.createElement('label');
+    lbl.className='mb-check'; lbl.style.flex='1';
     const cb=document.createElement('input');
     cb.type='checkbox'; cb.id='sw_'+op;
-    cb.style.accentColor=settings.switchColors[op]||'#4fffb0';
     cb.checked=!!settings.switchOps[op];
     cb.addEventListener('change',()=>{
       settings.switchOps[op]=cb.checked; validateSwitchOps(); saveSettings();
     });
-    const lbl=document.createElement('label');
-    lbl.htmlFor='sw_'+op;
-    lbl.style.cssText='font-size:.875rem;color:var(--text-dim);cursor:pointer;flex:1';
-    lbl.textContent=OP_LABELS[op];
+    const lblText=document.createElement('span');
+    lblText.textContent=OP_LABELS[op];
+    lbl.appendChild(cb); lbl.appendChild(lblText);
     const colWrap=document.createElement('div');
-    colWrap.style.cssText='display:flex;align-items:center;gap:4px';
+    colWrap.style.cssText='display:flex;align-items:center;gap:4px;padding-right:12px';
     const colInput=document.createElement('input');
     colInput.type='color'; colInput.value=settings.switchColors[op]||'#4fffb0';
-    colInput.style.cssText='width:28px;height:22px;border:none;background:none;cursor:pointer;padding:0';
+    colInput.style.cssText='width:32px;height:28px;border:none;background:none;cursor:pointer;padding:0;position:relative;z-index:1';
     colInput.title='Indicator colour for '+OP_LABELS[op];
     colInput.addEventListener('input',()=>{
-      settings.switchColors[op]=colInput.value;
-      cb.style.accentColor=colInput.value; saveSettings();
+      settings.switchColors[op]=colInput.value; saveSettings();
     });
     const colLbl=document.createElement('span');
-    colLbl.style.cssText='font-size:.62rem;font-family:var(--mono);color:var(--text-faint)';
+    colLbl.className='sw-col-lbl';
     colLbl.textContent='colour';
     colWrap.appendChild(colInput); colWrap.appendChild(colLbl);
-    row.appendChild(cb); row.appendChild(lbl); row.appendChild(colWrap);
+    row.appendChild(lbl); row.appendChild(colWrap);
     wrap.appendChild(row);
 
     /* Male voice option — only for subtraction */
     if(op==='sub'){
       const maleWrap=document.createElement('div');
-      maleWrap.style.cssText='display:flex;flex-direction:column;gap:4px;padding-left:24px;margin-top:2px';
+      maleWrap.style.cssText='display:flex;flex-direction:column;gap:4px;padding:0 0 8px 0';
 
       // Checkbox row
       const maleRow=document.createElement('label');
-      maleRow.style.cssText='display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.78rem;color:var(--text-faint)';
+      maleRow.className='mb-check';
       const maleCb=document.createElement('input');
       maleCb.type='checkbox'; maleCb.id='subMaleVoiceToggle';
-      maleCb.style.accentColor='#5ba4ff';
       maleCb.checked=!!settings.subMaleVoice;
       maleCb.addEventListener('change',()=>{
         settings.subMaleVoice=maleCb.checked;
@@ -1845,7 +1741,7 @@ function buildSwitchOpList(){
         saveSettings();
       });
       maleRow.appendChild(maleCb);
-      maleRow.appendChild(document.createTextNode('Use different voice for subtraction trials'));
+      const maleTxt=document.createElement('span'); maleTxt.textContent='Use different voice for subtraction trials'; maleRow.appendChild(maleTxt);
       maleWrap.appendChild(maleRow);
 
       // Voice picker row
@@ -1858,7 +1754,7 @@ function buildSwitchOpList(){
       voiceSel.id='subMaleVoiceSelect';
       voiceSel.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:.72rem;padding:3px 6px;cursor:pointer;flex:1';
       function populateVoiceSelect(){
-        const voices=synth.getVoices();
+        const voices=window.speechSynthesis.getVoices();
         voiceSel.innerHTML='<option value="">— auto (browser default) —</option>';
         voices.forEach(v=>{
           const opt=document.createElement('option');
@@ -1870,7 +1766,7 @@ function buildSwitchOpList(){
       }
       populateVoiceSelect();
       // Voices may load after the panel opens
-      synth.addEventListener('voiceschanged',populateVoiceSelect);
+      window.speechSynthesis.addEventListener('voiceschanged',populateVoiceSelect);
       voiceSel.addEventListener('change',()=>{ settings.subMaleVoiceName=voiceSel.value; saveSettings(); });
       // Test button
       const testBtn=document.createElement('button');
@@ -1880,11 +1776,11 @@ function buildSwitchOpList(){
       testBtn.addEventListener('click',()=>{
         const prev=settings.subMaleVoiceName;
         settings.subMaleVoiceName=voiceSel.value;
-        const voices=synth.getVoices();
+        const voices=window.speechSynthesis.getVoices();
         const u=new SpeechSynthesisUtterance('five');
         u.lang='en-US'; u.rate=clamp(settings.speechRate,0.1,3); u.volume=1;
         const v=_getVoice(true); if(v) u.voice=v;
-        synth.cancel(); synth.speak(u);
+        window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
         settings.subMaleVoiceName=prev;
       });
       voiceSelectRow.appendChild(voiceLbl);
@@ -2951,17 +2847,17 @@ function pushTrial(fields){
 function updateTrainStats(){
   $('tCorrect').textContent=totalCorrect; $('tTotal').textContent=totalAttempts;
   $('tAccuracy').textContent=totalAttempts?Math.round(totalCorrect/totalAttempts*100)+'%':'–';
-  $('streakPill').textContent=`🔥 Streak: ${currentStreak}`;
+  $('streakPill').textContent=`Streak: ${currentStreak}`;
   // Target accuracy pill — shows rolling window accuracy vs target
   const tap=$('targetAccPill');
   if(tap){
     if(settings.bayesAdapt && bayesCtrl && bayesCtrl.n>=3){
       tap.style.display='';
-      tap.textContent=`🎯 ${settings.bayesTargetPct}% at ~${bayesThresholdMs(bayesCtrl)} ms`;
+      tap.textContent=`Target ${settings.bayesTargetPct}% at ~${bayesThresholdMs(bayesCtrl)} ms`;
     } else if(settings.targetAcc && taWindow.length>=5){
       const ra=Math.round(taWindow.filter(Boolean).length/taWindow.length*100);
       tap.style.display='';
-      tap.textContent=`🎯 ${ra}% → ${settings.targetAccPct}%`;
+      tap.textContent=`Target ${ra}% → ${settings.targetAccPct}%`;
     } else {
       tap.style.display='none';
     }
@@ -3466,20 +3362,7 @@ function mkStat(label,val,cls=''){
   return `<div class="stat-block"><div class="stat-block-label">${label}</div><div class="stat-block-val ${cls}">${val}</div></div>`;
 }
 </script>
-<!-- The hub's colour slider: the dark theme's tokens follow it. Absent when
-     the page is opened outside the built site, and then the skin's sage stands. -->
-<script src="../shared/theme.js?v=1"></script>
-<script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  if (document.documentElement.getAttribute('data-theme') !== 'dark') return {};
-  var T = HubTheme;
-  return {
-    '--bg': T.hex(p.bg), '--surface': T.hex(p.panel), '--surface2': T.rgba(p.panelHi, .7), '--surface3': T.hex(p.panelHi),
-    '--border': T.rgba(p.accent, .22), '--border2': T.rgba(p.accent, .36),
-    '--text': T.hex(p.ink), '--text-dim': T.hex(p.dim),
-    '--accent': T.hex(p.accent), '--accent-dim': T.rgba(p.accent, .10), '--info': T.hex(p.accent2),
-  };
-});
-</script>
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </body>
 </html>

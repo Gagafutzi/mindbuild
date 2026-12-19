@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Loci Span</title>
+<link rel="stylesheet" href="../shared/minimal.css?v=3">
 <style>
   /* The hub's look, as aPOSNER wears it: sage on near-black, one monospace
      family, no rounded corners, hierarchy from size and letter-spacing. The
@@ -77,47 +78,58 @@
   .kpi .lab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .hud{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="hub-skin.css?v=1">
+<script src="../shared/theme.js?v=2"></script>
+<script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
 <body>
 <div class="wrap">
-  <h1>Loci Span</h1>
-  <p class="muted small">A list of words, one at a time. Walk a route you know and set each word, as a picture, at the next place along it. Then walk the route again and write them down in order.</p>
+  <h1>Loci span</h1>
+  <p class="lede">Walk a route you know and set each word, as a picture, at the next place along it. Then walk it again and write the words down.</p>
 
   <!-- ===================== SETUP ===================== -->
   <section id="setup">
+    <p class="statline muted" id="lastNote"></p>
+
     <h2>Imagery</h2>
     <div class="tiers" id="tiers"></div>
     <p class="muted small" id="tierWhat"></p>
     <p class="sample" id="sample"></p>
 
-    <h2 style="margin-top:18px">Session</h2>
-    <div class="grid">
-      <label class="f">Words per list<input id="span" type="number" min="2" max="60" value="5"></label>
-      <label class="f">Seconds per word<input id="rate" type="number" min="0.5" max="10" step="0.5" value="2.5"></label>
-      <label class="f">Lists<input id="lists" type="number" min="1" max="50" value="10"></label>
-      <label class="f">Words are<select id="present">
-        <option value="screen">Shown</option>
-        <option value="voice">Spoken</option>
-        <option value="both">Shown and spoken</option>
-      </select></label>
-      <label class="f">Language<select id="lang">
-        <option value="en">English</option>
-        <option value="de">Deutsch</option>
-      </select></label>
-      <label class="f">Order<select id="order">
-        <option value="serial">Matters</option>
-        <option value="free">Any order</option>
-      </select></label>
-      <label class="f">Length<select id="adaptive">
-        <option value="1">Adapts</option>
-        <option value="0">Fixed</option>
-      </select></label>
+    <h2>Session</h2>
+    <div class="steppers">
+      <div class="step-row"><label for="span">Words per list</label>
+        <div class="stepper"><button type="button" data-for="span" data-dir="-1" aria-label="Fewer words per list">&minus;</button><input id="span" type="number" inputmode="numeric" min="2" max="60" value="5"><button type="button" data-for="span" data-dir="1" aria-label="More words per list">+</button></div></div>
+      <div class="step-row"><label for="rate">Seconds per word</label>
+        <div class="stepper"><button type="button" data-for="rate" data-dir="-1" aria-label="Faster">&minus;</button><input id="rate" type="number" inputmode="decimal" min="0.5" max="10" step="0.5" value="2.5"><button type="button" data-for="rate" data-dir="1" aria-label="Slower">+</button></div></div>
+      <div class="step-row"><label for="lists">Lists</label>
+        <div class="stepper"><button type="button" data-for="lists" data-dir="-1" aria-label="Fewer lists">&minus;</button><input id="lists" type="number" inputmode="numeric" min="1" max="50" value="10"><button type="button" data-for="lists" data-dir="1" aria-label="More lists">+</button></div></div>
     </div>
-    <p class="muted small">Adapting, a list grows by one word after a perfect list and shrinks by one after two misses in a row, and the next session starts where this one ended. In any order, a list is perfect when every word comes back, wherever it is written.</p>
-    <div class="row" style="margin-top:16px">
-      <button class="btn primary" id="startBtn" type="button">Start</button>
-      <span class="muted small" id="lastNote"></span>
-    </div>
+
+    <details class="more">
+      <summary>Settings</summary>
+      <div class="grid">
+        <label class="f">Words are<select id="present">
+          <option value="screen">Shown</option>
+          <option value="voice">Spoken</option>
+          <option value="both">Shown and spoken</option>
+        </select></label>
+        <label class="f">Language<select id="lang">
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select></label>
+        <label class="f">Order<select id="order">
+          <option value="serial">Matters</option>
+          <option value="free">Any order</option>
+        </select></label>
+        <label class="f">Length<select id="adaptive">
+          <option value="1">Adapts</option>
+          <option value="0">Fixed</option>
+        </select></label>
+      </div>
+      <p class="muted small">Adapting, a list grows by one word after a perfect list and shrinks by one after two misses in a row, and the next session starts where this one ended. In any order, a list is perfect when every word comes back, wherever it is written.</p>
+    </details>
+    <div class="startbar"><button class="btn primary" id="startBtn" type="button">Start</button></div>
   </section>
 
   <!-- ===================== RUN ===================== -->
@@ -154,20 +166,6 @@
 
 <script src="words.js"></script>
 <script src="words-de.js"></script>
-<!-- The hub's colour slider. Absent when the page is opened outside the
-     built site, and then the stylesheet's sage simply stands. -->
-<script src="../shared/theme.js?v=1"></script>
-<script>
-if (window.HubTheme) HubTheme.follow(document.documentElement, function (p) {
-  var T = HubTheme;
-  return {
-    '--bg': T.hex(p.bg), '--bg-2': T.hex(p.bg2), '--panel': T.rgba(p.panel, .82),
-    '--ink': T.hex(p.ink), '--ink-strong': T.hex(p.inkStrong), '--muted': T.hex(p.dim),
-    '--accent': T.hex(p.accent), '--accent-rgb': T.triple(p.accent),
-    '--ok': T.hex(p.ok), '--ok-soft': T.rgba(p.ok, .16),
-  };
-});
-</script>
 <script>
 (function () {
 'use strict';
@@ -555,6 +553,15 @@ $("lang").value = settings.lang === "de" ? "de" : "en";
 /* The sample words follow the language as soon as it is picked. */
 $("lang").addEventListener("change", function () { settings.lang = this.value === "de" ? "de" : "en"; save(SETTINGS_KEY, settings); drawTiers(); });
 $("startBtn").addEventListener("click", start);
+/* The steppers: a tap moves the number by its own step, inside its own limits. */
+Array.prototype.forEach.call(document.querySelectorAll(".stepper button"), function (b) {
+  b.addEventListener("click", function () {
+    var el = $(b.getAttribute("data-for")), step = Number(el.step) || 1, lo = Number(el.min), hi = Number(el.max);
+    var v = Number(el.value); if (!isFinite(v)) v = lo;
+    v = Math.min(hi, Math.max(lo, Math.round((v + step * Number(b.getAttribute("data-dir"))) / step) * step));
+    el.value = String(Math.round(v * 100) / 100);
+  });
+});
 drawTiers();
 lastNote();
 
