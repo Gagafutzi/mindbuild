@@ -61,6 +61,13 @@ const routes: Routes = [
             /* The intro, unless it was dismissed for good: a guard that sends the
                empty path on, since a redirect cannot read storage. */
             { path: "", pathMatch: "full", children: [], canActivate: [() => inject(Router).createUrlTree(["/", landingScreen()])] },
+            /* The page by its file name, with a query: Angular strips a
+               trailing /index.html from the path only when nothing follows
+               it, so index.html?trainer=world reached the router as a page
+               called "index.html", matched nothing and drew a blank screen.
+               The name is used at all because the APK's server answers a
+               bare directory with the hub's own page. */
+            { path: "index.html", pathMatch: "full", children: [], canActivate: [() => inject(Router).createUrlTree(["/", landingScreen()])] },
             { path: EnumScreens.Intro, component: IntroComponent },
             { path: EnumScreens.Start, component: StartComponent, runGuardsAndResolvers: 'always' },
             { path: EnumScreens.Game, component: GameComponent },

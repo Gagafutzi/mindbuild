@@ -41,7 +41,10 @@
     /* Syllogimous's engine, opened pinned to Composed World (apps/world), and
        counted as its own source from 2026-11-01. Silver: achromatic, so it
        stays apart from every hue here under any colour-blindness. */
-    { id: "world", name: "Composed World", path: "world/", colour: "#d0d7de", group: "reasoning",
+    /* `within`: opened from inside Syllogimous (its menu, Play › Composed
+       World) rather than listed on the hub. Still a source of its own, so the
+       day counts it, and its minutes show on Syllogimous's row. */
+    { id: "world", name: "Composed World", path: "world/", colour: "#d0d7de", group: "reasoning", within: "syllogimous",
       what: "Knights and knaves, then a world in stages: analogies to finish, verdicts on what was announced" },
     { id: "rnb", name: "Relational N-back", path: "rnb/", colour: "#3fb950", group: "memory",
       what: "N-back over relations, with a ladder" },
@@ -280,6 +283,12 @@
       var el = document.getElementById("today-" + t.id);
       if (!el) return;
       var m = q.counted[t.id] || 0, was = q.raw[t.id] || 0;
+      /* A trainer opened from inside this one is shown in its row. */
+      TRAINERS.forEach(function (c) {
+        if (c.within !== t.id) return;
+        m += q.counted[c.id] || 0;
+        was += q.raw[c.id] || 0;
+      });
       el.innerHTML = was <= 0 ? ""
         : m < was - 0.5
           ? "<b>" + fmt(m) + "</b> of " + fmt(was) + " min"
@@ -350,7 +359,7 @@
     var host = $("groups");
     host.textContent = "";
     GROUPS.forEach(function (g) {
-      var members = TRAINERS.filter(function (t) { return t.group === g.id; });
+      var members = TRAINERS.filter(function (t) { return t.group === g.id && !t.within; });
       if (!members.length) return;
       var section = document.createElement("section");
       section.className = "group";
@@ -367,7 +376,7 @@
     /* A trainer added without a group still gets a row rather than vanishing
        from the menu while the meter goes on counting it. */
     var stray = TRAINERS.filter(function (t) {
-      return !GROUPS.some(function (g) { return g.id === t.group; });
+      return !t.within && !GROUPS.some(function (g) { return g.id === t.group; });
     });
     if (stray.length) {
       var list = host.lastElementChild && host.lastElementChild.querySelector(".list");

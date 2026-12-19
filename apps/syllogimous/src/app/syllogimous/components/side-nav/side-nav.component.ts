@@ -4,6 +4,7 @@ import { EnumQuestionType } from "../../constants/question.constants";
 import { SystemActionsService } from "../../services/system-actions.service";
 import { GameService } from "../../services/game.service";
 import { ProgressAndPerformanceService } from "../../services/progress-and-performance.service";
+import { WORLD_PINNED } from "../../utils/trainer.utils";
 
 /**
  * v3-style options drawer.
@@ -35,6 +36,15 @@ export interface NavItem {
     /** Groups start closed unless flagged, to keep the drawer scannable. */
     open?: boolean;
     icon?: string;
+}
+
+/** This app's own page, again, with or without the Composed World pin. */
+export function worldHref(query: string, base: string): string {
+    return new URL("index.html" + query, base).href;
+}
+
+function openTrainer(query: string) {
+    try { location.href = worldHref(query, document.baseURI); } catch { /* no window */ }
 }
 
 const TUTORIAL_TYPES: EnumQuestionType[] = [
@@ -95,6 +105,16 @@ export class SideNavComponent {
                 { label: "Current question", link: ["/", EnumScreens.Game] },
                 // Read aloud, nothing to press: a session for a walk.
                 { label: "Listen",           link: ["/", EnumScreens.Listen] },
+                /*
+                 * Composed World lives here rather than on the hub's list. A
+                 * page load, not a route: the pin is read once, at load (see
+                 * trainer.utils), and its answers are their own source either
+                 * way. index.html is named because the APK's server answers a
+                 * bare directory with the hub's own page.
+                 */
+                WORLD_PINNED
+                    ? { label: "Back to Syllogimous", action: () => openTrainer("") }
+                    : { label: "Composed World",     action: () => openTrainer("?trainer=world") },
             ]
         },
         {

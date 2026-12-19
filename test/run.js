@@ -159,9 +159,36 @@ test("Composed World is counted as its own trainer, from the day it became one",
 
   /* The tile opens Syllogimous pinned, and the launcher says so. */
   const launcher = readFileSync(path.join(__dirname, "..", "apps", "world", "index.html"), "utf8");
-  assert.ok(/location\.replace\("\.\.\/syllogimous\/\?trainer=world"\)/.test(launcher), "the launcher does not open Syllogimous pinned");
+  assert.ok(/location\.replace\("\.\.\/syllogimous\/index\.html\?trainer=world"\)/.test(launcher), "the launcher does not open Syllogimous pinned, by its file name");
+  /* Named, the page reaches Angular's router as "index.html" (it strips the
+     name only with nothing after it), so the app has to route that name. */
+  const routes = readFileSync(path.join(__dirname, "..", "apps", "syllogimous", "src", "app", "syllogimous", "syllogimous.module.ts"), "utf8");
+  assert.ok(/path: "index\.html", pathMatch: "full"/.test(routes), "Syllogimous does not route index.html, so a pinned load draws a blank page");
   const pin = readFileSync(path.join(__dirname, "..", "apps", "syllogimous", "src", "app", "syllogimous", "utils", "trainer.utils.ts"), "utf8");
   assert.ok(pin.includes("trainer=world"), "Syllogimous does not read the pin the launcher sends");
+});
+
+/*
+ * And it is opened from inside Syllogimous now, not from the hub's list: the
+ * hub keeps it as a source (the day counts it, on Syllogimous's row) but draws
+ * no row for it, and Syllogimous's menu is the way in and back out. The menu
+ * writes the same pin the launcher does, to the page itself by name, since the
+ * APK's server answers a bare directory with the hub.
+ */
+test("Composed World is reached from Syllogimous's menu, not listed on the hub", () => {
+  const shell = readFileSync(path.join(__dirname, "..", "shell", "js", "shell.js"), "utf8");
+  const list = shell.slice(shell.indexOf("var TRAINERS"), shell.indexOf("var ARCHIVE"));
+  assert.ok(/id: "world"[^}]*within: "syllogimous"/.test(list), "Composed World is not marked as opened from Syllogimous");
+  assert.ok(/t\.group === g\.id && !t\.within/.test(shell), "the hub still draws a row for a trainer opened from inside another");
+  assert.ok(/c\.within !== t\.id/.test(shell), "Syllogimous's row does not show Composed World's minutes");
+
+  const nav = readFileSync(path.join(__dirname, "..", "apps", "syllogimous", "src", "app", "syllogimous",
+    "components", "side-nav", "side-nav.component.ts"), "utf8");
+  assert.ok(/label: "Composed World",\s*action: \(\) => openTrainer\("\?trainer=world"\)/.test(nav),
+    "Syllogimous's menu does not open Composed World with the pin");
+  assert.ok(/label: "Back to Syllogimous",\s*action: \(\) => openTrainer\(""\)/.test(nav),
+    "Composed World has no way back to Syllogimous");
+  assert.ok(/new URL\("index\.html" \+ query, base\)/.test(nav), "the menu opens a bare directory, which the APK answers with the hub");
 });
 
 test("Isomorph reaches the meter, and does not arrive as Syllogimous", () => {
