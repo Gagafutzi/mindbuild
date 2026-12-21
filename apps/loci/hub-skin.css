@@ -137,3 +137,47 @@ td.mark { width: 3ch; }
 .kpi { background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); border-radius: 12px; padding: 12px 14px; }
 .kpi .val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kpi .lab { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mb-ink-2, #636363); }
+
+/* ============================================================
+   At a desk: the width, and a mouse. Phones are unchanged.
+   ============================================================ */
+@media (min-width: 60rem) {
+  .wrap {
+    max-width: 1200px; padding: 40px 40px 48px;
+    display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 80px; align-content: start;
+  }
+  .wrap > h1, .wrap > .lede { grid-column: 1; }
+  .wrap > #setup { display: contents; }
+  #setup > .statline { grid-column: 1; grid-row: 3; margin: 20px 0 0; font-size: 14px; max-width: 38ch; }
+  #setup > .controls-col { grid-column: 2; grid-row: 1 / span 4; }
+  #setup[hidden] { display: none; }
+  .wrap > section:not(#setup) { grid-column: 1 / -1; }
+  .wrap > .lede { max-width: 38ch; }
+  .startbar { position: static; margin: 20px 0 0; padding: 0; border-top: 0; }
+  .startbar .btn { width: auto; min-width: 180px; }
+  #setup h2:first-of-type { margin-top: 0; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .row .btn.primary { flex: none; min-width: 160px; }
+  .stage { min-height: 52vh; }
+  .word { font-size: clamp(48px, 6vw, 88px); }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h1 { font-size: 26px; }
+  .lede { font-size: 14px; }
+  .tier { min-height: 44px; }
+  .tier span { font-size: 12px; }
+  .step-row { min-height: 44px; }
+  .step-row label { font-size: 14px; }
+  .stepper button { width: 36px; height: 36px; font-size: 18px; }
+  .stepper input { height: 36px; font-size: 15px; }
+  label.f input, label.f select, #answer { min-height: 36px; font-size: 14px; }
+  #answer { min-height: 44px; font-size: 16px; }
+  .btn { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .startbar .btn { min-height: 44px; }
+  .hud .btn { min-height: 36px; font-size: 13px; }
+  details > summary { min-height: 40px; font-size: 14px; }
+  .slot { min-height: 36px; padding: 6px 10px; }
+  .kpi .val { font-size: 20px; }
+  .place { font-size: 14px; }
+}

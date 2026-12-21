@@ -5,3 +5,17 @@
 select.btn { text-transform: none; letter-spacing: 0; }
 /* Before a book is open the empty state is the page; the viewer sat over it. */
 #empty:not([hidden]) ~ #viewer { visibility: hidden; }
+
+/* ---- at a desk ---- */
+@media (min-width: 60rem) {
+  /* A book is read in a column, not across a monitor. */
+  #viewer { left: max(56px, calc(50% - 480px)); right: max(56px, calc(50% - 480px)); }
+  #prev { left: max(4px, calc(50% - 540px)); }
+  #next { right: max(4px, calc(50% - 540px)); }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  .btn { min-height: 36px; font-size: 14px; }
+  .bar .title { font-size: 14px; }
+  #empty h1 { font-size: 26px; }
+  #empty p { font-size: 14px; }
+}

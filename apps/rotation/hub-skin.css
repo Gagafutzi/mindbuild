@@ -130,3 +130,44 @@ details.how summary { cursor: pointer; min-height: 44px; display: flex; align-it
 /* OPEN: the task line sits on the page, no grey pill */
 .instruction-bar, .rs-feedback { background: none; border-radius: 0; }
 .settings-section { padding-left: 0; padding-right: 0; }
+
+/* ============================================================
+   AT A DESK: the scene fills the width, settings are a side panel.
+   Phones are untouched.
+   ============================================================ */
+@media (min-width: 60rem) {
+  header { padding-left: 40px; padding-right: 40px; }
+  #canvas-container { right: 340px; width: calc(100% - 340px); }
+  .overlay { right: 340px; }
+  #timer-bar-container { right: 340px; width: calc(100% - 340px); }
+  .settings-panel, .settings-panel.is-open { top: 0; }
+  .top-hud { left: calc((100% - 340px) / 2); }
+  .rs-panel { left: calc((100% - 340px) / 2); bottom: 40px; }
+  .settings-toggle { display: none; }
+  .settings-panel, .settings-panel.is-open {
+    display: flex; position: absolute; top: 26px; right: 0; bottom: 0; left: auto; width: 340px;
+    max-height: none; border-radius: 0; border-width: 0 0 0 1px; border-color: var(--mb-line, #e6e6e6);
+    padding: 8px 24px 20px; z-index: 61;
+  }
+  .settings-panel { background: var(--mb-bg, #ffffff); }
+}
+
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h1 { font-size: 16px; }
+  .stat-value { font-size: 16px; }
+  .btn { min-height: 36px; padding: 0 16px; font-size: 14px; }
+  .modal .btn { min-height: 44px; font-size: 15px; }
+  .modal { padding: 32px 36px; max-width: 480px; }
+  .modal h2 { font-size: 24px; }
+  .modal p, details.how summary { font-size: 14px; }
+  .mode-btn { min-height: 32px; padding: 0 16px; font-size: 14px; }
+  .instruction-bar { font-size: 13px; }
+  .rs-btn { width: 160px; min-height: 52px; font-size: 20px; }
+  .rs-feedback { font-size: 14px; }
+  .session-button { min-height: 36px; font-size: 14px; }
+  .settings-panel { font-size: 13px; }
+  .settings-control select, .settings-control input[type="number"] { min-height: 32px; font-size: 13px; }
+  .settings-actions .btn { min-height: 36px; font-size: 13px; }
+  .settings-section > h3, .settings-hint { font-size: 12px; }
+}

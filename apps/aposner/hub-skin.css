@@ -126,3 +126,40 @@ label.f input:focus, label.f select:focus { border-color: var(--mb-ink, #111); }
 .kpis { background: var(--mb-surface, #f6f6f4); border-radius: 16px; padding: 8px; gap: 0; }
 .kpi { background: transparent; padding: 8px 10px; }
 .start-row { margin: 12px 0 16px; }
+
+/* ---- at a desk ---- */
+/* The two setup columns are wrappers; on a phone they vanish and the order is
+   the page's original one. */
+#setup { display: flex; flex-direction: column; }
+.setup-l, .setup-r { display: contents; }
+#setup h1 { order: 1; } #setup .sub { order: 2; } #noSpeech { order: 3; }
+#settingsCard { order: 4; } .start-row { order: 5; } #rulesCard { order: 6; } #history { order: 7; }
+@media (min-width: 60rem) {
+  .wrap { max-width: 1200px; padding: 32px 40px 48px; }
+  #setup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 72px; align-items: start; }
+  .setup-l, .setup-r { display: block; min-width: 0; }
+  .setup-l h1, .setup-l .sub, .setup-l #noSpeech, .setup-r > * { order: 0; }
+  #history { grid-column: 1 / -1; }
+  .start-row { margin-top: 16px; }
+  .btn.primary { width: auto; min-width: 200px; }
+  #results .row .btn.primary { flex: 0 0 auto; }
+  #results .row { justify-content: flex-start; }
+  #results .row .btn { flex: 0 0 auto; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .stage { --t: min(22vh, 15vw, 180px); }
+  #results, #game { max-width: 960px; margin: 0 auto; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h1 { font-size: 26px; }
+  .sub, .status { font-size: 14px; }
+  details summary { min-height: 40px; font-size: 14px; }
+  label.f input, label.f select { min-height: 36px; font-size: 14px; }
+  .btn { min-height: 38px; font-size: 14px; }
+  .btn.primary { min-height: 44px; font-size: 15px; }
+  .mini { width: 36px; height: 36px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+  .stat .val { font-size: 16px; }
+  .kpi .val { font-size: 20px; }
+  .pm-key { height: 36px; }
+}

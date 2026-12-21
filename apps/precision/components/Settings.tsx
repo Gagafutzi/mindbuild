@@ -83,7 +83,7 @@ const SettingsComponent: React.FC<SettingsProps> = ({ settings, onSave, onBack }
   };
 
   return (
-    <div className="p-8 bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl text-gray-200">
+    <div className="p-8 bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl text-gray-200 pn-sheet">
       <h2 className="text-3xl font-bold mb-6 text-primary text-center">Settings</h2>
       
       <div className="space-y-4">

@@ -23,3 +23,20 @@ a { color: var(--mb-ink, #111111); }
 .answers .btn { background: var(--mb-bg, #ffffff); }
 .feedback .ok, .feedback .bad { background: var(--mb-bg, #ffffff); }
 .prompt { color: var(--mb-ink, #111111); }
+
+/* ---- at a desk ---- */
+@media (min-width: 60rem) {
+  .wrap { max-width: 1200px; padding-inline: 40px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  html, body { font-size: 14px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 15px; }
+  .card h3 { font-size: 15px; }
+  .card p { font-size: 14px; }
+  .card .tag { font-size: 12px; }
+  .btn { min-height: 36px; font-size: 14px; padding: 6px 14px; }
+  .answers .btn { min-height: 48px; min-width: 160px; max-width: 240px; }
+  td, th { font-size: 13px; }
+}

@@ -377,3 +377,27 @@ html[data-th-look="minimal"] .playcard-footer {
         border-radius: 0 !important;
     }
 }
+
+/* ---- at a desk ----
+ *
+ * The hub's breakpoints: from 60rem the page may use the width, and with a
+ * mouse or trackpad as well the controls drop to desktop sizes. A touch
+ * tablet keeps a phone's. */
+@media (min-width: 60rem) {
+    /* The Listen modes, three columns of rows rather than one long one. */
+    html[data-th-look="minimal"] .listen__modes { columns: 3; column-gap: 32px; }
+    html[data-th-look="minimal"] .listen__modes label { break-inside: avoid; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+    html[data-th-look="minimal"] .answer__face { min-height: 2.9rem; font-size: 1rem; }
+    html[data-th-look="minimal"] .playcard-footer .answer { max-width: 13rem; }
+    html[data-th-look="minimal"] .btn { font-size: 0.9rem; }
+    html[data-th-look="minimal"] label:has(> input[type="checkbox"]),
+    html[data-th-look="minimal"] label:has(> input[type="radio"]),
+    html[data-th-look="minimal"] .form-check:has(> input + label) { min-height: 36px; padding: 6px 0; }
+    html[data-th-look="minimal"] .form-control,
+    html[data-th-look="minimal"] .form-select,
+    html[data-th-look="minimal"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) { min-height: 36px; }
+    html[data-th-look="minimal"] .game-mode-choice > label,
+    html[data-th-look="minimal"] .timer-choice > label { min-height: 32px; padding: 0 12px; }
+}

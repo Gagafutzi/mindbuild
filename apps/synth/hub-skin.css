@@ -323,3 +323,64 @@ details.acc summary { font-weight: 600; min-height: 24px; }
 .learn-card, #output { background: var(--mb-surface, #f6f6f4); border-radius: 16px; }
 .learn-strip button { background: var(--mb-bg, #ffffff); border: 1px solid var(--mb-line, #e6e6e6); }
 .learn-card .lmeta span { background: var(--mb-bg, #ffffff); }
+
+/* ============================================================
+   AT A DESK: width and mouse-sized controls. Phones are untouched.
+   ============================================================ */
+@media (min-width: 60rem) {
+  .wrap, #topbar .bar { max-width: 1200px; padding-left: 40px; padding-right: 40px; }
+  .wrap { padding-bottom: 64px; }
+  #tabs .bar { margin-left: max(40px, calc((100% - 1200px) / 2 + 40px)); max-width: none; }
+  #question-container svg.glyph { width: 140px; height: 140px; }
+  #question-container { min-height: 170px; }
+
+  #tab-home.active {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-items: start;
+    grid-template-areas: "hero side" "stats side" "weak side";
+  }
+  #tab-home .hero { grid-area: hero; }
+  #tab-home .metric-row { grid-area: stats; margin-bottom: 0 !important; }
+  #tab-home > .grid.grid-2 { grid-area: side; grid-template-columns: 1fr; margin-bottom: 0 !important; }
+  #tab-home > .grid.grid-2 .card:first-child { border-top: 0; padding-top: 0; }
+  #tab-home > .card { grid-area: weak; margin-top: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .mode-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .summary { max-width: 720px; }
+  .summary .metric-row { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h2 { font-size: 24px; }
+  .hero h2 { font-size: 28px; }
+  .hero .sub { font-size: 14px; }
+  .brand { font-size: 16px; }
+  .btn { min-height: 36px; padding: 0 16px; font-size: 14px; }
+  .btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .btn-lg, .hero .btn-primary { min-height: 44px; font-size: 15px; padding: 0 28px; }
+  .icon-btn { height: 36px; min-width: 36px; }
+  .pill { padding: 4px 12px; }
+  #tabs button { min-height: 32px; padding: 0 16px; font-size: 14px; }
+  .subtabs { grid-template-columns: repeat(4, minmax(0, 120px)); width: fit-content; }
+  .subtabs button { min-height: 32px; font-size: 14px; }
+  .card-title, .group-label, .ds-head, .metric .k { font-size: 12px; }
+  .metric .v { font-size: 20px; }
+  .mode-card { min-height: 100px; padding: 14px 16px; }
+  .mode-card .mt { font-size: 15px; }
+  .mode-card .md, .mode-card .mb { font-size: 12px; }
+  .chip { min-height: 32px; font-size: 14px; }
+  .ds-key > span { min-width: 36px; min-height: 36px; font-size: 16px; }
+  .learn-strip button { width: 36px; height: 36px; }
+  select.sel, #word-guess, #memory-input { min-height: 36px; font-size: 14px; }
+  #word-guess, #memory-input { min-height: 44px; }
+  .pref-row .pl { font-size: 14px; }
+  .pref-row .pd, .small, .tiny { font-size: 12px; }
+  #options-container { grid-template-columns: repeat(auto-fit, 180px); justify-content: center; max-width: 880px; }
+  .option-btn { min-height: 52px; font-size: 22px; padding: 8px 16px; }
+  .option-btn .kbd { font-size: 11px; }
+  #feedback { font-size: 18px; }
+  .toast { font-size: 14px; padding: 10px 16px; }
+  #toasts { left: auto; align-items: flex-end; }
+  .hm-cell { font-size: 15px; }
+  #tab-tools .card, #tool-prefs .card { max-width: 720px; }
+}

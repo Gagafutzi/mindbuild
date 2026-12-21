@@ -14,3 +14,10 @@
     min-height: 32px; padding: 0 .25rem; border: 0; background: none; color: inherit;
     font-size: .85rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
 }
+
+/* At a desk the page uses the width, and the modes flow into three columns. */
+@media (min-width: 60rem) {
+    .listen { max-width: 1100px; padding-left: 32px; padding-right: 32px; }
+    /* A button the width of its words, not a slab across the page. */
+    .listen .btn-primary { align-self: flex-start; padding-inline: 2rem; }
+}

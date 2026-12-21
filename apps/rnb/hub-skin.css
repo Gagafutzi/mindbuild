@@ -391,3 +391,60 @@ input[type=color] { background: var(--mb-bg, #ffffff); border-color: var(--mb-li
 .settings .mb-chips { margin: 0 0 10px; }
 .settings .mb-chip { display: inline-flex; margin: 0; }
 .settings .mb-checklist + .hint, .settings .mb-chips + .hint { margin-top: -2px; }
+
+/* ============================================================
+   At a desk: width and a mouse. Phones and touch tablets keep every
+   rule above unchanged.
+   ============================================================ */
+@media (min-width: 60rem) {
+  /* The cube and the answer keys side by side, centred in up to 1200px. */
+  :root { --cube-size: calc(min(44vmin, 400px) * var(--cube-scale)); }
+  .scene {
+    flex-direction: row; align-items: center; justify-content: center;
+    gap: clamp(40px, 6vw, 96px); padding: 72px 40px 32px;
+  }
+  .cube-stage { margin: 0; align-self: center; max-width: none; max-height: none; }
+  .dock { width: auto; flex: 0 1 460px; margin: 0; align-items: stretch; gap: 16px; }
+  .deck { padding: 0; justify-content: flex-start; }
+  .controls { width: 100%; }
+  .hud { right: 40px; max-width: 360px; }
+  .top-left { top: 12px; left: 24px; }
+  .settings { width: min(760px, 100vw); }
+  .settings-body { column-count: 2; column-gap: 40px; }
+  .settings-body > .settings-search, .settings-body > .mode-head, .settings-body > .mode-toggle,
+  .settings-body > #modeHint { column-span: all; }
+  .settings-body .sect, .settings-body .setting-group { break-inside: avoid; }
+  .modal-box { max-width: 640px; }
+  .modal-box.wide { max-width: 900px; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  .settings-btn, .discord-btn { width: 36px; height: 36px; }
+  .settings-btn svg, .discord-logo { width: 20px; height: 20px; }
+  .hud { font-size: 13px; }
+  .hud .mode-name, .hud .hud-n { font-size: 14px; }
+  .deck-group > .title { font-size: 12px; }
+  .rbtn { min-width: 52px; min-height: 52px; }
+  :root.keys-pad .btns.compass { --col: 64px; }
+  :root.keys-pad .btns.compass .pad .rbtn, :root.keys-pad .btns.compass .rbtn { min-height: 52px; }
+  .rbtn .glyph { font-size: 18px; }
+  .controls button { min-height: 40px; font-size: 14px; }
+  .controls button.primary { min-height: 44px; }
+  .settings h2 { font-size: 15px; }
+  .settings-head { padding: 8px 20px; }
+  .settings-body { padding: 12px 20px 24px; }
+  .head-close { width: 36px; height: 36px; }
+  .sect > summary { min-height: 40px; font-size: 14px; }
+  .mode-toggle button { min-height: 32px; font-size: 13px; }
+  select, input[type=number], input[type=text], .settings-search input, input[type=search] { min-height: 36px; font-size: 14px; }
+  input[type=file] { font-size: 12px; }
+  .settings .rbtn, .modal-box .rbtn { min-height: 36px; font-size: 13px; }
+  .settings .mb-check { min-height: 36px; font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
+  .mb-chip > span { min-height: 32px; font-size: 13px; }
+  .settings label, .hint, .hint-more { font-size: 12px; }
+  .kb-key { min-height: 30px; font-size: 12px; }
+  .modal-box h2 { font-size: 20px; }
+  .modal-box p { font-size: 14px; }
+  .modal-box .cta { min-height: 40px; font-size: 14px; }
+  .pause-veil .s, .glyph-legend { font-size: 13px; }
+}

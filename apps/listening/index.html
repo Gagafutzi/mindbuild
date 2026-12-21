@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../shared/minimal.css?v=5">
   <link rel="stylesheet" href="listening.css">
   <!-- The hub's look over the harness's, loaded last so it wins. -->
-  <link rel="stylesheet" href="hub-skin.css?v=3">
+  <link rel="stylesheet" href="hub-skin.css?v=4">
 </head>
 <body>
   <main class="wrap">
@@ -111,6 +111,8 @@
   window.addEventListener("load", update);
   $("settings").addEventListener("toggle", update);
   update();
+  /* At a desk the settings sit open beside Start. */
+  try { if (window.matchMedia("(min-width: 60rem)").matches) $("settings").open = true; } catch (e) {}
 })();
 </script>
 <!-- The hub's theme: paints data-theme and the accent. Absent outside the built site, and then the skin's light fallbacks stand. -->

@@ -292,3 +292,54 @@ input[type=range]::-webkit-slider-thumb { background: var(--mb-accent, #111111);
   #response-zone { gap: 8px; }
 }
 #screen-home > * { flex-shrink: 0; }
+
+/* ============================================================
+   AT A DESK
+   ============================================================ */
+@media (min-width: 60rem) {
+  .screen { padding: 28px max(40px, calc((100% - 1200px) / 2)) 48px; }
+  #screen-trial { padding: 0; }
+  #top-bar { padding: 8px max(40px, calc((100% - 1200px) / 2)); }
+  /* Home: description, stats and "How it works" on the left; settings and Start on the right. */
+  #screen-home.active {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 64px; row-gap: 16px;
+    max-width: none; margin: 0; align-content: start; align-items: start; padding-top: 56px;
+  }
+  #screen-home > * { grid-column: 1; }
+  #screen-home.active { grid-template-rows: auto auto auto auto auto; }
+  #screen-home > .setup { grid-column: 2; grid-row: 1 / span 4; border-top: 0; padding-top: 0; }
+  #screen-home > .hero-btns { grid-column: 2; grid-row: 5; max-width: 360px; }
+  #screen-home > .how { grid-row: 4; align-self: start; }
+  #screen-home .hero-title { font-size: 32px; }
+  /* The trial in two columns: the stimulus board on the left, the question and answers beside it. */
+  #trial-stage { display: grid; grid-template-columns: auto minmax(0, 420px); column-gap: 56px; row-gap: 14px; align-content: center; justify-content: center; align-items: center; }
+  #trial-stage > * { grid-column: 2; }
+  #stimulus-area { grid-column: 1; grid-row: 1 / span 7; width: clamp(280px, calc(100vh - 240px), 600px); height: clamp(280px, calc(100vh - 240px), 600px); }
+  .trial-instruction { width: 100%; }
+  .afc-row { justify-content: center; }
+  .summ-grid { max-width: 720px; }
+  #main-nav a { min-height: 40px; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h2, .section-head h2 { font-size: 22px; }
+  h3 { font-size: 16px; }
+  .btn { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+  .hero-btn { min-height: 40px; font-size: 14px; }
+  .hero-btns .hero-btn:first-child { min-height: 44px; }
+  .tab, .round-opt { min-height: 32px; font-size: 13px; }
+  select, .filters input[type=text] { min-height: 36px; font-size: 14px; }
+  #main-nav a { min-height: 36px; font-size: 14px; }
+  #top-bar .brand { font-size: 16px; }
+  .hero-desc, .how p { font-size: 14px; }
+  .setup-row .lbl, .setup-note, .pick label, .filters label, .idx-lbl, .summ-lbl, th, .legend { font-size: 12px; }
+  .home-stats b { font-size: 20px; }
+  table, td { font-size: 13px; }
+  th, td { padding: 6px 10px; }
+  .afc-btn, .choice-btn { min-height: 48px; font-size: 15px; }
+  .afc-btn { flex: 0 1 220px; min-width: 0; }
+  .trial-instruction { font-size: 14px; }
+  .pref-group summary { min-height: 44px; font-size: 14px; }
+  .info-btn { width: 18px; height: 18px; }
+}

@@ -241,3 +241,41 @@ select:focus, input:focus { border-color: var(--mb-ink, #111); outline: none; }
 .modality-breakdown .break-row { padding-left: 0; padding-right: 0; }
 .chart-container { background: transparent; border-top: 1px solid var(--mb-line, #e6e6e6); border-radius: 0; }
 .stats-bar { margin-bottom: 8px; }
+
+/* ---- at a desk ---- */
+@media (min-width: 60rem) {
+  html body { --shell: none; }
+  .setup-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 72px; align-content: start; align-items: start; max-width: 1200px; margin: 0 auto; padding: 24px 40px 0; }
+  .setup-wrap > * { max-width: none; width: 100%; margin-left: 0; margin-right: 0; }
+  .setup-header { grid-column: 1 / -1; grid-row: 1; padding-top: 0; }
+  .stats-bar { grid-column: 1 / -1; grid-row: 2; max-width: 520px; margin-bottom: 8px; }
+  #panel-mode { grid-column: 1; grid-row: 3; }
+  #panel-pictures { grid-column: 1; grid-row: 4; }
+  #panel-session { grid-column: 2; grid-row: 3 / span 2; }
+  .setup-wrap > .btn-row { position: static; align-self: center; grid-column: 2; grid-row: 2; margin: 0; width: 100%; padding: 16px 0; background: transparent; border-top: 0; justify-content: flex-start; align-self: start; }
+  .setup-wrap > .btn-row #btn-init-session { flex: 1 1 auto; max-width: 320px; }
+  .setup-wrap > .accordion { grid-column: 1 / -1; grid-row: 5; }
+  .setup-wrap > .app-footer { grid-column: 1 / -1; grid-row: 6; }
+  .accordion-inner { column-count: 2; column-gap: 72px; }
+  .accordion-inner .control-row, .accordion-inner .panel-title, .accordion-inner > div[id], .accordion-inner .custom-words-panel { break-inside: avoid; }
+  .results-panel { max-width: 720px; }
+  .results-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  .setup-header h1 { font-size: 26px; }
+  .setup-header .subtitle, .control-label, .mode-card .mode-name, .stimulus-feature-title, .accordion-header span, .range-display { font-size: 14px; }
+  .mode-card .mode-desc, .stimulus-feature-desc, .control-label small, .custom-note { font-size: 12px; }
+  .stat-chip .val { font-size: 20px; }
+  .stat-chip .lbl { font-size: 12px; }
+  .control-row { min-height: 40px; }
+  .mode-card, .stimulus-feature-card { min-height: 44px; }
+  select, input[type="number"], #custom-deck-name, .custom-words-row input[type="text"] { min-height: 36px; font-size: 14px; }
+  .btn { min-height: 38px; font-size: 14px; }
+  .btn-primary { min-height: 44px; font-size: 15px; }
+  .custom-deck-row .btn, .custom-words-row .btn { min-height: 34px; font-size: 13px; }
+  .accordion-header { min-height: 44px; }
+  .hud-btn { min-height: 32px; }
+  .modality-btn .mod-name { font-size: .8rem; }
+  .panel-title { font-size: 12px; }
+}

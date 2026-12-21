@@ -342,3 +342,86 @@ hr.div { border-top-color: var(--border); }
 .pm-cue span { background: transparent; }
 .pm-key { background: transparent; }
 #rrtPrompt { background: transparent !important; border-top: 1px solid var(--border) !important; border-radius: 0 !important; }
+
+
+/* ============================================================
+   At a desk (round 4). Layout from 60rem wide; sizes only with a mouse.
+   Phones and touch tablets are untouched by the second block.
+   ============================================================ */
+@media (min-width: 60rem) {
+  .shell, .results-layout, .train-layout { max-width: 1200px; width: 100%; box-sizing: border-box; padding-left: 40px; padding-right: 40px; }
+  .train-layout { max-width: 920px; }
+  .results-layout { max-width: 1040px; }
+  .topbar { padding-left: max(40px, calc((100vw - 1200px) / 2 + 40px)); padding-right: max(40px, calc((100vw - 1200px) / 2 + 40px)); }
+
+  /* Start screen: the intro on the left, the mode and key settings on the right,
+     the Settings fold across the full width below. */
+  #pageHome .shell { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr auto auto auto; column-gap: 72px; align-items: start; align-content: start; flex: 0 0 auto; padding-top: 24px; padding-bottom: 24px; }
+  #pageHome .start-intro { grid-column: 1; grid-row: 1 / span 2; }
+  #pageHome .section-label { display: none; }
+  #modeCard, #modeCard > .card-body { display: contents; }
+  #modeCard > .card-head { grid-column: 2; grid-row: 1; padding: 24px 0 0; }
+  #tab-standard, #tab-custom { grid-column: 2; grid-row: 2; }
+  .settings-fold { grid-column: 1 / -1; grid-row: 3; }
+  #importBanner { grid-column: 1 / -1; grid-row: 4; }
+  .settings-fold[open] { columns: 2; column-gap: 72px; }
+  .settings-fold[open] > summary { column-span: all; }
+  .settings-fold .card, .settings-fold .field, .settings-fold .experimental, .settings-fold .sub-opts { break-inside: avoid; }
+  .settings-fold .card { padding-top: 0; }
+  .settings-fold .card:first-of-type { border-top: 0; }
+
+  /* The Start bar becomes a compact bar no wider than the content. */
+  .sticky-start-bar { position: sticky; left: auto; right: auto; width: 100%; max-width: 1200px; box-sizing: border-box; margin: 0 auto; padding: 12px 40px; justify-content: flex-end; background: var(--bg); }
+  .sticky-start-bar > div { margin-right: auto; }
+  #startBtn { flex: 0 0 auto; width: auto; min-width: 200px; }
+
+  /* Session */
+  .answer-section { align-items: center; }
+  .answer-input { max-width: 360px; }
+  .numpad { max-width: 640px; width: 100%; margin: 0 auto; }
+  #pageTrain .numpad-btn { aspect-ratio: auto; min-height: calc(48px * var(--pad-scale, 1)); }
+  #pageTrain .stimulus-box { min-height: 220px; }
+
+  /* Results */
+  .results-layout .stat-grid { gap: 12px; }
+  .data-actions { flex-direction: row; flex-wrap: wrap; }
+  .data-actions .btn { width: auto; }
+  .results-layout > div[style*="justify-content:center"] { justify-content: flex-start !important; }
+}
+
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h1, .home-title { font-size: 26px; }
+  h2 { font-size: 20px; }
+  p, .home-subtitle, .toggle-label, .field .row span { font-size: 14px; }
+  .home-title span { font-size: 14px; }
+  .hint, .mode-note, .callout p, .autosave, .stimulus-instruction, .last-seen, .input-hint, .brand-tag { font-size: 12px; }
+  .label, .section-label, .card-title, .stat-tile-label, .stat-block-label, .timer-label, .pill, .tick-label, .strip-cap { font-size: 12px; }
+  .btn { min-height: 40px; font-size: 14px; padding: 0 16px; }
+  .btn-sm { min-height: 36px; font-size: 13px; padding: 0 12px; }
+  #startBtn { min-height: 44px; }
+  .tab-btn, .mb-segmented span { min-height: 32px; font-size: 13px; }
+  .num-input { min-height: 36px; font-size: 14px; }
+  .settings-fold > summary { min-height: 40px; font-size: 14px; }
+  .stat-tile-val, .stat-block-val { font-size: 1.15rem; }
+  .stat-block { padding: .8rem; }
+  .brand-name { font-size: 14px; }
+  .trial-entry, .eq-stream, .profile-row-name { font-size: 12px; }
+  .beep-prev { min-height: 32px; }
+  .rank-btn { min-height: max(44px, calc(2.7rem * var(--pad-scale, 1))); }
+  .modal-box { max-width: 480px; }
+}
+
+@media (min-width: 60rem) {
+  /* Running Order's start screen: intro, walkthrough offer and "How it works"
+     on the left; dimensions and mode on the right; Settings across the bottom. */
+  #pageHome .shell > .home-hero { grid-column: 1; grid-row: 1; }
+  #pageHome .shell > #firstRun { grid-column: 1; grid-row: 2; }
+  #pageHome .shell > .how-fold { grid-column: 1; grid-row: 3; }
+  #pageHome .shell > .key-settings { grid-column: 2; grid-row: 1 / span 3; margin-top: 24px; }
+  #pageHome .shell > .settings-fold { grid-row: 4; }
+  #pageHome .shell > #importBanner { grid-row: 5; }
+  /* The card's stage grows with the screen; the cube redraws on resize. */
+  .stage-wrap { width: min(calc(clamp(240px, min(calc(100vh - 450px), 44vw), 640px) * var(--stage-scale, 1)), 94vw, 1000px); }
+  #pageTrain .train-layout, #pageTutorial .train-layout { max-width: 960px; }
+}

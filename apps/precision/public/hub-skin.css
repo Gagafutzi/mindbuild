@@ -65,3 +65,23 @@ select, input[type="number"], input[type="text"] { background: var(--mb-bg, #fff
 .bg-gray-900.rounded-lg:not(.pn-board) { background-color: transparent !important; border-radius: 0; padding-left: 0; padding-right: 0; border-top: 1px solid var(--mb-line, #e6e6e6); }
 .pn-board { border-radius: 12px; }
 .border-gray-700 { border-color: var(--mb-line, #e6e6e6) !important; }
+
+/* ---- at a desk ---- */
+@media (min-width: 60rem) {
+  .pn-start { max-width: 1040px !important; display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; align-items: center; }
+  .pn-start-l, .pn-start-r { min-width: 0; }
+  .pn-results { max-width: 560px !important; }
+  .pn-sheet { max-width: 760px !important; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  button, select, input[type="number"], input[type="text"] { min-height: 36px; font-size: 14px; }
+  .pn-primary, .min-h-\[56px\] { min-height: 44px !important; font-size: 15px !important; padding-top: 0; padding-bottom: 0; }
+  .pn-row { min-height: 44px; font-size: 14px; }
+  .text-3xl, .text-4xl { font-size: 26px; }
+  .text-lg { font-size: 15px; }
+  .text-base { font-size: 14px; }
+  .px-8.py-3 { padding: 0 24px; }
+  .pn-sheet { padding: 24px 32px; }
+  .pn-sheet label, .pn-sheet span { font-size: 14px; }
+}

@@ -4,3 +4,20 @@
 textarea { border-radius: 12px; background: var(--mb-bg, #ffffff); color: var(--mb-ink, #111111); }
 td, th { font-variant-numeric: tabular-nums; }
 th { font-weight: 500; }
+
+/* ---- at a desk ---- */
+@media (min-width: 60rem) {
+  #menu { max-width: 1200px; padding: 2rem 40px 4rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; align-items: start; }
+  .sheet .box { max-width: 44rem; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1rem; }
+  button, textarea { padding: .35rem .9rem; min-height: 36px; font-size: 14px; }
+  #cards button { min-height: 44px; padding: .45rem .8rem; }
+  #scale button { padding: .6rem .3rem; }
+  .panel { padding: 1rem 1.1rem; }
+  .small, td, th { font-size: .8rem; }
+}

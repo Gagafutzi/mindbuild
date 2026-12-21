@@ -182,7 +182,8 @@ const App: React.FC = () => {
         const last = performanceHistory.length ? performanceHistory[performanceHistory.length - 1] : null;
         const bestN = performanceHistory.reduce((m, r) => Math.max(m, r.settings.nLevel), 0);
         return (
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-md pn-start">
+            <div className="pn-start-l">
             <h1 className="text-3xl font-semibold mb-1 text-ink">Precision N-Back</h1>
             <p className="mb-5 text-base text-gray-400">
               High-fidelity sensory buffering and working memory.
@@ -193,6 +194,8 @@ const App: React.FC = () => {
               <div><div className="text-2xl font-semibold tabular-nums">{last && last.accuracy !== undefined ? `${Math.round(last.accuracy * 100)}%` : '–'}</div><div className="text-xs text-gray-400">Last accuracy</div></div>
             </div>
             <p className="mb-3 text-sm text-gray-400 px-1">{settings.nLevel}-back · {settings.totalTrials} trials · {modalityNames.join(' + ') || 'no modality'}</p>
+            </div>
+            <div className="pn-start-r">
             <button
               onClick={handleStartTraining}
               className="w-full min-h-[56px] mb-4 px-8 py-3 bg-secondary text-lg font-semibold rounded-xl pn-primary"
@@ -203,6 +206,7 @@ const App: React.FC = () => {
               <button onClick={handleStartCalibration} className="pn-row">Calibrate<span aria-hidden="true">›</span></button>
               <button onClick={() => setGameState(GameState.Settings)} className="pn-row">Settings<span aria-hidden="true">›</span></button>
               <button onClick={() => setGameState(GameState.Performance)} className="pn-row">Performance<span aria-hidden="true">›</span></button>
+            </div>
             </div>
           </div>
         );
@@ -219,7 +223,7 @@ const App: React.FC = () => {
         // Fix: Explicitly type accumulator and value in reduce to prevent type inference issues with Object.values.
         const totalHits = lastSessionStats ? Object.values(lastSessionStats.score.hits).reduce((s: number, h: number) => s + h, 0) : 0;
         return (
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-md pn-results">
             <h2 className="text-3xl font-semibold mb-4 text-ink">Session complete</h2>
             {lastSessionStats ? (
                 <div className="p-5 pn-panel mx-auto mb-6 text-left">

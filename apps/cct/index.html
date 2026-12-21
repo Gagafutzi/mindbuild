@@ -370,7 +370,7 @@
     hr.div{border:none;border-top:1px solid var(--border);margin:1rem 0}
   </style>
   <!-- The hub's look over this page's own, loaded last so it wins. -->
-  <link href="hub-skin.css?v=4" rel="stylesheet">
+  <link href="hub-skin.css?v=5" rel="stylesheet">
 </head>
 <body>
 
@@ -378,6 +378,7 @@
 <div class="page active" id="pageHome">
 
   <div class="shell anim-in">
+    <div class="start-intro">
     <div class="home-hero">
       <h1 class="home-title">CCT<span>Cognitive control training</span></h1>
       <p class="home-subtitle" style="margin-top:.5rem">A stream of numbers is spoken aloud. Apply the selected arithmetic operation to consecutive numbers and enter your answer before the next one arrives. Speed adapts to your performance.</p>
@@ -385,6 +386,8 @@
 
     <div class="callout" id="exampleCallout">
       <p id="exampleText"><strong>Addition example:</strong> You hear <strong>3</strong>, then <strong>7</strong> → type <strong>10</strong>. Next you hear <strong>2</strong> → 7+2 → type <strong>9</strong>.</p>
+    </div>
+
     </div>
 
     <div class="section-label">Mode</div>
@@ -604,7 +607,7 @@
           </div>
           <p class="hint">The interval will never speed up past this floor. Default: 500 ms. Set to 0 to remove the limit.</p>
         </div>
-        </div><!-- end tab-custom -->
+        <!-- end tab-custom (the stray closing div that was here closed the mode card early) -->
     <div class="card">
       <div class="card-head">
         <span class="card-title">
@@ -1002,6 +1005,7 @@
       </div>
     </div>
     </div>
+    </div><!-- end modeCard -->
   </div><!-- end shell -->
 </div><!-- end pageHome -->
 

@@ -333,14 +333,24 @@ b, table, .stat-value, .cat-hours { font-variant-numeric: tabular-nums; }
 .panel {
   margin-bottom: 0;
   padding: 24px 0;
+  position: relative;
   border: 0;
-  border-block-start: 1px solid var(--border);
   border-radius: var(--radius);
   background: none;
   /* Anchors land with a little air above them rather than flush on the edge,
      and below the top bar on a phone. */
   scroll-margin-top: 20px;
 }
+
+/* The hairline over a section: a line of its own, so it stays straight. */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  block-size: 1px;
+  background: var(--border);
+}
+.panel.drop::before { content: none; }
 
 .panel-head {
   display: flex;
@@ -1043,4 +1053,41 @@ button.tag:hover { color: var(--text-primary); border-color: var(--accent); }
 @media (max-width: 480px) {
   #lanternWeeks .barcell, #lanternWeeks th:nth-child(5), #lanternWeeks .nowtag { display: none; }
   #lanternWeeks th, #lanternWeeks td { padding-inline: 5px; }
+}
+
+/* ------------------------------------------------------------------ *
+ * At a desk                                                           *
+ * ------------------------------------------------------------------ */
+
+/* Layout: the width is used, the headline figures sit four across. */
+@media (min-width: 60rem) {
+  .main-content { max-inline-size: calc(var(--sidebar-w) + 1240px); padding-inline: 40px; }
+  .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; }
+}
+
+/* Sizes: a mouse needs no phone-sized targets. */
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  .page-header h2 { font-size: 26px; }
+  .panel-head h2 { font-size: 16px; }
+  .panel { padding-block: 20px; }
+  .panel > p.dim, .drop > p.dim { font-size: 13px; }
+  .nav-item { padding: 6px 10px; font-size: 13px; }
+  .nav-label { font-size: 12px; }
+  .sidebar-logo h1 { font-size: 16px; }
+  .btn { min-block-size: 36px; padding: 6px 14px; font-size: 14px; }
+  .btn-sm { min-block-size: 30px; padding: 4px 10px; font-size: 13px; }
+  .sidebar-save { min-block-size: 40px; }
+  select, input, textarea { font-size: 14px; }
+  select, input:not([type="checkbox"]):not([type="radio"]) { min-block-size: 36px; }
+  .stat-card { padding: 14px 18px; }
+  .stat-label { font-size: 12px; }
+  .stat-value { font-size: 26px; }
+  .stat-sub { font-size: 12px; }
+  .cat-hours { font-size: 20px; }
+  table { font-size: 13px; }
+  th, td { padding: 7px 10px; }
+  th { font-size: 12px; }
+  .panel-head .btn { min-block-size: 30px; }
 }

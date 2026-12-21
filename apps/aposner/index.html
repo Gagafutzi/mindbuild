@@ -148,7 +148,7 @@
   .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
   .legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
 </style>
-<link rel="stylesheet" href="hub-skin.css?v=3">
+<link rel="stylesheet" href="hub-skin.css?v=4">
 <script src="../shared/theme.js?v=2"></script>
 <script>if (window.HubTheme) HubTheme.watch(document.documentElement);</script>
 </head>
@@ -157,11 +157,26 @@
 
   <!-- ============ SETUP ============ -->
   <section id="setup">
+    <div class="setup-l">
     <h1>aPOSNER</h1>
     <p class="sub">Paced auditory arithmetic with a four-way answer cross</p>
 
     <p id="noSpeech" class="warn" hidden>This browser has no speech synthesis. Turn on “Show the digit on screen” in Settings to practise visually.</p>
-
+    <details class="card rules" id="rulesCard">
+      <summary>How it works</summary>
+      <div class="rules-body">
+      <ol>
+        <li>A voice says a digit (1–9) at a steady pace. The first <span class="n-txt">one</span>: just remember <span class="n-pl">it</span>.</li>
+        <li>With each new digit, the centre tile shows <b>+</b> or <b>−</b>. Combine the new digit with the <b id="nRuleTxt">digit you heard just before it</b> — not with your previous answer.</li>
+        <li>Pick the right answer among the four tiles: tap/click it, or use the arrow keys (WASD / ZQSD work too). No answer before the next digit counts as wrong.</li>
+      </ol>
+      <p id="sessLine"></p>
+      <p id="ruleLine"></p>
+      <p id="subLine"></p>
+    </div>
+    </details>
+    </div>
+    <div class="setup-r">
     <details class="card" id="settingsCard">
       <summary><span class="sum-label">Settings</span><span class="sum-line" id="setLine"></span></summary>
       <div class="grid">
@@ -269,20 +284,9 @@
     <div class="row start-row">
       <button class="btn primary" id="startBtn" type="button">Start</button>
     </div>
-
-    <details class="card rules" id="rulesCard">
-      <summary>How it works</summary>
-      <div class="rules-body">
-      <ol>
-        <li>A voice says a digit (1–9) at a steady pace. The first <span class="n-txt">one</span>: just remember <span class="n-pl">it</span>.</li>
-        <li>With each new digit, the centre tile shows <b>+</b> or <b>−</b>. Combine the new digit with the <b id="nRuleTxt">digit you heard just before it</b> — not with your previous answer.</li>
-        <li>Pick the right answer among the four tiles: tap/click it, or use the arrow keys (WASD / ZQSD work too). No answer before the next digit counts as wrong.</li>
-      </ol>
-      <p id="sessLine"></p>
-      <p id="ruleLine"></p>
-      <p id="subLine"></p>
     </div>
-    </details>
+
+
 
     <div class="card history" id="history" hidden>
       <h2>Recent sessions</h2>

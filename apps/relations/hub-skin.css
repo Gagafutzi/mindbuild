@@ -163,3 +163,44 @@ b[style*="#e6edf3"], span[style*="#e6edf3"] { color: var(--mb-ink, #111111) !imp
 .ra-jlbl[fill="#b083f0"] { fill: color-mix(in srgb, #b083f0 55%, var(--mb-ink, #111111)); }
 .ra-path[stroke="#e6edf3"], .ra-vel[stroke="#e6edf3"], .ra-jump[stroke="#e6edf3"] { stroke: var(--mb-ink, #111111); }
 .ra-jlbl[fill="#e6edf3"] { fill: var(--mb-ink, #111111); }
+
+/* ============================================================
+   AT A DESK
+   ============================================================ */
+@media (min-width: 60rem) {
+  .h-screen { max-width: 1200px; padding: 2.5rem 40px 2rem; }
+  /* Start: title, description and stats on the left; the buttons on the right. */
+  .h-screen:has(> .h-title) {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 64px; row-gap: 16px;
+    align-content: start; align-items: start; padding-top: 4rem;
+  }
+  .h-screen:has(> .h-title) > * { grid-column: 1; }
+  .h-screen:has(> .h-title) > .h-row { grid-column: 2; grid-row: 1 / span 3; align-self: center; flex-direction: column; flex-wrap: nowrap; max-width: 360px; }
+  .h-screen:has(> .h-title) > .h-row > .h-btn { width: 100%; flex: none !important; }
+  /* Results: figures in a row, Again / Done side by side. */
+  .h-facts { max-width: 720px; }
+  .h-screen > .h-row { flex-wrap: nowrap; }
+  /* Settings and history: two columns of fields. */
+  .h-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; max-width: 960px; }
+  .h-form > .mb-checklist { grid-column: 1 / -1; }
+  .h-table { max-width: 960px; }
+  .h-session { padding-top: 1rem; }
+  .h-pad { gap: 12px; }
+  .ra-card { max-width: 52rem; }
+}
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  body { font-size: 14px; }
+  .h-title { font-size: 26px; }
+  .h-h2 { font-size: 20px; }
+  .h-btn { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .h-btn.small { min-height: 36px; }
+  .h-screen:has(> .h-title) > .h-row > .h-btn:first-child:not(.ghost) { min-height: 44px; }
+  .h-screen > .h-row > .h-btn { flex: 0 0 auto; }
+  .h-field input[type=number], .h-field select { min-height: 36px; font-size: 14px; max-width: 100%; }
+  .h-field > span, .h-fact span, .h-table th { font-size: 12px; }
+  .h-fact b { font-size: 20px; }
+  .h-table { font-size: 14px; }
+  .h-key { min-height: 48px; font-size: 14px; flex: 0 1 200px; max-width: 220px; }
+  .ra-ears .h-key { min-height: 0; }
+  .h-key kbd { font-size: 12px; }
+}
