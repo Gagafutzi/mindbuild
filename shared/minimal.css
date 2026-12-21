@@ -385,3 +385,23 @@
 @media (prefers-reduced-motion: reduce) {
   .mb-btn, .mb-segmented span { transition: none; }
 }
+
+/* ---- at a desk ---- *
+ *
+ * A mouse needs no 44 px target, and a screen read at arm's length takes
+ * smaller type than a phone in the hand. On a wide screen with a precise
+ * pointer the shared controls tighten to desktop sizes; a touch tablet,
+ * however wide, keeps the phone's. */
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  .mb-btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .mb-btn--quiet { min-height: 34px; }
+  .mb-icon-btn { width: 36px; height: 36px; }
+  .mb-icon-btn svg { width: 19px; height: 19px; }
+  .mb-input { min-height: 36px; font-size: 14px; }
+  .mb-segmented span { min-height: 32px; font-size: 13px; }
+  .mb-check { min-height: 36px; padding: 7px 0; font-size: 14px; }
+  .mb-check small { font-size: 12px; }
+  .mb-chip > span { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .mb-select-head { font-size: 14px; }
+  .mb-label { font-size: 12px; }
+}
