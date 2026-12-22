@@ -441,6 +441,14 @@ appear only as substrates, and what fell below the floor is listed with why.
 `relation-algebra-checks.js` checks by brute force the claims the note works
 out rather than quotes: `node research/relation-algebra-checks.js`.
 
+`training-dose.md` asks what Syllogimous and Relational N-Back assume about how
+practice works, starting from one question: would fewer premises and more volume
+train relational integration better? It measures what Syllogimous really serves,
+works out what an answer tells you about the step that went wrong, and ranks
+changes by how likely each is to help, with the odds given so they can be argued
+with. `node research/training-dose-checks.js` runs the calculations; add
+Syllogimous's CSV export to see your own pace.
+
 ## Third-party art
 
 One thing here was not written here: the animal silhouettes in
